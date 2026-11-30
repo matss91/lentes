@@ -17,27 +17,33 @@ function Admin() {
     cargarProductos();
   }, []);
 
-  async function cargarProductos() {
-    try {
-      const respuesta = await fetch(`${API_URL}/api/obras`, {
-        cache: "no-store",
-      });
+  
+async function cargarProductos() {
+  try {
+    const respuesta = await fetch(`${API_URL}/api/obras`, {
+      cache: "no-store",
+    });
 
-      const data = await respuesta.json();
+    const data = await respuesta.json();
 
-      if (!respuesta.ok) {
-        throw new Error(
-          data.mensaje || "No se pudieron cargar los productos."
-        );
-      }
-
-      const listaProductos = Array.isArray(data) ? data : [];
-
-      setProductos(listaProductos);
-    } catch (error) {
-      console.error("Error cargando productos:", error);
+    if (!respuesta.ok || !data.ok) {
+      throw new Error(
+        data.mensaje || "No se pudieron cargar las obras."
+      );
     }
+
+    const listaProductos = Array.isArray(data.obras)
+      ? data.obras
+      : [];
+
+    setProductos(listaProductos);
+
+  } catch (error) {
+    console.error("Error cargando obras:", error);
+    setMensaje(error.message);
   }
+}
+
 ///obtener vista previa
 function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.createObjectURL(imagen); }
 
