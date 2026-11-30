@@ -55,32 +55,27 @@ useEffect(() => {
     setMostrarRestablecer(true);
   }
 }, []);
-  function agregarAlCarrito(producto) {
-    setCarrito((carritoActual) => {
-      const productoExistente = carritoActual.find(
-        (item) => item.id === producto.id
-      );
+function agregarAlCarrito(producto) {
+  setCarrito((carritoActual) => {
 
-      if (productoExistente) {
-        return carritoActual.map((item) =>
-          item.id === producto.id
-            ? {
-                ...item,
-                cantidad: item.cantidad + 1,
-              }
-            : item
-        );
-      }
+    const productoExistente = carritoActual.some(
+      (item) => item.id === producto.id
+    );
 
-      return [
-        ...carritoActual,
-        {
-          ...producto,
-          cantidad: 1,
-        },
-      ];
-    });
-  }
+    if (productoExistente) {
+      alert("Esta obra ya está en el carrito.");
+      return carritoActual;
+    }
+
+    return [
+      ...carritoActual,
+      {
+        ...producto,
+        cantidad: 1,
+      },
+    ];
+  });
+}
 
   function quitarDelCarrito(id) {
     setCarrito((carritoActual) =>
