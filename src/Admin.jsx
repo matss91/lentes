@@ -19,7 +19,7 @@ function Admin() {
 
   async function cargarProductos() {
     try {
-      const respuesta = await fetch(`${API_URL}/api/productos`, {
+      const respuesta = await fetch(`${API_URL}/api/obras`, {
         cache: "no-store",
       });
 
@@ -198,7 +198,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
         imagenes: urlsImagenes,
       };
 
-      const respuesta = await fetch(`${API_URL}/api/productos`, {
+      const respuesta = await fetch(`${API_URL}/api/obras`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -303,7 +303,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
         imagenes: urlsImagenes,
       };
 
-      const respuesta = await fetch(`${API_URL}/api/productos`, {
+      const respuesta = await fetch(`${API_URL}/api/obras`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -368,7 +368,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
     setMensaje("Eliminando producto...");
 
     try {
-      const respuesta = await fetch(`${API_URL}/api/productos`, {
+      const respuesta = await fetch(`${API_URL}/api/obras`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
