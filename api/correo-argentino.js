@@ -128,19 +128,23 @@ app.get("/api/webhook-mercadopago", (req, res) => {
 
 
 // Recepción y procesamiento de notificaciones de Mercado Pago
+
+
 app.post("/api/webhook-mercadopago", async (req, res) => {
+  let session;
+
   try {
     const secret = process.env.MP_WEBHOOK_SECRET;
+    const collectorId = process.env.MP_COLLECTOR_ID;
 
-    if (!secret) {
-      console.error("Falta configurar MP_WEBHOOK_SECRET");
+    if (!secret || !collectorId) {
+      console.error("Falta configurar MP_WEBHOOK_SECRET o MP_COLLECTOR_ID");
       return res.status(500).json({
         ok: false,
-        mensaje: "Falta configurar la firma secreta"
+        mensaje: "Configuración incompleta"
       });
     }
 
-    // Obtener ID del pago
     const dataId = req.query["data.id"];
 
     if (!dataId || typeof dataId !== "string") {
@@ -150,7 +154,7 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
       });
     }
 
-    // Validar firma de Mercado Pago
+    // 1. Verificar firma de Mercado Pago
     try {
       WebhookSignatureValidator.validate({
         xSignature: req.headers["x-signature"],
@@ -160,18 +164,14 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
       });
     } catch (error) {
       if (error instanceof InvalidWebhookSignatureError) {
-        console.error("Firma de webhook inválida");
-
         return res.status(401).json({
           ok: false,
           mensaje: "Firma inválida"
         });
       }
-
       throw error;
     }
 
-    // Ignorar notificaciones que no sean de pagos
     const tipo = req.body?.type || req.query.type || req.query.topic;
 
     if (tipo && tipo !== "payment") {
@@ -181,33 +181,20 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
       });
     }
 
-    // Consultar el pago directamente en Mercado Pago
-    
-const paymentApi = new Payment(client);
+    // 2. Consultar el pago directamente en Mercado Pago
+    const paymentApi = new Payment(client);
 
-let pago;
-
-try {
-  pago = await paymentApi.get({
-    id: dataId
-  });
-} catch (error) {
-  if (error.status === 404) {
-    console.warn("Mercado Pago notificó un pago inexistente:", dataId);
-
-    return res.status(200).json({
-      ok: true,
-      mensaje: "Pago inexistente. Notificación ignorada."
+    const pago = await paymentApi.get({
+      id: dataId
     });
-  }
 
-  throw error;
-}
+    if (String(pago.id) !== String(dataId)) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "Identificador de pago incorrecto"
+      });
+    }
 
-console.log("Estado del pago:", pago.status);
-
-
-    // Solo continuar si el pago está aprobado
     if (pago.status !== "approved") {
       return res.status(200).json({
         ok: true,
@@ -216,78 +203,277 @@ console.log("Estado del pago:", pago.status);
       });
     }
 
-    // Recuperar el identificador de reserva
-    const reservaId = pago.external_reference;
-
-    if (!reservaId) {
-      console.error("El pago no tiene external_reference");
+    // 3. Verificar cuenta receptora
+    if (String(pago.collector_id) !== String(collectorId)) {
+      console.error("Cuenta receptora incorrecta");
 
       return res.status(200).json({
         ok: false,
-        mensaje: "El pago no tiene identificador de reserva"
+        mensaje: "Cuenta receptora incorrecta"
       });
     }
 
-    // Conectar con MongoDB
+    // 4. Verificar moneda
+    if (pago.currency_id !== "ARS") {
+      console.error("Moneda incorrecta");
+
+      return res.status(200).json({
+        ok: false,
+        mensaje: "Moneda incorrecta"
+      });
+    }
+
+    const reservaId = pago.external_reference;
+
+    if (!reservaId) {
+      return res.status(200).json({
+        ok: false,
+        mensaje: "El pago no tiene reserva asociada"
+      });
+    }
+
+    // 5. Conectar con MongoDB
     const clientMongo = await clientPromise;
     const db = clientMongo.db();
+
     const obras = db.collection("obras");
+    const reservas = db.collection("reservas");
 
-    // Cambiar únicamente las obras de esta reserva
-    const resultado = await obras.updateMany(
-      {
-        reservaId,
-        estado: "reservado"
-      },
-      {
-        $set: {
-          estado: "vendido",
-          fechaVenta: new Date(),
-          pagoId: String(pago.id)
+    // 6. Iniciar transacción
+    session = clientMongo.startSession();
+
+    let resultadoFinal = "sin_procesar";
+
+    await session.withTransaction(async () => {
+
+      const reserva = await reservas.findOne(
+        { reservaId },
+        { session }
+      );
+
+      if (!reserva) {
+        resultadoFinal = "reserva_inexistente";
+        return;
+      }
+
+      // Evitar procesar dos veces el mismo pago
+      if (reserva.estado === "vendido") {
+        resultadoFinal =
+          String(reserva.pagoId) === String(pago.id)
+            ? "ya_procesado"
+            : "reserva_ya_pagada";
+        return;
+      }
+
+      if (reserva.estado !== "pendiente") {
+        resultadoFinal = "reserva_no_pendiente";
+        return;
+      }
+
+      // Verificar importe
+      const importeEsperado = Number(reserva.total);
+      const importePagado = Number(pago.transaction_amount);
+
+      if (
+        !Number.isFinite(importeEsperado) ||
+        !Number.isFinite(importePagado) ||
+        Math.abs(importeEsperado - importePagado) > 0.001
+      ) {
+        await reservas.updateOne(
+          {
+            reservaId,
+            estado: "pendiente"
+          },
+          {
+            $set: {
+              estado: "pago_inconsistente",
+              pagoId: String(pago.id),
+              fechaRevision: new Date()
+            }
+          },
+          { session }
+        );
+
+        resultadoFinal = "importe_incorrecto";
+        return;
+      }
+
+      // Verificar que la reserva no haya vencido
+      const ahora = new Date();
+
+      if (new Date(reserva.reservaHasta) <= ahora) {
+        await reservas.updateOne(
+          {
+            reservaId,
+            estado: "pendiente"
+          },
+          {
+            $set: {
+              estado: "pago_aprobado_revision",
+              pagoId: String(pago.id),
+              fechaRevision: ahora
+            }
+          },
+          { session }
+        );
+
+        resultadoFinal = "reserva_vencida";
+        return;
+      }
+
+      // Verificar estructura de la reserva
+      if (
+        !Array.isArray(reserva.obraIds) ||
+        reserva.obraIds.length === 0 ||
+        new Set(reserva.obraIds).size !== reserva.obraIds.length
+      ) {
+        resultadoFinal = "reserva_invalida";
+        return;
+      }
+
+      // Verificar que todas las obras estén reservadas
+      const obrasCoincidentes = await obras.countDocuments(
+        {
+          id: { $in: reserva.obraIds },
+          reservaId,
+          estado: "reservado",
+          reservaHasta: { $gt: ahora }
         },
-        $unset: {
-          reservaHasta: ""
-        }
+        { session }
+      );
+
+      if (obrasCoincidentes !== reserva.obraIds.length) {
+        await reservas.updateOne(
+          {
+            reservaId,
+            estado: "pendiente"
+          },
+          {
+            $set: {
+              estado: "pago_aprobado_revision",
+              pagoId: String(pago.id),
+              fechaRevision: ahora
+            }
+          },
+          { session }
+        );
+
+        resultadoFinal = "obras_no_disponibles";
+        return;
       }
-    );
 
-    console.log("Obras actualizadas:", resultado.modifiedCount);
+      // 7. Actualizar todas las obras dentro de la transacción
+      const actualizacionObras = await obras.updateMany(
+        {
+          id: { $in: reserva.obraIds },
+          reservaId,
+          estado: "reservado",
+          reservaHasta: { $gt: ahora }
+        },
+        {
+          $set: {
+            estado: "vendido",
+            fechaVenta: ahora,
+            pagoId: String(pago.id)
+          },
+          $unset: {
+            reservaHasta: ""
+          }
+        },
+        { session }
+      );
 
-    // Evitar problemas con notificaciones repetidas
-    if (resultado.modifiedCount === 0) {
-      const yaVendidas = await obras.countDocuments({
-        reservaId,
-        estado: "vendido"
+      if (actualizacionObras.modifiedCount !== reserva.obraIds.length) {
+        // Provocar rollback de toda la transacción
+        throw new Error("No se pudieron actualizar todas las obras");
+      }
+
+      // 8. Marcar reserva como vendida dentro de la misma transacción
+      const actualizacionReserva = await reservas.updateOne(
+        {
+          reservaId,
+          estado: "pendiente"
+        },
+        {
+          $set: {
+            estado: "vendido",
+            pagoId: String(pago.id),
+            fechaVenta: ahora
+          }
+        },
+        { session }
+      );
+
+      if (actualizacionReserva.modifiedCount !== 1) {
+        throw new Error("No se pudo confirmar la reserva");
+      }
+
+      resultadoFinal = "venta_completada";
+    });
+
+    // 9. Responder según el resultado
+    if (resultadoFinal === "venta_completada") {
+      console.log("Venta confirmada:", reservaId);
+
+      return res.status(200).json({
+        ok: true,
+        mensaje: "Pago aprobado y todas las obras vendidas"
       });
+    }
 
-      if (yaVendidas > 0) {
-        return res.status(200).json({
-          ok: true,
-          mensaje: "La reserva ya estaba procesada"
-        });
-      }
+    if (resultadoFinal === "ya_procesado") {
+      return res.status(200).json({
+        ok: true,
+        mensaje: "Este pago ya fue procesado"
+      });
+    }
 
-      console.error("No se encontraron obras reservadas:", reservaId);
-
-      return res.status(500).json({
+    if (resultadoFinal === "importe_incorrecto") {
+      return res.status(200).json({
         ok: false,
-        mensaje: "No se encontraron obras para actualizar"
+        mensaje: "Importe incorrecto. Requiere revisión"
+      });
+    }
+
+    if (resultadoFinal === "reserva_vencida") {
+      return res.status(200).json({
+        ok: false,
+        mensaje: "Reserva vencida. Requiere revisión"
+      });
+    }
+
+    if (resultadoFinal === "obras_no_disponibles") {
+      return res.status(200).json({
+        ok: false,
+        mensaje: "Obras no disponibles. Requiere revisión"
+      });
+    }
+
+    if (resultadoFinal === "reserva_inexistente") {
+      return res.status(200).json({
+        ok: false,
+        mensaje: "Reserva inexistente"
       });
     }
 
     return res.status(200).json({
-      ok: true,
-      mensaje: "Pago aprobado. Obras marcadas como vendidas",
-      obrasActualizadas: resultado.modifiedCount
+      ok: false,
+      mensaje: "No se pudo procesar la reserva",
+      motivo: resultadoFinal
     });
 
   } catch (error) {
-    console.error("ERROR EN WEBHOOK MERCADO PAGO:", error);
+    console.error("ERROR EN WEBHOOK:", error);
 
     return res.status(500).json({
       ok: false,
       mensaje: "Error procesando notificación"
     });
+
+  } finally {
+    if (session) {
+      await session.endSession();
+    }
   }
 });
 
@@ -336,114 +522,177 @@ app.post("/api/cotizar-envio", (req, res) => {
 });
 
 
+
+
 app.post("/api/crear-preferencia", async (req, res) => {
   let clientMongo;
   let reservaId;
-  let obrasReservadas = [];
+  let reservaGuardada = false;
 
   try {
     const { productos, envio = 0 } = req.body;
 
+    // 1. Validar carrito
     if (!Array.isArray(productos) || productos.length === 0) {
       return res.status(400).json({
         ok: false,
-        mensaje: "No hay productos en el carrito",
+        mensaje: "No hay productos en el carrito"
       });
     }
 
-    // Cada obra es única: cantidad máxima 1
     const ids = productos.map(p => Number(p.id));
 
     if (
-      ids.some(id => !Number.isInteger(id) || id <= 0) ||
+      ids.some(id => !Number.isSafeInteger(id) || id <= 0) ||
       new Set(ids).size !== ids.length ||
       productos.some(p => Number(p.cantidad) !== 1)
     ) {
       return res.status(400).json({
         ok: false,
-        mensaje: "Hay productos duplicados o cantidades inválidas",
+        mensaje: "Hay productos duplicados o cantidades inválidas"
       });
     }
 
+    // 2. Validar envío
     const costoEnvio = Number(envio);
 
-    if (!Number.isFinite(costoEnvio) || costoEnvio < 0) {
+    if (
+      !Number.isFinite(costoEnvio) ||
+      costoEnvio < 0 ||
+      !Number.isSafeInteger(costoEnvio)
+    ) {
       return res.status(400).json({
         ok: false,
-        mensaje: "Envío inválido",
+        mensaje: "Costo de envío inválido"
       });
     }
 
-    // Conectar con MongoDB
+    // 3. Conectar con MongoDB
     clientMongo = await clientPromise;
+
     const db = clientMongo.db();
     const obras = db.collection("obras");
+    const reservas = db.collection("reservas");
 
     reservaId = randomUUID();
 
     const ahora = new Date();
+
     const reservaHasta = new Date(
       ahora.getTime() + 20 * 60 * 1000
     );
 
-    const items = [];
+    let items = [];
+    let subtotal = 0;
 
-    // Reservar cada obra de manera atómica
-    for (const id of ids) {
+    // 4. Iniciar transacción
+    const session = clientMongo.startSession();
 
-      const obra = await obras.findOne({ id });
+    try {
+      await session.withTransaction(async () => {
 
-      if (!obra) {
-        throw new Error(`No existe la obra ${id}`);
-      }
+        // Reiniciar datos si MongoDB reintenta la transacción
+        items = [];
+        subtotal = 0;
 
-      const resultado = await obras.updateOne(
-        {
-          id,
-          $or: [
-            { estado: "disponible" },
-            {
-              estado: "reservado",
-              reservaHasta: { $lte: ahora }
-            }
-          ]
-        },
-        {
-          $set: {
-            estado: "reservado",
-            reservaId,
-            reservaHasta
+        // 5. Reservar todas las obras
+        for (const id of ids) {
+
+          const obra = await obras.findOne(
+            { id },
+            { session }
+          );
+
+          if (!obra) {
+            throw new Error(`No existe la obra ${id}`);
           }
+
+          const precio = Number(obra.precio);
+
+          if (!Number.isFinite(precio) || precio <= 0) {
+            throw new Error(`Precio inválido para la obra ${id}`);
+          }
+
+          const resultado = await obras.updateOne(
+            {
+              id,
+              $or: [
+                { estado: "disponible" },
+                {
+                  estado: "reservado",
+                  reservaHasta: { $lte: ahora }
+                }
+              ]
+            },
+            {
+              $set: {
+                estado: "reservado",
+                reservaId,
+                reservaHasta
+              }
+            },
+            { session }
+          );
+
+          if (resultado.modifiedCount !== 1) {
+            throw new Error(
+              `La obra "${obra.nombre}" ya no está disponible`
+            );
+          }
+
+          subtotal += precio;
+
+          items.push({
+            title: obra.nombre,
+            quantity: 1,
+            unit_price: precio,
+            currency_id: "ARS"
+          });
         }
-      );
 
-      if (resultado.modifiedCount !== 1) {
-        throw new Error(
-          `La obra "${obra.nombre}" ya no está disponible`
+        // 6. Calcular total
+        const total = subtotal + costoEnvio;
+
+        if (!Number.isSafeInteger(total) || total <= 0) {
+          throw new Error("Importe total inválido");
+        }
+
+        // 7. Agregar envío
+        if (costoEnvio > 0) {
+          items.push({
+            title: "Envío",
+            quantity: 1,
+            unit_price: costoEnvio,
+            currency_id: "ARS"
+          });
+        }
+
+        // 8. Guardar reserva dentro de la transacción
+        await reservas.insertOne(
+          {
+            reservaId,
+            obraIds: ids,
+            subtotal,
+            envio: costoEnvio,
+            total,
+            moneda: "ARS",
+            estado: "pendiente",
+            fechaCreacion: ahora,
+            reservaHasta
+          },
+          { session }
         );
-      }
 
-      obrasReservadas.push(id);
-
-      items.push({
-        title: obra.nombre,
-        quantity: 1,
-        unit_price: Number(obra.precio),
-        currency_id: "ARS"
       });
+
+      // La transacción terminó correctamente
+      reservaGuardada = true;
+
+    } finally {
+      await session.endSession();
     }
 
-    // Agregar envío
-    if (costoEnvio > 0) {
-      items.push({
-        title: "Envío",
-        quantity: 1,
-        unit_price: costoEnvio,
-        currency_id: "ARS"
-      });
-    }
-
-    // Crear preferencia
+    // 9. Crear preferencia de Mercado Pago
     const preference = new Preference(client);
 
     const resultado = await preference.create({
@@ -468,9 +717,21 @@ app.post("/api/crear-preferencia", async (req, res) => {
         },
 
         auto_return: "approved",
-        notification_url: "https://espacioarte.vercel.app/api/webhook-mercadopago"
+
+        notification_url:
+          "https://espacioarte.vercel.app/api/webhook-mercadopago"
       }
     });
+
+    // 10. Guardar identificador de preferencia
+    await reservas.updateOne(
+      { reservaId, estado: "pendiente" },
+      {
+        $set: {
+          preferenciaId: String(resultado.id)
+        }
+      }
+    );
 
     return res.json({
       ok: true,
@@ -479,37 +740,45 @@ app.post("/api/crear-preferencia", async (req, res) => {
       reservaId
     });
 
-  } catch (error) {
+} catch (error) {
 
-    console.error("ERROR CREANDO PREFERENCIA:", error);
+  console.error("ERROR CREANDO PREFERENCIA:", error);
 
-    // Liberar las reservas si falla la operación
-    if (clientMongo && reservaId && obrasReservadas.length > 0) {
-      try {
-        await clientMongo.db().collection("obras").updateMany(
-          {
-            id: { $in: obrasReservadas },
-            reservaId
-          },
-          {
-            $set: { estado: "disponible" },
-            $unset: {
-              reservaId: "",
-              reservaHasta: ""
-            }
+  // No liberar inmediatamente las obras:
+  // Mercado Pago podría haber creado el pago aunque
+  // el servidor no haya recibido la respuesta.
+
+  if (clientMongo && reservaId && reservaGuardada) {
+    try {
+      await clientMongo.db().collection("reservas").updateOne(
+        {
+          reservaId,
+          estado: "pendiente"
+        },
+        {
+          $set: {
+            errorCreacionPreferencia: true,
+            fechaErrorPreferencia: new Date()
           }
-        );
-      } catch (errorLiberacion) {
-        console.error("ERROR LIBERANDO RESERVAS:", errorLiberacion);
-      }
-    }
+        }
+      );
 
-    return res.status(400).json({
-      ok: false,
-      mensaje: error.message
-    });
+    } catch (errorRegistro) {
+      console.error(
+        "ERROR REGISTRANDO FALLA DE PREFERENCIA:",
+        errorRegistro
+      );
+    }
   }
+
+  return res.status(400).json({
+    ok: false,
+    mensaje: "No se pudo confirmar la creación del pago. La reserva quedará protegida temporalmente."
+  });
+}
+
 });
+
 
 
 

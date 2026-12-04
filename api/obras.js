@@ -2,7 +2,13 @@
 import clientPromise from "./mongodb.js";
 import jwt from "jsonwebtoken";
 
-// Verificar sesión de administrador
+// DOMINIOS AUTORIZADOS
+const DOMINIOS_PERMITIDOS = [
+  "https://espacioarte.vercel.app",
+  "http://localhost:5173",
+];
+
+// VERIFICAR TOKEN DE ADMINISTRADOR
 function verificarToken(req) {
   const auth = req.headers.authorization;
 
@@ -11,43 +17,176 @@ function verificarToken(req) {
   }
 
   try {
-    return jwt.verify(
-      auth.split(" ")[1],
-      process.env.JWT_SECRET
+    if (!process.env.JWT_SECRET) return null;
+
+    const usuario = jwt.verify(
+      auth.slice(7),
+      process.env.JWT_SECRET,
+      { algorithms: ["HS256"] }
     );
+
+    return usuario;
   } catch {
     return null;
   }
 }
 
+// VALIDAR ID
+function validarId(id) {
+  return (
+    (typeof id === "number" || typeof id === "string") &&
+    String(id).trim() !== "" &&
+    Number.isSafeInteger(Number(id)) &&
+    Number(id) > 0
+  );
+}
+
+// VALIDAR PRECIO
+function validarPrecio(precio) {
+  return (
+    typeof precio === "number" &&
+    Number.isFinite(precio) &&
+    precio >= 0 &&
+    precio <= 1000000000
+  );
+}
+
+// VALIDAR IMÁGENES
+function validarImagenes(imagenes, permitirVacio = false) {
+  if (!Array.isArray(imagenes)) return false;
+
+  if (!permitirVacio && imagenes.length === 0) {
+    return false;
+  }
+
+  if (imagenes.length > 4) return false;
+
+  return imagenes.every((url) => {
+    if (typeof url !== "string" || !url.trim()) {
+      return false;
+    }
+
+    try {
+      const direccion = new URL(url.trim());
+
+      return (
+        direccion.protocol === "https:" &&
+        (
+          direccion.hostname === "vercel-storage.com" ||
+          direccion.hostname.endsWith(
+            ".blob.vercel-storage.com"
+          )
+        )
+      );
+    } catch {
+      return false;
+    }
+  });
+}
+
+// OBTENER NUEVO ID SEGURO
+
+async function obtenerNuevoId(coleccion, contadores) {
+  const ultimaObra = await coleccion
+    .find({})
+    .sort({ id: -1 })
+    .limit(1)
+    .toArray();
+
+  const ultimoId = ultimaObra.length
+    ? Number(ultimaObra[0].id)
+    : 0;
+
+  try {
+    await contadores.updateOne(
+      { _id: "contador_obras" },
+      {
+        $setOnInsert: {
+          secuencia: 7,
+        },
+      },
+      { upsert: true }
+    );
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+  }
+
+  await contadores.updateOne(
+    { _id: "contador_obras" },
+    {
+      $max: {
+        secuencia: Math.max(7, ultimoId),
+      },
+    }
+  );
+
+  const resultado = await contadores.findOneAndUpdate(
+    { _id: "contador_obras" },
+    {
+      $inc: {
+        secuencia: 1,
+      },
+    },
+    {
+      returnDocument: "after",
+    }
+  );
+
+  if (
+    !resultado ||
+    !Number.isSafeInteger(resultado.secuencia)
+  ) {
+    throw new Error("No se pudo generar el ID");
+  }
+
+  return resultado.secuencia;
+}
+
+
 export default async function handler(req, res) {
   const origen = req.headers.origin;
 
-  if (
-    origen &&
-    /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origen)
-  ) {
-    res.setHeader("Access-Control-Allow-Origin", origen);
+  // CORS
+  if (origen && DOMINIOS_PERMITIDOS.includes(origen)) {
+    res.setHeader(
+      "Access-Control-Allow-Origin",
+      origen
+    );
   }
 
   res.setHeader("Vary", "Origin");
+
   res.setHeader(
     "Access-Control-Allow-Methods",
     "GET, POST, PUT, DELETE, OPTIONS"
   );
+
   res.setHeader(
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization"
   );
 
   if (req.method === "OPTIONS") {
-    return res.status(200).end();
+    if (origen && !DOMINIOS_PERMITIDOS.includes(origen)) {
+      return res.status(403).end();
+    }
+
+    return res.status(204).end();
+  }
+
+  if (!["GET", "POST", "PUT", "DELETE"].includes(req.method)) {
+    return res.status(405).json({
+      ok: false,
+      mensaje: "Método no permitido",
+    });
   }
 
   try {
     const client = await clientPromise;
     const db = client.db();
+
     const coleccion = db.collection("obras");
+    const contadores = db.collection("contadores");
 
     // GET: CARGAR OBRAS
     if (req.method === "GET") {
@@ -80,22 +219,17 @@ export default async function handler(req, res) {
         precio,
         descripcion,
         imagenes,
-      } = req.body;
+      } = req.body || {};
 
       if (
         typeof nombre !== "string" ||
         !nombre.trim() ||
-        typeof precio !== "number" ||
-        !Number.isFinite(precio) ||
-        precio < 0 ||
+        nombre.trim().length > 150 ||
+        !validarPrecio(precio) ||
         typeof descripcion !== "string" ||
         !descripcion.trim() ||
-        !Array.isArray(imagenes) ||
-        imagenes.length === 0 ||
-        imagenes.length > 4 ||
-        !imagenes.every(
-          (url) => typeof url === "string" && url.trim()
-        )
+        descripcion.length > 5000 ||
+        !validarImagenes(imagenes)
       ) {
         return res.status(400).json({
           ok: false,
@@ -103,15 +237,10 @@ export default async function handler(req, res) {
         });
       }
 
-      const ultimaObra = await coleccion
-        .find({})
-        .sort({ id: -1 })
-        .limit(1)
-        .toArray();
-
-      const nuevoId = ultimaObra.length
-        ? Number(ultimaObra[0].id) + 1
-        : 1;
+      const nuevoId = await obtenerNuevoId(
+        coleccion,
+        contadores
+      );
 
       const nuevaObra = {
         id: nuevoId,
@@ -140,21 +269,18 @@ export default async function handler(req, res) {
         precio,
         descripcion,
         imagenes,
-      } = req.body;
+      } = req.body || {};
 
       if (
-        id === undefined ||
+        !validarId(id) ||
         typeof nombre !== "string" ||
         !nombre.trim() ||
-        !Number.isFinite(Number(precio)) ||
-        Number(precio) < 0 ||
+        nombre.trim().length > 150 ||
+        !validarPrecio(precio) ||
         typeof descripcion !== "string" ||
         !descripcion.trim() ||
-        !Array.isArray(imagenes) ||
-        imagenes.length > 4 ||
-        !imagenes.every(
-          (url) => typeof url === "string" && url.trim()
-        )
+        descripcion.length > 5000 ||
+        !validarImagenes(imagenes, true)
       ) {
         return res.status(400).json({
           ok: false,
@@ -167,7 +293,7 @@ export default async function handler(req, res) {
         {
           $set: {
             nombre: nombre.trim(),
-            precio: Number(precio),
+            precio,
             descripcion: descripcion.trim(),
             imagenes: imagenes.map((url) => url.trim()),
           },
@@ -194,23 +320,38 @@ export default async function handler(req, res) {
 
     // DELETE: ELIMINAR OBRA
     if (req.method === "DELETE") {
-      const { id } = req.body;
+      const { id } = req.body || {};
 
-      if (id === undefined || !Number.isFinite(Number(id))) {
+      if (!validarId(id)) {
         return res.status(400).json({
           ok: false,
           mensaje: "ID inválido",
         });
       }
 
+      // Eliminar únicamente si no está reservada ni vendida
       const resultado = await coleccion.deleteOne({
         id: Number(id),
+        estado: {
+          $nin: ["reservado", "vendido"],
+        },
       });
 
       if (!resultado.deletedCount) {
-        return res.status(404).json({
+        const existe = await coleccion.findOne({
+          id: Number(id),
+        });
+
+        if (!existe) {
+          return res.status(404).json({
+            ok: false,
+            mensaje: "Obra no encontrada",
+          });
+        }
+
+        return res.status(409).json({
           ok: false,
-          mensaje: "Obra no encontrada",
+          mensaje: "No se puede eliminar una obra reservada o vendida",
         });
       }
 
@@ -220,18 +361,12 @@ export default async function handler(req, res) {
       });
     }
 
-    return res.status(405).json({
-      ok: false,
-      mensaje: "Método no permitido",
-    });
-
   } catch (error) {
     console.error("ERROR EN API OBRAS:", error);
 
     return res.status(500).json({
       ok: false,
       mensaje: "Error trabajando con MongoDB",
-      error: error.message,
     });
   }
 }

@@ -5,3 +5,5 @@ node_modules/
 dist/
 usuarios.json
 subir-usuarios.js
+dist/
+build/
