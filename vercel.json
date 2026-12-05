@@ -1,3 +1,4 @@
+
 {
   "version": 2,
   "rewrites": [
@@ -6,35 +7,36 @@
       "destination": "/api/productos.js"
     },
     {
-      "source": "/api/cotizar-envio",
-      "destination": "/api/correo-argentino.js"
-    },
-    {
       "source": "/api/crear-preferencia",
-      "destination": "/api/correo-argentino.js"
+      "destination": "/api/mercado-pago.js"
     },
     {
       "source": "/api/estado",
-      "destination": "/api/correo-argentino.js"
+      "destination": "/api/mercado-pago.js"
     },
     {
       "source": "/api/auth/forgot-password",
       "destination": "/api/solicitar-cambiar-password.js"
-    },{
-  "source": "/api/auth/reset-password",
-  "destination": "/api/recuperar-password.js"
-},{
-  "source": "/api/probar-blob",
-  "destination": "/api/correo-argentino.js"
-},{
-  "source": "/api/webhook-mercadopago",
-  "destination": "/api/correo-argentino.js"
-},{
-  "source": "/api/buscar-pago",
-  "destination": "/api/correo-argentino.js"
-},{
-  "source": "/api/probar-mongodb",
-  "destination": "/api/correo-argentino.js"
-}
+    },
+    {
+      "source": "/api/auth/reset-password",
+      "destination": "/api/recuperar-password.js"
+    },
+    {
+      "source": "/api/probar-blob",
+      "destination": "/api/mercado-pago.js"
+    },
+    {
+      "source": "/api/webhook-mercadopago",
+      "destination": "/api/mercado-pago.js"
+    },
+    {
+      "source": "/api/buscar-pago",
+      "destination": "/api/mercado-pago.js"
+    },
+    {
+      "source": "/api/probar-mongodb",
+      "destination": "/api/mercado-pago.js"
+    }
   ]
 }
