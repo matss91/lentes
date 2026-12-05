@@ -262,6 +262,8 @@ export default async function handler(req, res) {
     }
 
     // PUT: EDITAR OBRA
+ 
+    // PUT: EDITAR OBRA
     if (req.method === "PUT") {
       const {
         id,
@@ -288,8 +290,14 @@ export default async function handler(req, res) {
         });
       }
 
-      const resultado = await coleccion.updateOne(
-        { id: Number(id) },
+      const obraId = Number(id);
+
+      // 1. Intentar editar una obra disponible
+      const resultadoDisponible = await coleccion.updateOne(
+        {
+          id: obraId,
+          estado: "disponible",
+        },
         {
           $set: {
             nombre: nombre.trim(),
@@ -300,15 +308,45 @@ export default async function handler(req, res) {
         }
       );
 
-      if (!resultado.matchedCount) {
-        return res.status(404).json({
-          ok: false,
-          mensaje: "Obra no encontrada",
-        });
+      // 2. Si no está disponible, permitir solo datos descriptivos
+      if (!resultadoDisponible.matchedCount) {
+        const resultadoProtegido = await coleccion.updateOne(
+          {
+            id: obraId,
+            estado: {
+              $in: ["reservado", "vendido"],
+            },
+          },
+          {
+            $set: {
+              nombre: nombre.trim(),
+              descripcion: descripcion.trim(),
+              imagenes: imagenes.map((url) => url.trim()),
+            },
+          }
+        );
+
+        if (!resultadoProtegido.matchedCount) {
+          const existe = await coleccion.findOne({
+            id: obraId,
+          });
+
+          if (!existe) {
+            return res.status(404).json({
+              ok: false,
+              mensaje: "Obra no encontrada",
+            });
+          }
+
+          return res.status(409).json({
+            ok: false,
+            mensaje: "No se puede modificar esta obra por su estado actual",
+          });
+        }
       }
 
       const obraActualizada = await coleccion.findOne({
-        id: Number(id),
+        id: obraId,
       });
 
       return res.status(200).json({
@@ -317,6 +355,7 @@ export default async function handler(req, res) {
         producto: obraActualizada,
       });
     }
+
 
     // DELETE: ELIMINAR OBRA
     if (req.method === "DELETE") {
