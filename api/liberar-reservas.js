@@ -130,7 +130,7 @@ export default async function handler(req, res) {
           const resultadoReserva = await reservas.updateOne(
             {
               reservaId,
-              estado: "pendiente",
+              estado: "reservado",
               reservaHasta: { $lte: ahora },
             },
             {
