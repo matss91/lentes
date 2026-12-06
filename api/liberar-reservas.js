@@ -73,7 +73,7 @@ export default async function handler(req, res) {
         let cantidadSinCoincidencia = 0;
 
         await session.withTransaction(async () => {
-          // Comprobar nuevamente el estado de la reserva
+          // Comprobar nuevamente que la reserva siga pendiente
           const reservaActual = await reservas.findOne(
             {
               reservaId,
@@ -83,7 +83,7 @@ export default async function handler(req, res) {
             { session }
           );
 
-          // Si el webhook ya la procesó, no hacer nada
+          // Si ya fue procesada, no hacer nada
           if (!reservaActual) {
             return;
           }
@@ -98,8 +98,7 @@ export default async function handler(req, res) {
             throw new Error("Lista de obras inválida");
           }
 
-          // Liberar solamente las obras que todavía
-          // pertenecen a esta reserva y siguen reservadas
+          // Liberar únicamente las obras de esta reserva
           const resultadoObras = await obras.updateMany(
             {
               id: { $in: ids },
@@ -121,16 +120,14 @@ export default async function handler(req, res) {
 
           cantidadLiberada = resultadoObras.modifiedCount;
 
-          // Las obras que ya fueron liberadas, vendidas
-          // o reservadas por otra operación no se modifican
           cantidadSinCoincidencia =
             ids.length - cantidadLiberada;
 
-          // Marcar la reserva antigua como vencida
+          // Marcar la reserva como vencida
           const resultadoReserva = await reservas.updateOne(
             {
               reservaId,
-              estado: "reservado",
+              estado: "pendiente",
               reservaHasta: { $lte: ahora },
             },
             {
@@ -156,6 +153,7 @@ export default async function handler(req, res) {
           obrasLiberadas += cantidadLiberada;
           obrasSinCoincidencia += cantidadSinCoincidencia;
         }
+
       } catch (error) {
         console.error(
           "Error procesando reserva:",
@@ -167,6 +165,7 @@ export default async function handler(req, res) {
           reservaId,
           motivo: error.message,
         });
+
       } finally {
         await session.endSession();
       }
@@ -191,4 +190,3 @@ export default async function handler(req, res) {
     });
   }
 }
-
