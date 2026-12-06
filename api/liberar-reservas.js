@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     });
   }
 
-  // Proteger el endpoint con una clave secreta
+  // Verificar clave secreta
   const secreto = process.env.CRON_SECRET;
 
   if (
@@ -32,7 +32,7 @@ export default async function handler(req, res) {
 
     const ahora = new Date();
 
-    // Buscar reservas pendientes cuyo plazo ya venció
+    // Buscar reservas pendientes vencidas
     const reservasVencidas = await reservas
       .find({
         estado: "pendiente",
@@ -42,7 +42,10 @@ export default async function handler(req, res) {
       .limit(50)
       .toArray();
 
-    let liberadas = 0;
+    let reservasProcesadas = 0;
+    let obrasLiberadas = 0;
+    let obrasSinCoincidencia = 0;
+
     const errores = [];
 
     for (const reservaEncontrada of reservasVencidas) {
@@ -65,10 +68,12 @@ export default async function handler(req, res) {
       const session = clientMongo.startSession();
 
       try {
-        let reservaLiberada = false;
+        let procesada = false;
+        let cantidadLiberada = 0;
+        let cantidadSinCoincidencia = 0;
 
         await session.withTransaction(async () => {
-          // Volver a comprobar que la reserva siga pendiente
+          // Comprobar nuevamente el estado de la reserva
           const reservaActual = await reservas.findOne(
             {
               reservaId,
@@ -93,7 +98,8 @@ export default async function handler(req, res) {
             throw new Error("Lista de obras inválida");
           }
 
-          // Liberar únicamente las obras de ESTA reserva
+          // Liberar solamente las obras que todavía
+          // pertenecen a esta reserva y siguen reservadas
           const resultadoObras = await obras.updateMany(
             {
               id: { $in: ids },
@@ -113,18 +119,19 @@ export default async function handler(req, res) {
             { session }
           );
 
-          // No marcar la reserva como vencida si falta alguna obra
-          if (resultadoObras.modifiedCount !== ids.length) {
-            throw new Error(
-              "No coinciden todas las obras reservadas. Requiere revisión."
-            );
-          }
+          cantidadLiberada = resultadoObras.modifiedCount;
 
-          // Marcar la reserva como vencida
+          // Las obras que ya fueron liberadas, vendidas
+          // o reservadas por otra operación no se modifican
+          cantidadSinCoincidencia =
+            ids.length - cantidadLiberada;
+
+          // Marcar la reserva antigua como vencida
           const resultadoReserva = await reservas.updateOne(
             {
               reservaId,
               estado: "pendiente",
+              reservaHasta: { $lte: ahora },
             },
             {
               $set: {
@@ -136,18 +143,22 @@ export default async function handler(req, res) {
           );
 
           if (resultadoReserva.modifiedCount !== 1) {
-            throw new Error("No se pudo actualizar la reserva");
+            throw new Error(
+              "No se pudo actualizar el estado de la reserva"
+            );
           }
 
-          reservaLiberada = true;
+          procesada = true;
         });
 
-        if (reservaLiberada) {
-          liberadas++;
+        if (procesada) {
+          reservasProcesadas++;
+          obrasLiberadas += cantidadLiberada;
+          obrasSinCoincidencia += cantidadSinCoincidencia;
         }
       } catch (error) {
         console.error(
-          "Error liberando reserva:",
+          "Error procesando reserva:",
           reservaId,
           error
         );
@@ -165,9 +176,12 @@ export default async function handler(req, res) {
       ok: true,
       mensaje: "Proceso de liberación finalizado",
       reservasEncontradas: reservasVencidas.length,
-      reservasLiberadas: liberadas,
+      reservasProcesadas,
+      obrasLiberadas,
+      obrasSinCoincidencia,
       errores,
     });
+
   } catch (error) {
     console.error("ERROR LIBERANDO RESERVAS:", error);
 
@@ -177,3 +191,4 @@ export default async function handler(req, res) {
     });
   }
 }
+
