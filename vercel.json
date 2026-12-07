@@ -2,10 +2,7 @@
 {
   "version": 2,
   "rewrites": [
-    {
-      "source": "/api/products",
-      "destination": "/api/productos.js"
-    },
+   
     {
       "source": "/api/crear-preferencia",
       "destination": "/api/mercado-pago.js"
