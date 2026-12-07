@@ -781,19 +781,28 @@ app.post("/api/crear-preferencia", async (req, res) => {
 
 
 
-app.get("/api/buscar-pago", async (req, res) => {
 
-  // Verificar que sea un administrador autenticado
+app.get("/api/buscar-pago", async (req, res) => {
+  // Verificar administrador
   const usuario = verificarAdmin(req, res);
 
   if (!usuario) return;
 
   try {
+    const token = process.env.MP_ACCESS_TOKEN;
+
+    if (!token) {
+      return res.status(500).json({
+        ok: false,
+        mensaje: "Falta configurar MP_ACCESS_TOKEN",
+      });
+    }
+
     const respuesta = await fetch(
       "https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=desc&limit=30",
       {
         headers: {
-          Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`,
+          Authorization: `Bearer ${token}`,
         },
       }
     );
@@ -801,29 +810,41 @@ app.get("/api/buscar-pago", async (req, res) => {
     const datos = await respuesta.json();
 
     if (!respuesta.ok) {
+      console.error("Error Mercado Pago:", datos);
+
       return res.status(respuesta.status).json({
         ok: false,
         mensaje: "Error consultando Mercado Pago",
       });
     }
 
-    res.json({
+    const resultados = Array.isArray(datos.results)
+      ? datos.results
+      : [];
+
+    const pagos = resultados.map((p) => ({
+      id: p.id,
+      estado: p.status,
+      descripcion: p.description,
+      fecha: p.date_created,
+      monto: p.transaction_amount,
+    }));
+
+    return res.status(200).json({
       ok: true,
-      pagos: datos.results.map((p) => ({
-        id: p.id,
-        estado: p.status,
-        descripcion: p.description,
-        fecha: p.date_created,
-        monto: p.transaction_amount,
-      })),
+      total: pagos.length,
+      pagos,
     });
 
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ ok: false });
+    console.error("ERROR BUSCANDO PAGOS:", error);
+
+    return res.status(500).json({
+      ok: false,
+      mensaje: "Error interno consultando pagos",
+    });
   }
 });
-
 
 
 
