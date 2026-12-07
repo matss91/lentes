@@ -4,7 +4,7 @@ import { get, put } from "@vercel/blob";
 export default async function handler(req, res) {
   res.setHeader(
     "Access-Control-Allow-Origin",
-    "https://lentes-mocha.vercel.app"
+    "https://espacioarte.vercel.app"
   );
 
   res.setHeader(

@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   // CORS
   res.setHeader(
     "Access-Control-Allow-Origin",
-    "https://lentes-mocha.vercel.app"
+    "https://espacioarte.vercel.app"
   );
 
   res.setHeader(
