@@ -1,12 +1,22 @@
 
-import jwt from "jsonwebtoken";
 import { put } from "@vercel/blob";
+import verificarAdmin from "./verificar-admin.js";
+import { randomUUID } from "node:crypto";
+
+const DOMINIOS_PERMITIDOS = [
+  "https://espacioarte.vercel.app",
+  "http://localhost:5173",
+];
 
 export default async function handler(req, res) {
-  res.setHeader(
-    "Access-Control-Allow-Origin",
-    "https://lentes-mocha.vercel.app"
-  );
+  // CORS
+  const origen = req.headers.origin;
+
+  if (origen && DOMINIOS_PERMITIDOS.includes(origen)) {
+    res.setHeader("Access-Control-Allow-Origin", origen);
+  }
+
+  res.setHeader("Vary", "Origin");
 
   res.setHeader(
     "Access-Control-Allow-Methods",
@@ -19,7 +29,18 @@ export default async function handler(req, res) {
   );
 
   if (req.method === "OPTIONS") {
-    return res.status(200).end();
+    if (origen && !DOMINIOS_PERMITIDOS.includes(origen)) {
+      return res.status(403).end();
+    }
+
+    return res.status(204).end();
+  }
+
+  if (origen && !DOMINIOS_PERMITIDOS.includes(origen)) {
+    return res.status(403).json({
+      ok: false,
+      mensaje: "Origen no autorizado",
+    });
   }
 
   if (req.method !== "POST") {
@@ -30,127 +51,92 @@ export default async function handler(req, res) {
   }
 
   try {
-    // =========================
-    // TOKEN DE ADMIN
-    // =========================
+    // AUTENTICACIÓN CENTRALIZADA
+    const usuario = verificarAdmin(req, res);
 
-    const authorization = req.headers.authorization;
+    if (!usuario) return;
 
-    if (!authorization) {
-      return res.status(401).json({
-        ok: false,
-        mensaje: "Falta el token de administrador",
-      });
-    }
-
-    if (!authorization.startsWith("Bearer ")) {
-      return res.status(401).json({
-        ok: false,
-        mensaje: "Formato de token inválido",
-      });
-    }
-
-    const token = authorization.substring(7);
-
-    let usuario;
-
-    try {
-      usuario = jwt.verify(
-        token,
-        process.env.JWT_SECRET
-      );
-    } catch (error) {
-      return res.status(401).json({
-        ok: false,
-        mensaje: "Token inválido o vencido",
-      });
-    }
-
-    if (usuario.rol !== "admin") {
-      return res.status(403).json({
-        ok: false,
-        mensaje: "No tenés permisos de administrador",
-      });
-    }
-
-    // =========================
     // DATOS
-    // =========================
+    const { imagen, nombreArchivo } = req.body || {};
 
-    const { imagen, nombreArchivo, tipo } = req.body || {};
-
-    if (!imagen) {
+    if (
+      typeof imagen !== "string" ||
+      typeof nombreArchivo !== "string" ||
+      !nombreArchivo.trim()
+    ) {
       return res.status(400).json({
         ok: false,
-        mensaje: "Falta la imagen",
+        mensaje: "Datos de imagen inválidos",
       });
     }
 
-    if (!nombreArchivo) {
-      return res.status(400).json({
+    // VALIDAR FORMATO Y TAMAÑO
+    if (imagen.length > 7 * 1024 * 1024) {
+      return res.status(413).json({
         ok: false,
-        mensaje: "Falta el nombre del archivo",
+        mensaje: "La imagen supera el tamaño permitido",
       });
     }
 
-    // =========================
-    // BASE64
-    // =========================
+    const coincidencia = imagen.match(
+      /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/
+    );
 
-    const partes = imagen.split(",");
-
-    if (partes.length !== 2) {
+    if (!coincidencia) {
       return res.status(400).json({
         ok: false,
         mensaje: "Formato de imagen inválido",
       });
     }
 
+    const tipoImagen = coincidencia[1];
+    const contenidoBase64 = coincidencia[2];
+
+    const extensiones = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+    };
+
     const buffer = Buffer.from(
-      partes[1],
+      contenidoBase64,
       "base64"
     );
 
-    // =========================
-    // NOMBRE ÚNICO
-    // =========================
-
-    const extension =
-      nombreArchivo.includes(".")
-        ? nombreArchivo
-            .split(".")
-            .pop()
-            .toLowerCase()
-        : "jpg";
-
-    const nombreUnico =
-      `productos/imagenes/${Date.now()}-${Math.random()
-        .toString(36)
-        .substring(2, 10)}.${extension}`;
-
-    // =========================
-    // COMPROBAR TOKEN BLOB
-    // =========================
-
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
-      return res.status(500).json({
+    if (
+      buffer.length === 0 ||
+      buffer.length > 5 * 1024 * 1024
+    ) {
+      return res.status(413).json({
         ok: false,
-        mensaje: "Falta BLOB_READ_WRITE_TOKEN en Vercel",
+        mensaje: "La imagen debe pesar como máximo 5 MB",
       });
     }
 
-    // =========================
-    // SUBIR IMAGEN
-    // =========================
-const blob = await put(
-  nombreUnico,
-  buffer,
-  {
-    access: "private",
-    contentType: tipo || "image/jpeg",
-    token: process.env.BLOB_READ_WRITE_TOKEN,
-  }
-);
+    // COMPROBAR TOKEN DE VERCEL BLOB
+    const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+
+    if (!blobToken) {
+      return res.status(500).json({
+        ok: false,
+        mensaje: "Falta configurar Vercel Blob",
+      });
+    }
+
+    // NOMBRE ÚNICO
+    const nombreUnico =
+      `productos/imagenes/${randomUUID()}.${extensiones[tipoImagen]}`;
+
+    // SUBIR IMAGEN PRIVADA
+    const blob = await put(
+      nombreUnico,
+      buffer,
+      {
+        access: "private",
+        contentType: tipoImagen,
+        token: blobToken,
+      }
+    );
 
     return res.status(200).json({
       ok: true,
@@ -159,17 +145,11 @@ const blob = await put(
     });
 
   } catch (error) {
-    console.error(
-      "ERROR REAL SUBIENDO IMAGEN:",
-      error
-    );
+    console.error("ERROR SUBIENDO IMAGEN:", error);
 
     return res.status(500).json({
       ok: false,
-      mensaje:
-        error?.message ||
-        "Error desconocido al subir la imagen",
+      mensaje: "Error al subir la imagen",
     });
   }
 }
-
