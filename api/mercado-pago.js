@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
-
+import verificarAdmin from "./verificarAdmin.js";
 import { randomUUID } from "node:crypto";
 
 import {
@@ -782,7 +782,14 @@ app.post("/api/crear-preferencia", async (req, res) => {
 
 
 
+
 app.get("/api/buscar-pago", async (req, res) => {
+
+  // Verificar que sea un administrador autenticado
+  const usuario = verificarAdmin(req, res);
+
+  if (!usuario) return;
+
   try {
     const respuesta = await fetch(
       "https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=desc&limit=30",
@@ -812,11 +819,13 @@ app.get("/api/buscar-pago", async (req, res) => {
         monto: p.transaction_amount,
       })),
     });
+
   } catch (error) {
     console.error(error);
     res.status(500).json({ ok: false });
   }
 });
+
 
 app.get("/api/probar-mongodb", async (req, res) => {
   try {
