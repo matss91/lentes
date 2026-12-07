@@ -18,7 +18,6 @@ function CambiarPassword({ onVolver }) {
     setMensaje("");
     setError("");
 
-    // Verificar sesión del administrador
     const token = sessionStorage.getItem("adminToken");
 
     if (!token) {
@@ -26,15 +25,23 @@ function CambiarPassword({ onVolver }) {
       return;
     }
 
-    // Validar coincidencia
+    if (!passwordActual || !passwordNueva || !confirmarPassword) {
+      setError("Completá todos los campos.");
+      return;
+    }
+
     if (passwordNueva !== confirmarPassword) {
       setError("Las nuevas contraseñas no coinciden.");
       return;
     }
 
-    // Validar longitud
     if (passwordNueva.length < 8) {
       setError("La nueva contraseña debe tener al menos 8 caracteres.");
+      return;
+    }
+
+    if (passwordActual === passwordNueva) {
+      setError("La nueva contraseña debe ser diferente a la actual.");
       return;
     }
 
@@ -57,7 +64,20 @@ function CambiarPassword({ onVolver }) {
         }
       );
 
-      const datos = await respuesta.json();
+      // Leer respuesta sin asumir que siempre es JSON
+      const texto = await respuesta.text();
+
+      let datos;
+
+      try {
+        datos = JSON.parse(texto);
+      } catch {
+        console.error("Respuesta del servidor:", texto);
+
+        throw new Error(
+          "El servidor devolvió una respuesta inválida. Revisá los registros de Vercel."
+        );
+      }
 
       if (!respuesta.ok || !datos.ok) {
         throw new Error(
@@ -65,7 +85,9 @@ function CambiarPassword({ onVolver }) {
         );
       }
 
-      setMensaje("Contraseña cambiada correctamente.");
+      setMensaje(
+        datos.mensaje || "Contraseña cambiada correctamente."
+      );
 
       setPasswordActual("");
       setPasswordNueva("");
@@ -73,7 +95,11 @@ function CambiarPassword({ onVolver }) {
 
     } catch (error) {
       console.error("Error cambiando contraseña:", error);
-      setError(error.message || "Ocurrió un error inesperado.");
+
+      setError(
+        error.message || "Ocurrió un error inesperado."
+      );
+
     } finally {
       setCargando(false);
     }
@@ -94,6 +120,7 @@ function CambiarPassword({ onVolver }) {
             onChange={(e) => setPasswordActual(e.target.value)}
             required
             disabled={cargando}
+            autoComplete="current-password"
           />
         </div>
 
@@ -110,6 +137,7 @@ function CambiarPassword({ onVolver }) {
             required
             minLength={8}
             disabled={cargando}
+            autoComplete="new-password"
           />
         </div>
 
@@ -126,6 +154,7 @@ function CambiarPassword({ onVolver }) {
             required
             minLength={8}
             disabled={cargando}
+            autoComplete="new-password"
           />
         </div>
 
