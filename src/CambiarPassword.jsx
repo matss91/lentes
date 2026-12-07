@@ -37,11 +37,11 @@ function CambiarPassword({ usuario, onVolver }) {
         `${API_URL}/api/cambiar-password`,
         {
           method: "POST",
-          headers: {
+        headers: {
   "Content-Type": "application/json",
+  Authorization: `Bearer ${sessionStorage.getItem("adminToken")}`,
 },
-          body: JSON.stringify({
-  usuario,
+         body: JSON.stringify({
   passwordActual,
   passwordNueva,
   confirmarPassword,

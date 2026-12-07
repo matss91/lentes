@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { get, put } from "@vercel/blob";
-
+import verificarAdmin from "./verificarAdmin.js";
 export default async function handler(req, res) {
   res.setHeader(
     "Access-Control-Allow-Origin",
@@ -12,10 +12,10 @@ export default async function handler(req, res) {
     "POST, OPTIONS"
   );
 
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type"
-  );
+res.setHeader(
+  "Access-Control-Allow-Headers",
+  "Content-Type, Authorization"
+);
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -27,15 +27,16 @@ export default async function handler(req, res) {
       mensaje: "Método no permitido.",
     });
   }
+const administradorAutenticado = verificarAdmin(req, res);
 
+if (!administradorAutenticado) return;
   try {
-    const {
-      usuario,
-      passwordActual,
-      passwordNueva,
-      confirmarPassword,
-    } = req.body;
-
+ const {
+  passwordActual,
+  passwordNueva,
+  confirmarPassword,
+} = req.body;
+const usuario = administradorAutenticado.usuario;
     // Verificar campos
     if (
       !usuario ||
