@@ -223,7 +223,7 @@ if (mostrarLogin) {
         />
       ) : (
         <>
-         <section className="hero"> <img src="/lenteslacoste.jpg" alt="Anteojos" className="heroImage" /> </section>
+         <section className="hero"> <img src="/lenteslacoste.jpg" alt="Arte y mandalas" className="heroImage" /> </section>
 
 <Productos
   productos={productos}
