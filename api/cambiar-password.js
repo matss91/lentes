@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { get, put } from "@vercel/blob";
-import verificarAdmin from "./verificar-Admin.js";
+import verificarAdmin from "./verificar-admin";
 export default async function handler(req, res) {
   res.setHeader(
     "Access-Control-Allow-Origin",
