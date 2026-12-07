@@ -418,8 +418,8 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
 
       <h2>
         {editandoId !== null
-          ? "Editar anteojo"
-          : "Agregar anteojo"}
+          ? "Editar obra"
+          : "Agregar obra"}
       </h2>
 
       <form
@@ -469,7 +469,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
           <textarea
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
-            placeholder="Descripción del anteojo"
+            placeholder="Descripción de la obra"
             required
             disabled={cargando}
           />
@@ -667,7 +667,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
 
       {mensaje && <p>{mensaje}</p>}
 
-      <h2>Productos existentes</h2>
+      <h2>obras existentes</h2>
 
       {productos.length === 0 ? (
         <p>No hay productos cargados.</p>
