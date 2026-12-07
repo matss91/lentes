@@ -1,5 +1,7 @@
+
 import { useState, useEffect } from "react";
 import "./App.css";
+
 import Productos from "./components/Productos";
 import ProductoDetalle from "./ProductoDetalle";
 import Checkout from "./Checkout";
@@ -12,71 +14,78 @@ import RecuperarPassword from "./RecuperarPassword";
 import RestablecerPassword from "./RestablecerPassword";
 import CambiarPassword from "./CambiarPassword";
 
-
 const API_URL = import.meta.env.VITE_API_URL;
+
 function App() {
   const ruta = window.location.pathname;
+
   const [carrito, setCarrito] = useState([]);
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [mostrarCheckout, setMostrarCheckout] = useState(false);
   const [productos, setProductos] = useState([]);
+
   const [mostrarLogin, setMostrarLogin] = useState(false);
-const [mostrarAdmin, setMostrarAdmin] = useState(false);
-const [mostrarRecuperar, setMostrarRecuperar] = useState(false);
-const [mostrarRestablecer, setMostrarRestablecer] = useState(false);
-const [mostrarCambiarPassword, setMostrarCambiarPassword] = useState(false);
+  const [mostrarAdmin, setMostrarAdmin] = useState(false);
+  const [mostrarRecuperar, setMostrarRecuperar] = useState(false);
+  const [mostrarRestablecer, setMostrarRestablecer] = useState(false);
+  const [mostrarCambiarPassword, setMostrarCambiarPassword] = useState(false);
 
-const [usuarioParaCambiarPassword, setUsuarioParaCambiarPassword] = useState("");
-useEffect(() => {
-  fetch(`${API_URL}/api/obras`)
-    .then((res) => {
-      if (!res.ok) {
-        throw new Error("No se pudieron cargar las obras");
-      }
+  const [volverAAdmin, setVolverAAdmin] = useState(false);
 
-      return res.json();
-    })
-    .then((data) => {
-      if (!data.ok || !Array.isArray(data.obras)) {
-        throw new Error("La respuesta de MongoDB no es válida");
-      }
+  // Cargar obras desde MongoDB
+  useEffect(() => {
+    fetch(`${API_URL}/api/obras`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("No se pudieron cargar las obras");
+        }
 
-      setProductos(data.obras);
-    })
-    .catch((error) => {
-      console.error("Error cargando obras:", error);
-    });
-}, []);
+        return res.json();
+      })
+      .then((data) => {
+        if (!data.ok || !Array.isArray(data.obras)) {
+          throw new Error("La respuesta de MongoDB no es válida");
+        }
 
-useEffect(() => {
-  const params = new URLSearchParams(window.location.search);
+        setProductos(data.obras);
+      })
+      .catch((error) => {
+        console.error("Error cargando obras:", error);
+      });
+  }, []);
 
-  if (params.get("reset") === "1") {
-    setMostrarRestablecer(true);
-  }
-}, []);
-function agregarAlCarrito(producto) {
-  setCarrito((carritoActual) => {
+  // Detectar recuperación de contraseña
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
 
-    const productoExistente = carritoActual.some(
-      (item) => item.id === producto.id
-    );
-
-    if (productoExistente) {
-      alert("Esta obra ya está en el carrito.");
-      return carritoActual;
+    if (params.get("reset") === "1") {
+      setMostrarRestablecer(true);
     }
+  }, []);
 
-    return [
-      ...carritoActual,
-      {
-        ...producto,
-        cantidad: 1,
-      },
-    ];
-  });
-}
+  // Agregar obra al carrito
+  function agregarAlCarrito(producto) {
+    setCarrito((carritoActual) => {
+      const productoExistente = carritoActual.some(
+        (item) => item.id === producto.id
+      );
 
+      if (productoExistente) {
+        alert("Esta obra ya está en el carrito.");
+        return carritoActual;
+      }
+
+      return [
+        ...carritoActual,
+        {
+          ...producto,
+          cantidad: 1,
+        },
+      ];
+    });
+  }
+
+  // Quitar una unidad
   function quitarDelCarrito(id) {
     setCarrito((carritoActual) =>
       carritoActual
@@ -92,6 +101,7 @@ function agregarAlCarrito(producto) {
     );
   }
 
+  // Eliminar obra del carrito
   function eliminarDelCarrito(id) {
     setCarrito((carritoActual) =>
       carritoActual.filter((item) => item.id !== id)
@@ -109,6 +119,7 @@ function agregarAlCarrito(producto) {
     0
   );
 
+  // Ir al checkout
   function pagar() {
     if (carrito.length === 0) {
       alert("El carrito está vacío.");
@@ -132,61 +143,75 @@ function agregarAlCarrito(producto) {
     setProductoSeleccionado(null);
   }
 
-if (ruta === "/recuperar-password") {
-  return <RecuperarPassword />;
-}
-
-if (ruta === "/restablecer-password") {
-  return <RestablecerPassword />;
-}
-if (mostrarRestablecer) {
-  return <RestablecerPassword />;
-}
-if (mostrarAdmin) {
-  return <Admin />;
-}
-if (mostrarRecuperar) {
-  return (
-    <RecuperarPassword
-      onVolver={() => setMostrarRecuperar(false)}
-    />
-  );
-}
-if (mostrarCambiarPassword) {
-  return (
-    <CambiarPassword
-      usuario={usuarioParaCambiarPassword}
-      onVolver={() => {
-        setMostrarCambiarPassword(false);
-        setMostrarLogin(true);
-      }}
-    />
-  );
-}
-if (mostrarLogin) {
-  return (
-    <Login
-      onLogin={() => {
-        setMostrarLogin(false);
-        setMostrarAdmin(true);
-      }}
-      onRecuperar={() => {
-        setMostrarLogin(false);
-        setMostrarRecuperar(true);
-      }}
-   onCambiarPassword={(usuario) => {
-  if (!usuario.trim()) {
-    alert("Primero ingresá tu usuario.");
-    return;
+  // Recuperar contraseña por ruta
+  if (ruta === "/recuperar-password") {
+    return <RecuperarPassword />;
   }
 
-  setUsuarioParaCambiarPassword(usuario);
-  setMostrarLogin(false);
-  setMostrarCambiarPassword(true);
-}}
-    />
-  );
-}
+  if (ruta === "/restablecer-password") {
+    return <RestablecerPassword />;
+  }
+
+  if (mostrarRestablecer) {
+    return <RestablecerPassword />;
+  }
+
+  // Panel de administrador
+  if (mostrarAdmin) {
+    return (
+      <Admin
+        onCambiarPassword={() => {
+          setVolverAAdmin(true);
+          setMostrarAdmin(false);
+          setMostrarCambiarPassword(true);
+        }}
+      />
+    );
+  }
+
+  // Recuperar contraseña
+  if (mostrarRecuperar) {
+    return (
+      <RecuperarPassword
+        onVolver={() => setMostrarRecuperar(false)}
+      />
+    );
+  }
+
+  // Cambiar contraseña
+  if (mostrarCambiarPassword) {
+    return (
+      <CambiarPassword
+        onVolver={() => {
+          setMostrarCambiarPassword(false);
+
+          if (volverAAdmin) {
+            setMostrarAdmin(true);
+          } else {
+            setMostrarLogin(true);
+          }
+        }}
+      />
+    );
+  }
+
+  // Login
+  if (mostrarLogin) {
+    return (
+      <Login
+        onLogin={() => {
+          setMostrarLogin(false);
+          setMostrarAdmin(true);
+        }}
+        onRecuperar={() => {
+          setMostrarLogin(false);
+          setMostrarRecuperar(true);
+        }}
+      />
+    );
+  }
+
+  // Checkout
   if (mostrarCheckout) {
     return (
       <Checkout
@@ -199,9 +224,9 @@ if (mostrarLogin) {
     );
   }
 
+  // Página principal
   return (
     <div className="app">
-
       <header className="header">
         <div className="logo">
           Arte Mandalas
@@ -210,9 +235,10 @@ if (mostrarLogin) {
         <div className="carrito">
           🛒 {cantidadTotal}
         </div>
-          <button onClick={() => setMostrarLogin(true)}>
-    Administrador
-  </button>
+
+        <button onClick={() => setMostrarLogin(true)}>
+          Administrador
+        </button>
       </header>
 
       {productoSeleccionado ? (
@@ -223,33 +249,35 @@ if (mostrarLogin) {
         />
       ) : (
         <>
-         <section className="hero"> <img src="/lenteslacoste.jpg" alt="Arte y mandalas" className="heroImage" /> </section>
+          <section className="hero">
+            <img
+              src="/lenteslacoste.jpg"
+              alt="Arte y mandalas"
+              className="heroImage"
+            />
+          </section>
 
-<Productos
-  productos={productos}
-  onVerDetalle={setProductoSeleccionado}
-  onAgregar={agregarAlCarrito}
-/>
+          <Productos
+            productos={productos}
+            onVerDetalle={setProductoSeleccionado}
+            onAgregar={agregarAlCarrito}
+          />
         </>
       )}
 
-   <Carrito
-  carrito={carrito}
-  total={total}
-  onAgregar={agregarAlCarrito}
-  onQuitar={quitarDelCarrito}
-  onEliminar={eliminarDelCarrito}
-  onPagar={pagar}
-/>
+      <Carrito
+        carrito={carrito}
+        total={total}
+        onAgregar={agregarAlCarrito}
+        onQuitar={quitarDelCarrito}
+        onEliminar={eliminarDelCarrito}
+        onPagar={pagar}
+      />
 
       <footer>
-        <p>
-          © Since 2026 
-        </p>
+        <p>© Since 2026</p>
 
-        <p>
-          Pagos seguros con Mercado Pago
-        </p>
+        <p>Pagos seguros con Mercado Pago</p>
 
         <div className="redesSociales">
           <a
@@ -280,7 +308,6 @@ if (mostrarLogin) {
           </a>
         </div>
       </footer>
-
     </div>
   );
 }

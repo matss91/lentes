@@ -3,7 +3,7 @@ import { useState } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-function CambiarPassword({ usuario, onVolver }) {
+function CambiarPassword({ onVolver }) {
   const [passwordActual, setPasswordActual] = useState("");
   const [passwordNueva, setPasswordNueva] = useState("");
   const [confirmarPassword, setConfirmarPassword] = useState("");
@@ -18,17 +18,25 @@ function CambiarPassword({ usuario, onVolver }) {
     setMensaje("");
     setError("");
 
+    // Verificar sesión del administrador
+    const token = sessionStorage.getItem("adminToken");
+
+    if (!token) {
+      setError("Tu sesión expiró. Iniciá sesión nuevamente.");
+      return;
+    }
+
+    // Validar coincidencia
     if (passwordNueva !== confirmarPassword) {
       setError("Las nuevas contraseñas no coinciden.");
       return;
     }
 
+    // Validar longitud
     if (passwordNueva.length < 8) {
       setError("La nueva contraseña debe tener al menos 8 caracteres.");
       return;
     }
-
-   
 
     setCargando(true);
 
@@ -37,15 +45,15 @@ function CambiarPassword({ usuario, onVolver }) {
         `${API_URL}/api/cambiar-password`,
         {
           method: "POST",
-        headers: {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${sessionStorage.getItem("adminToken")}`,
-},
-         body: JSON.stringify({
-  passwordActual,
-  passwordNueva,
-  confirmarPassword,
-}),
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            passwordActual,
+            passwordNueva,
+            confirmarPassword,
+          }),
         }
       );
 
@@ -65,7 +73,7 @@ function CambiarPassword({ usuario, onVolver }) {
 
     } catch (error) {
       console.error("Error cambiando contraseña:", error);
-      setError(error.message);
+      setError(error.message || "Ocurrió un error inesperado.");
     } finally {
       setCargando(false);
     }
@@ -77,26 +85,13 @@ function CambiarPassword({ usuario, onVolver }) {
 
       <form onSubmit={cambiarPassword}>
         <div>
-  <label>Usuario</label>
-  <br />
-  <input
-    type="text"
-    value={usuario}
-    readOnly
-  />
-</div>
-
-<br />
-        <div>
           <label>Contraseña actual</label>
           <br />
 
           <input
             type="password"
             value={passwordActual}
-            onChange={(e) =>
-              setPasswordActual(e.target.value)
-            }
+            onChange={(e) => setPasswordActual(e.target.value)}
             required
             disabled={cargando}
           />
@@ -111,9 +106,7 @@ function CambiarPassword({ usuario, onVolver }) {
           <input
             type="password"
             value={passwordNueva}
-            onChange={(e) =>
-              setPasswordNueva(e.target.value)
-            }
+            onChange={(e) => setPasswordNueva(e.target.value)}
             required
             minLength={8}
             disabled={cargando}
@@ -129,9 +122,7 @@ function CambiarPassword({ usuario, onVolver }) {
           <input
             type="password"
             value={confirmarPassword}
-            onChange={(e) =>
-              setConfirmarPassword(e.target.value)
-            }
+            onChange={(e) => setConfirmarPassword(e.target.value)}
             required
             minLength={8}
             disabled={cargando}
@@ -140,10 +131,8 @@ function CambiarPassword({ usuario, onVolver }) {
 
         <br />
 
-         <button type="submit" disabled={cargando}>
-          {cargando
-            ? "Cambiando..."
-            : "Cambiar contraseña"}
+        <button type="submit" disabled={cargando}>
+          {cargando ? "Cambiando..." : "Cambiar contraseña"}
         </button>
 
         <br />
@@ -173,4 +162,3 @@ function CambiarPassword({ usuario, onVolver }) {
 }
 
 export default CambiarPassword;
-

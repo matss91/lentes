@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-function Login({ onLogin, onRecuperar, onCambiarPassword }) {
+function Login({ onLogin, onRecuperar }) {
   const [usuario, setUsuario] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -76,12 +76,7 @@ function Login({ onLogin, onRecuperar, onCambiarPassword }) {
           ¿Olvidaste tu contraseña?
         </button>
 
-        <button
-          type="button"
-         onClick={() => onCambiarPassword(usuario)}
-        >
-          Cambiar contraseña
-        </button>
+       
 
         <button type="submit" disabled={cargando}>
           {cargando ? "Ingresando..." : "Iniciar sesión"}

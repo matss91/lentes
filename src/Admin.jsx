@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-function Admin() {
+function Admin({ onCambiarPassword }) {
   const [nombre, setNombre] = useState("");
   const [precio, setPrecio] = useState("");
   const [descripcion, setDescripcion] = useState("");
@@ -410,11 +410,18 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
     }
   }
 
-  return (
-    <div>
-      <h1>Panel de administrador</h1>
+return (
+  <div>
+    <h1>Panel de administrador</h1>
 
-      <p>Login correcto. Estás dentro del panel.</p>
+    <p>Login correcto. Estás dentro del panel.</p>
+
+    <button
+      type="button"
+      onClick={onCambiarPassword}
+    >
+      Cambiar contraseña
+    </button>
 
       <h2>
         {editandoId !== null
