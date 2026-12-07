@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
-import verificarAdmin from "./verificarAdmin.js";
+import verificarAdmin from "./verificar-admin.js";
 import { randomUUID } from "node:crypto";
 
 import {
@@ -781,8 +781,6 @@ app.post("/api/crear-preferencia", async (req, res) => {
 
 
 
-
-
 app.get("/api/buscar-pago", async (req, res) => {
 
   // Verificar que sea un administrador autenticado
@@ -825,6 +823,8 @@ app.get("/api/buscar-pago", async (req, res) => {
     res.status(500).json({ ok: false });
   }
 });
+
+
 
 
 app.get("/api/probar-mongodb", async (req, res) => {
