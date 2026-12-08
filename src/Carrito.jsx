@@ -49,9 +49,9 @@ className="imagenObra"
 </div>
 
 
-                 {" "}
+               
                 <div>
-                  {" "}
+                 
                   <strong> {producto.nombre} </strong>{" "}
                 
                 </div>{" "}
