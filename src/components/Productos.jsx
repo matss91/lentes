@@ -15,9 +15,13 @@ function Productos({
 
         {productos.map((producto) => (
           <div
-            className="producto"
-            key={producto.id}
-          >
+  className={`producto ${
+    producto.estado === "disponible"
+      ? "productoDisponible"
+      : "productoVendido"
+  }`}
+  key={producto.id}
+>
 
             <img
               src={
