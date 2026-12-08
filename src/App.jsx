@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from "react";
 import "./App.css";
-
+import Header from "./components/Header";
 import Productos from "./components/Productos";
 import ProductoDetalle from "./ProductoDetalle";
 import Checkout from "./Checkout";
@@ -227,19 +227,10 @@ function App() {
   // Página principal
   return (
     <div className="app">
-      <header className="header">
-        <div className="logo">
-          Arte Mandalas
-        </div>
-
-        <div className="carrito">
-          🛒 {cantidadTotal}
-        </div>
-
-        <button onClick={() => setMostrarLogin(true)}>
-          Administrador
-        </button>
-      </header>
+      <Header
+  cantidadTotal={cantidadTotal}
+  onAbrirLogin={() => setMostrarLogin(true)}
+/>
 
       {productoSeleccionado ? (
         <ProductoDetalle
