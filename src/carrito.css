@@ -19,8 +19,8 @@
 
 .imagenObra {
   width: 100%;
-  max-width: 250px;
-  height: 250px;
+  max-width: 150px;
+  height: 150px;
   object-fit: contain;
   display: block;
   margin: 0 auto;
