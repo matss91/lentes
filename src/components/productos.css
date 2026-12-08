@@ -1,7 +1,14 @@
-.productoInfo {
-  border: 2px solid #000;
-  padding: 15px;
-  margin-top: 10px;
+.producto {
+  border: 1px solid #222;
   border-radius: 4px;
+  padding: 10px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.productoInfo {
+  border: 1px solid #222;
+  padding: 12px;
+  margin-top: 10px;
   box-sizing: border-box;
 }
