@@ -40,5 +40,8 @@
 }
 
 .volver {
-  text-align: left;
+  display: flex;
+  justify-content: flex-start;
+  margin-right: auto;
+  margin-left: 0;
 }
