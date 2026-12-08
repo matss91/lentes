@@ -1,0 +1,8 @@
+.descripcionProducto {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  padding: 12px;
+  font-size: 15px;
+  box-sizing: border-box;
+}

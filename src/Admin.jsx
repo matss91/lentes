@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import "./admin.css";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Admin({ onCambiarPassword }) {
@@ -444,7 +445,7 @@ return (
             type="text"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            placeholder="Ej: Ray-Ban"
+            placeholder="Ej: obra1"
             required
             disabled={cargando}
           />
@@ -474,6 +475,7 @@ return (
           <br />
 
           <textarea
+          className="descripcionProducto"
             value={descripcion}
             onChange={(e) => setDescripcion(e.target.value)}
             placeholder="Descripción de la obra"
