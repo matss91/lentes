@@ -256,14 +256,16 @@ function App() {
         </>
       )}
 
-      <Carrito
-        carrito={carrito}
-        total={total}
-        onAgregar={agregarAlCarrito}
-        onQuitar={quitarDelCarrito}
-        onEliminar={eliminarDelCarrito}
-        onPagar={pagar}
-      />
+      {!productoSeleccionado && (
+  <Carrito
+    carrito={carrito}
+    total={total}
+    onAgregar={agregarAlCarrito}
+    onQuitar={quitarDelCarrito}
+    onEliminar={eliminarDelCarrito}
+    onPagar={pagar}
+  />
+)}
 
       <footer>
         <p>© Since 2026</p>
