@@ -256,7 +256,7 @@ function App() {
         </>
       )}
 
-      {!productoSeleccionado && (
+      {!productoSeleccionado && carrito.length > 0 && (
   <Carrito
     carrito={carrito}
     total={total}
