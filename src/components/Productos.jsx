@@ -67,18 +67,7 @@ function Productos({
                 Ver detalle
               </button>
 
-              {producto.estado === "disponible" ? (
-                <button
-                  type="button"
-                  onClick={() => onAgregar(producto)}
-                >
-                  Agregar al carrito
-                </button>
-              ) : (
-                <p className="productoVendido">
-                 
-                </p>
-              )}
+              
 
             </div>
 
