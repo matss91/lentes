@@ -1,0 +1,17 @@
+.imagenObra {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.imagenObra:hover {
+  transform: scale(1.03);
+}
+
+.productoInfo h3 {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.productoInfo h3:hover {
+  color: #a66b45;
+}

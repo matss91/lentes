@@ -1,4 +1,4 @@
-
+import "./productos.css";
 function Productos({
   productos,
   onVerDetalle,
