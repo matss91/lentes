@@ -34,10 +34,15 @@ Total: $${total}
               <div className="carritoItem" key={producto.id}>
                 {" "}
 <div>
-  <img
-    src={producto.imagenes?.[0]}
-    alt={producto.nombre || "Obra de arte"}
-  />
+  
+  src={
+                producto.imagenes[0]?.startsWith("https://") &&
+                producto.imagenes[0].includes(".private.blob.vercel-storage.com")
+                  ? `${import.meta.env.VITE_API_URL}/api/imagen?url=${encodeURIComponent(
+                      producto.imagenes[0]
+                    )}`
+                  : producto.imagenes[0]
+              }
 </div>
 
 
