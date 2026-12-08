@@ -34,13 +34,10 @@ Total: $${total}
               <div className="carritoItem" key={producto.id}>
                 {" "}
 <div>
-
-
-<strong> {producto.imagenes[0]} </strong>{" "}
-<img
-  src={producto.imagenes[0]}
-  alt="Obra de arte"
-/>
+  <img
+    src={producto.imagenes?.[0]}
+    alt={producto.nombre || "Obra de arte"}
+  />
 </div>
 
 
