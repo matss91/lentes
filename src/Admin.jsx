@@ -665,7 +665,7 @@ return (
 
         <br />
 
-        <button type="submit" disabled={cargando}>
+        <button type="submit" disabled={cargando} className="botonGuardarCambios">
           {cargando
             ? "Procesando..."
             : editandoId !== null
