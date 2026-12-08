@@ -92,3 +92,19 @@
     font-size: 13px;
   }
 }
+.imagenObra {
+  width: 100%;
+  height: 280px;
+  object-fit: contain;
+  background: #f5f0e9;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 1px solid #e4d8ca;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.imagenObra:hover {
+  transform: scale(1.02);
+}
