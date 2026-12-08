@@ -9,8 +9,11 @@ function ProductoDetalle({
 }) {
   const [fotoSeleccionada, setFotoSeleccionada] = useState(0);
 
- function agregarProducto() {
-  if (producto.estado === "vendido") {
+function agregarProducto() {
+  if (
+    producto.estado === "vendido" ||
+    producto.estado === "reservado"
+  ) {
     return;
   }
 

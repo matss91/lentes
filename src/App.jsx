@@ -281,7 +281,11 @@ function App() {
         <ProductoDetalle
           producto={productoSeleccionado}
           onVolver={() => setProductoSeleccionado(null)}
-          onAgregar={agregarDesdeDetalle}
+          onAgregar={(producto) => {
+  agregarDesdeDetalle(producto);
+  setProductoSeleccionado(null);
+  setVista("carrito");
+}}
         />
       ) : (
         <>
