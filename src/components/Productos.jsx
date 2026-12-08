@@ -70,7 +70,7 @@ function Productos({
                 </button>
               ) : (
                 <p className="productoVendido">
-                  VENDIDA
+                 
                 </p>
               )}
 
