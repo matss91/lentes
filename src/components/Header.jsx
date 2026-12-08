@@ -7,9 +7,6 @@ function Header({ cantidadTotal, onAbrirLogin, onAbrirCarrito }) {
         Arte Mandalas
       </div>
 
-      <button onClick={onAbrirLogin}>
-        Administrador
-      </button>
 
       <button className="carrito" onClick={onAbrirCarrito}>
         🛒 {cantidadTotal}
