@@ -47,7 +47,11 @@
 }
 
 
-.detalleNombre{
-
+.detalleNombre {
   margin-bottom: 20px;
+}
+
+.detallePrecio {
+  margin-top: 0;
+  margin-bottom: 25px;
 }
