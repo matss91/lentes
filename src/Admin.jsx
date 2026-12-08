@@ -670,7 +670,7 @@ return (
             ? "Procesando..."
             : editandoId !== null
               ? "Guardar cambios"
-              : "Agregar anteojo"}
+              : "Agregar obra"}
         </button>
       </form>
 
