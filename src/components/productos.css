@@ -6,9 +6,8 @@
   box-sizing: border-box;
 }
 
-.imagenObra {
-  display: block;
-  width: 100%;
-  border-bottom: 1px solid #000;
-  padding-bottom: 12px;
+.productoInfo {
+  border-top: 1px solid #000;
+  margin-top: 10px;
+  padding-top: 12px;
 }
