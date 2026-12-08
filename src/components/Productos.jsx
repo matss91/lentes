@@ -24,23 +24,28 @@ function Productos({
 >
 
             <img
-             className="imagenObra"
-              src={
-                producto.imagenes[0]?.startsWith("https://") &&
-                producto.imagenes[0].includes(".private.blob.vercel-storage.com")
-                  ? `${import.meta.env.VITE_API_URL}/api/imagen?url=${encodeURIComponent(
-                      producto.imagenes[0]
-                    )}`
-                  : producto.imagenes[0]
-              }
-              alt={producto.nombre}
-            />
+  className="imagenObra"
+  onClick={() => onVerDetalle(producto)}
+  style={{ cursor: "pointer" }}
+  src={
+    producto.imagenes[0]?.startsWith("https://") &&
+    producto.imagenes[0].includes(".private.blob.vercel-storage.com")
+      ? `${import.meta.env.VITE_API_URL}/api/imagen?url=${encodeURIComponent(
+          producto.imagenes[0]
+        )}`
+      : producto.imagenes[0]
+  }
+  alt={producto.nombre}
+/>
 
             <div className="productoInfo">
 
-              <h3>
-                {producto.nombre}
-              </h3>
+             <h3
+  onClick={() => onVerDetalle(producto)}
+  style={{ cursor: "pointer" }}
+>
+  {producto.nombre}
+</h3>
 <p className={
   producto.estado === "disponible"
     ? "estadoDisponible"
