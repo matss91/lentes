@@ -12,8 +12,22 @@
   padding-top: 12px;
 }
 
-.imagenObra {
-  border: 1px solid #000;
-  box-sizing: border-box;
-  padding: 5px;
+.productoInfo .estadoDisponible {
+  color: #228b45 !important;
+  font-weight: bold;
+}
+
+.productoInfo .estadoVendido {
+  color: #d32f2f !important;
+  font-weight: bold;
+}
+
+.productoDisponible {
+  background-color: #d9f2df;
+  
+}
+
+.productoVendido {
+  background-color: #f8d7da;
+  
 }
