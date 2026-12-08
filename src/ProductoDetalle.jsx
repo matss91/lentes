@@ -88,7 +88,7 @@ function obtenerUrlImagen(imagen) {
 
         <div className="detalleInfo">
 
-          <h1>
+          <h1 className="detalleNombre">
             {producto.nombre}
           </h1>
 
