@@ -36,18 +36,7 @@ Total: $${total}
                 <div>
                   {" "}
                   <strong> {producto.nombre} </strong>{" "}
-                {/*   <div className="cantidad">
-                    {" "}
-                    <button type="button" onClick={() => onQuitar(producto.id)}>
-                      {" "}
-                      −{" "}
-                    </button>{" "}
-                    <span> {producto.cantidad} </span>{" "}
-                    <button type="button" onClick={() => onAgregar(producto)}>
-                      {" "}
-                      +{" "}
-                    </button>{" "}
-                  </div>{" "} */}
+                
                 </div>{" "}
                 <strong>
                   {" "}
