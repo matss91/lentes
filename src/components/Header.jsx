@@ -7,14 +7,14 @@ function Header({ cantidadTotal, onAbrirLogin }) {
         Arte Mandalas
       </div>
 
-      <div className="carrito">
-        🛒 {cantidadTotal}
-      </div>
+      
 
       <button onClick={onAbrirLogin}>
         Administrador
       </button>
-
+<div className="carrito">
+        🛒 {cantidadTotal}
+      </div>
     </header>
   );
 }
