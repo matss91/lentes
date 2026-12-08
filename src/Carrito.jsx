@@ -24,7 +24,11 @@ Total: $${total}
     <section className="carritoSection">
       {" "}
       <h2> Tu carrito </h2>{" "}
-      <button type="button" onClick={onVolver}>
+     <button
+  type="button"
+  className="btnVolverObras"
+  onClick={onVolver}
+>
   ← Volver a las obras
 </button>
       {carrito.length === 0 ? (
