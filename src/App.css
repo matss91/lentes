@@ -459,14 +459,14 @@ footer {
   object-fit: cover;
 }
 
-.productoVendido {
+/* .productoVendido {
   background: #777;
   color: white;
   padding: 10px;
   text-align: center;
   font-weight: bold;
   border-radius: 5px;
-}
+} */
 
 .productoInfo .estadoDisponible {
   color: #228b45 !important;
