@@ -129,6 +129,28 @@ const [mostrarOpcionesPago, setMostrarOpcionesPago] = useState(false);
   setMostrarOpcionesPago(true);
 }
 
+function comprarPorWhatsApp() {
+  if (carrito.length === 0) return;
+
+  const mensaje = carrito.map((producto) =>
+    `${producto.nombre} x ${producto.cantidad}`
+  ).join("\n");
+
+  const texto = encodeURIComponent(
+    `Hola, quiero comprar estas obras:\n${mensaje}\nTotal: $${total.toLocaleString("es-AR")}`
+  );
+
+  window.open(
+    `https://wa.me/5491100000000?text=${texto}`,
+    "_blank"
+  );
+}
+
+function irAMercadoPago() {
+  setMostrarOpcionesPago(false);
+  setMostrarCheckout(true);
+}
+
   function agregarDesdeDetalle(producto) {
     agregarAlCarrito(producto);
     setProductoSeleccionado(null);
