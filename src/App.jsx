@@ -302,7 +302,16 @@ function App() {
       )}
 
       <footer>
-        <p>© Since 2026</p>
+        <p>
+  © Since 2026
+  {" "}
+  <button
+    className="loginFooter"
+    onClick={() => setMostrarLogin(true)}
+  >
+    Since
+  </button>
+</p>
 
         <p>Pagos seguros con Mercado Pago</p>
 
