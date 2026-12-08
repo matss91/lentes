@@ -8,9 +8,13 @@ function ProductoDetalle({
 }) {
   const [fotoSeleccionada, setFotoSeleccionada] = useState(0);
 
-  function agregarProducto() {
-    onAgregar(producto);
+ function agregarProducto() {
+  if (producto.estado === "vendido") {
+    return;
   }
+
+  onAgregar(producto);
+}
 
 function obtenerUrlImagen(imagen) {
   if (!imagen) {
@@ -96,12 +100,20 @@ function obtenerUrlImagen(imagen) {
             {producto.descripcion}
           </p>
 
-        <button
+      <button
   type="button"
   className="boton-accion detalleButton"
   onClick={agregarProducto}
+  disabled={
+    producto.estado === "vendido" ||
+    producto.estado === "reservado"
+  }
 >
-  Agregar al carrito
+  {producto.estado === "vendido"
+    ? "Obra vendida"
+    : producto.estado === "reservado"
+    ? "Obra reservada"
+    : "Agregar al carrito"}
 </button>
 
 <a
