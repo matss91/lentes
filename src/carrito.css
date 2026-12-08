@@ -16,3 +16,12 @@
   justify-content: center;
   text-align: center;
 }
+
+.imagenObra {
+  width: 100%;
+  max-width: 350px;
+  height: 250px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
