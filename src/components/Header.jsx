@@ -1,5 +1,5 @@
 
-function Header({ cantidadTotal, onAbrirLogin }) {
+function Header({ cantidadTotal, onAbrirLogin, onAbrirCarrito }) {
   return (
     <header className="header">
 
@@ -7,14 +7,14 @@ function Header({ cantidadTotal, onAbrirLogin }) {
         Arte Mandalas
       </div>
 
-      
-
       <button onClick={onAbrirLogin}>
         Administrador
       </button>
-<div className="carrito">
+
+      <button className="carrito" onClick={onAbrirCarrito}>
         🛒 {cantidadTotal}
-      </div>
+      </button>
+
     </header>
   );
 }

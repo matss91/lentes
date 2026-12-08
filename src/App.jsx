@@ -29,7 +29,7 @@ const [mostrarOpcionesPago, setMostrarOpcionesPago] = useState(false);
   const [mostrarRecuperar, setMostrarRecuperar] = useState(false);
   const [mostrarRestablecer, setMostrarRestablecer] = useState(false);
   const [mostrarCambiarPassword, setMostrarCambiarPassword] = useState(false);
-
+const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [volverAAdmin, setVolverAAdmin] = useState(false);
 
   // Cargar obras desde MongoDB
@@ -253,7 +253,8 @@ if (mostrarOpcionesPago) {
     <div className="app">
       <Header
   cantidadTotal={cantidadTotal}
-  onAbrirLogin={() => setMostrarLogin(true)}
+onAbrirLogin={() => setMostrarLogin(true)}
+  onAbrirCarrito={() => setMostrarCarrito(true)}
 />
 
       {productoSeleccionado ? (

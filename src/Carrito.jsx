@@ -9,6 +9,7 @@ function Carrito({
   onQuitar,
   onEliminar,
   onPagar,
+  onVolver,
 }) {
   const mensaje = `
 Hola! Quisiera realizar un pedido:
@@ -23,6 +24,9 @@ Total: $${total}
     <section className="carritoSection">
       {" "}
       <h2> Tu carrito </h2>{" "}
+      <button type="button" onClick={onVolver}>
+  ← Volver a las obras
+</button>
       {carrito.length === 0 ? (
         <p> Todavía no agregaste ningún producto. </p>
       ) : (
