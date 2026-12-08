@@ -31,3 +31,10 @@
 .boton-whatsapp {
   margin-bottom: 10px;
 }
+
+.detalleButton:disabled {
+  background-color: #999;
+  color: white;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
