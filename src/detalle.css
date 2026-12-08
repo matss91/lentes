@@ -47,11 +47,13 @@
 }
 
 
-.detalleNombre {
-  margin-bottom: 20px;
+.detalleInfo .detalleNombre {
+  display: block;
+  margin-bottom: 30px !important;
 }
 
-.detallePrecio {
-  margin-top: 0;
-  margin-bottom: 25px;
+.detalleInfo .detallePrecio {
+  display: block;
+  margin-top: 0 !important;
+  margin-bottom: 25px !important;
 }
