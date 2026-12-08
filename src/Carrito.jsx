@@ -35,6 +35,7 @@ Total: $${total}
                 {" "}
 <div>
 <img
+className="imagenObra"
   src={
     producto.imagenes?.[0]?.startsWith("https://") &&
     producto.imagenes[0].includes(".private.blob.vercel-storage.com")
