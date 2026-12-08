@@ -123,9 +123,9 @@ main h2 {
   transition: 0.2s;
 }
 
-.producto:hover {
+/* .producto:hover {
   transform: translateY(-5px);
-}
+} */
 
 .producto img {
   width: 100%;
