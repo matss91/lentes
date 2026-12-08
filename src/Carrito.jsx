@@ -33,6 +33,15 @@ Total: $${total}
             {carrito.map((producto) => (
               <div className="carritoItem" key={producto.id}>
                 {" "}
+<div>
+
+
+<strong> {producto.imagenes[0]} </strong>{" "}
+
+</div>
+
+
+                 {" "}
                 <div>
                   {" "}
                   <strong> {producto.nombre} </strong>{" "}
