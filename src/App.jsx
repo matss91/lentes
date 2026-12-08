@@ -154,10 +154,11 @@ function App() {
     setMostrarCheckout(true);
   }
 
-  function agregarDesdeDetalle(producto) {
-    agregarAlCarrito(producto);
-    setProductoSeleccionado(null);
-  }
+function agregarDesdeDetalle(producto) {
+  agregarAlCarrito(producto);
+  setProductoSeleccionado(null);
+  setMostrarCarrito(true);
+}
 
   // Recuperar contraseña por ruta
   if (ruta === "/recuperar-password") {
@@ -279,14 +280,10 @@ function App() {
         />
       ) : productoSeleccionado ? (
         <ProductoDetalle
-          producto={productoSeleccionado}
-          onVolver={() => setProductoSeleccionado(null)}
-          onAgregar={(producto) => {
-  agregarDesdeDetalle(producto);
-  setProductoSeleccionado(null);
-  setVista("carrito");
-}}
-        />
+  producto={productoSeleccionado}
+  onVolver={() => setProductoSeleccionado(null)}
+  onAgregar={agregarDesdeDetalle}
+/>
       ) : (
         <>
           <section className="hero">
