@@ -37,7 +37,10 @@ Total: $${total}
 
 
 <strong> {producto.imagenes[0]} </strong>{" "}
-
+<img
+  src={producto.imagenes[0]}
+  alt="Obra de arte"
+/>
 </div>
 
 
