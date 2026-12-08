@@ -9,7 +9,7 @@ import Login from "./Login";
 import Admin from "./Admin";
 import { linksMercadoPago } from "./mercadoPago";
 import Carrito from "./Carrito";
-
+import OpcionesPago from "./components/OpcionesPago";
 import RecuperarPassword from "./RecuperarPassword";
 import RestablecerPassword from "./RestablecerPassword";
 import CambiarPassword from "./CambiarPassword";
@@ -23,7 +23,7 @@ function App() {
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [mostrarCheckout, setMostrarCheckout] = useState(false);
   const [productos, setProductos] = useState([]);
-
+const [mostrarOpcionesPago, setMostrarOpcionesPago] = useState(false);
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const [mostrarAdmin, setMostrarAdmin] = useState(false);
   const [mostrarRecuperar, setMostrarRecuperar] = useState(false);
@@ -121,22 +121,13 @@ function App() {
 
   // Ir al checkout
   function pagar() {
-    if (carrito.length === 0) {
-      alert("El carrito está vacío.");
-      return;
-    }
-
-    const linkPago = linksMercadoPago[cantidadTotal];
-
-    if (!linkPago) {
-      alert(
-        `Todavía no configuramos el Link de Mercado Pago para ${cantidadTotal} anteojo(s).`
-      );
-      return;
-    }
-
-    setMostrarCheckout(true);
+  if (carrito.length === 0) {
+    alert("El carrito está vacío.");
+    return;
   }
+
+  setMostrarOpcionesPago(true);
+}
 
   function agregarDesdeDetalle(producto) {
     agregarAlCarrito(producto);
@@ -210,7 +201,18 @@ function App() {
       />
     );
   }
-
+// Elegir método de pago
+if (mostrarOpcionesPago) {
+  return (
+    <OpcionesPago
+      carrito={carrito}
+      total={total}
+      onWhatsApp={comprarPorWhatsApp}
+      onMercadoPago={irAMercadoPago}
+      onVolver={() => setMostrarOpcionesPago(false)}
+    />
+  );
+}
   // Checkout
   if (mostrarCheckout) {
     return (
