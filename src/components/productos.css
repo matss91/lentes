@@ -93,18 +93,19 @@
   }
 }
 .imagenObra {
+  display: block;
   width: 100%;
-  height: 280px;
+  height: 260px;
   object-fit: contain;
-  background: #f5f0e9;
-  padding: 12px;
+  padding: 10px;
   box-sizing: border-box;
-  border: 1px solid #e4d8ca;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: transform 0.3s ease;
+  border-bottom: 3px solid #c5a789;
 }
 
-.imagenObra:hover {
-  transform: scale(1.02);
+/* Separación de la descripción */
+.productoInfo {
+  border-top: 1px solid #e5d5c5;
+  padding: 15px;
+  margin-top: 0;
+  background: #fffdf9;
 }
