@@ -79,14 +79,7 @@ Total: $${total}
           <br>
           </br>
           
-          <a
-  className="boton-whatsapp"
-  href={`https://wa.me/5491160185360?text=${encodeURIComponent(mensaje)}`}
-  target="_blank"
-  rel="noopener noreferrer"
->
-  Finalizar pedido por WhatsApp
-</a>
+    
         </>
       )}{" "}
     </section>
