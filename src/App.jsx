@@ -23,13 +23,13 @@ function App() {
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [mostrarCheckout, setMostrarCheckout] = useState(false);
   const [productos, setProductos] = useState([]);
-const [mostrarOpcionesPago, setMostrarOpcionesPago] = useState(false);
+  const [mostrarOpcionesPago, setMostrarOpcionesPago] = useState(false);
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const [mostrarAdmin, setMostrarAdmin] = useState(false);
   const [mostrarRecuperar, setMostrarRecuperar] = useState(false);
   const [mostrarRestablecer, setMostrarRestablecer] = useState(false);
   const [mostrarCambiarPassword, setMostrarCambiarPassword] = useState(false);
-const [mostrarCarrito, setMostrarCarrito] = useState(false);
+  const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [volverAAdmin, setVolverAAdmin] = useState(false);
 
   // Cargar obras desde MongoDB
@@ -119,37 +119,40 @@ const [mostrarCarrito, setMostrarCarrito] = useState(false);
     0
   );
 
-  // Ir al checkout
+  // Ir a las opciones de pago
   function pagar() {
-  if (carrito.length === 0) {
-    alert("El carrito está vacío.");
-    return;
+    if (carrito.length === 0) {
+      alert("El carrito está vacío.");
+      return;
+    }
+
+    setMostrarCarrito(false);
+    setMostrarOpcionesPago(true);
   }
 
-  setMostrarOpcionesPago(true);
-}
+  // Comprar por WhatsApp
+  function comprarPorWhatsApp() {
+    if (carrito.length === 0) return;
 
-function comprarPorWhatsApp() {
-  if (carrito.length === 0) return;
+    const mensaje = carrito.map((producto) =>
+      `${producto.nombre} x ${producto.cantidad}`
+    ).join("\n");
 
-  const mensaje = carrito.map((producto) =>
-    `${producto.nombre} x ${producto.cantidad}`
-  ).join("\n");
+    const texto = encodeURIComponent(
+      `Hola, quiero comprar estas obras:\n${mensaje}\nTotal: $${total.toLocaleString("es-AR")}`
+    );
 
-  const texto = encodeURIComponent(
-    `Hola, quiero comprar estas obras:\n${mensaje}\nTotal: $${total.toLocaleString("es-AR")}`
-  );
+    window.open(
+      `https://wa.me/5491100000000?text=${texto}`,
+      "_blank"
+    );
+  }
 
-  window.open(
-    `https://wa.me/5491100000000?text=${texto}`,
-    "_blank"
-  );
-}
-
-function irAMercadoPago() {
-  setMostrarOpcionesPago(false);
-  setMostrarCheckout(true);
-}
+  // Ir a Mercado Pago
+  function irAMercadoPago() {
+    setMostrarOpcionesPago(false);
+    setMostrarCheckout(true);
+  }
 
   function agregarDesdeDetalle(producto) {
     agregarAlCarrito(producto);
@@ -223,18 +226,20 @@ function irAMercadoPago() {
       />
     );
   }
-// Elegir método de pago
-if (mostrarOpcionesPago) {
-  return (
-    <OpcionesPago
-      carrito={carrito}
-      total={total}
-      onWhatsApp={comprarPorWhatsApp}
-      onMercadoPago={irAMercadoPago}
-      onVolver={() => setMostrarOpcionesPago(false)}
-    />
-  );
-}
+
+  // Elegir método de pago
+  if (mostrarOpcionesPago) {
+    return (
+      <OpcionesPago
+        carrito={carrito}
+        total={total}
+        onWhatsApp={comprarPorWhatsApp}
+        onMercadoPago={irAMercadoPago}
+        onVolver={() => setMostrarOpcionesPago(false)}
+      />
+    );
+  }
+
   // Checkout
   if (mostrarCheckout) {
     return (
@@ -251,13 +256,28 @@ if (mostrarOpcionesPago) {
   // Página principal
   return (
     <div className="app">
-      <Header
-  cantidadTotal={cantidadTotal}
-onAbrirLogin={() => setMostrarLogin(true)}
-  onAbrirCarrito={() => setMostrarCarrito(true)}
-/>
 
-      {productoSeleccionado ? (
+      <Header
+        cantidadTotal={cantidadTotal}
+        onAbrirLogin={() => setMostrarLogin(true)}
+        onAbrirCarrito={() => {
+          setProductoSeleccionado(null);
+          setMostrarCarrito(true);
+        }}
+      />
+
+      {mostrarCarrito ? (
+        <Carrito
+          carrito={carrito}
+          cantidadTotal={cantidadTotal}
+          total={total}
+          onAgregar={agregarAlCarrito}
+          onQuitar={quitarDelCarrito}
+          onEliminar={eliminarDelCarrito}
+          onPagar={pagar}
+          onVolver={() => setMostrarCarrito(false)}
+        />
+      ) : productoSeleccionado ? (
         <ProductoDetalle
           producto={productoSeleccionado}
           onVolver={() => setProductoSeleccionado(null)}
@@ -280,17 +300,6 @@ onAbrirLogin={() => setMostrarLogin(true)}
           />
         </>
       )}
-
-      {!productoSeleccionado && carrito.length > 0 && (
-  <Carrito
-    carrito={carrito}
-    total={total}
-    onAgregar={agregarAlCarrito}
-    onQuitar={quitarDelCarrito}
-    onEliminar={eliminarDelCarrito}
-    onPagar={pagar}
-  />
-)}
 
       <footer>
         <p>© Since 2026</p>
@@ -326,8 +335,10 @@ onAbrirLogin={() => setMostrarLogin(true)}
           </a>
         </div>
       </footer>
+
     </div>
   );
 }
 
 export default App;
+
