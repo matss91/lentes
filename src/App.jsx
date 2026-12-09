@@ -119,6 +119,32 @@ function App() {
     0
   );
 
+  // Abrir carrito desde cualquier pantalla
+  function abrirCarrito() {
+    setMostrarLogin(false);
+    setMostrarAdmin(false);
+    setMostrarRecuperar(false);
+    setMostrarRestablecer(false);
+    setMostrarCambiarPassword(false);
+    setMostrarCheckout(false);
+    setMostrarOpcionesPago(false);
+    setProductoSeleccionado(null);
+    setMostrarCarrito(true);
+  }
+
+  // Abrir login desde cualquier pantalla
+  function abrirLogin() {
+    setMostrarAdmin(false);
+    setMostrarRecuperar(false);
+    setMostrarRestablecer(false);
+    setMostrarCambiarPassword(false);
+    setMostrarCheckout(false);
+    setMostrarOpcionesPago(false);
+    setMostrarCarrito(false);
+    setProductoSeleccionado(null);
+    setMostrarLogin(true);
+  }
+
   // Ir a las opciones de pago
   function pagar() {
     if (carrito.length === 0) {
@@ -154,28 +180,32 @@ function App() {
     setMostrarCheckout(true);
   }
 
-function agregarDesdeDetalle(producto) {
-  agregarAlCarrito(producto);
-  setProductoSeleccionado(null);
-  setMostrarCarrito(true);
-}
+  // Agregar desde detalle
+  function agregarDesdeDetalle(producto) {
+    agregarAlCarrito(producto);
+    setProductoSeleccionado(null);
+    setMostrarCarrito(true);
+  }
+
+  // =====================================
+  // CONTENIDO DE LAS DIFERENTES PANTALLAS
+  // =====================================
+
+  let contenido;
 
   // Recuperar contraseña por ruta
   if (ruta === "/recuperar-password") {
-    return <RecuperarPassword />;
-  }
+    contenido = <RecuperarPassword />;
 
-  if (ruta === "/restablecer-password") {
-    return <RestablecerPassword />;
-  }
+  } else if (ruta === "/restablecer-password") {
+    contenido = <RestablecerPassword />;
 
-  if (mostrarRestablecer) {
-    return <RestablecerPassword />;
-  }
+  } else if (mostrarRestablecer) {
+    contenido = <RestablecerPassword />;
 
   // Panel de administrador
-  if (mostrarAdmin) {
-    return (
+  } else if (mostrarAdmin) {
+    contenido = (
       <Admin
         onCambiarPassword={() => {
           setVolverAAdmin(true);
@@ -184,20 +214,18 @@ function agregarDesdeDetalle(producto) {
         }}
       />
     );
-  }
 
   // Recuperar contraseña
-  if (mostrarRecuperar) {
-    return (
+  } else if (mostrarRecuperar) {
+    contenido = (
       <RecuperarPassword
         onVolver={() => setMostrarRecuperar(false)}
       />
     );
-  }
 
   // Cambiar contraseña
-  if (mostrarCambiarPassword) {
-    return (
+  } else if (mostrarCambiarPassword) {
+    contenido = (
       <CambiarPassword
         onVolver={() => {
           setMostrarCambiarPassword(false);
@@ -210,11 +238,10 @@ function agregarDesdeDetalle(producto) {
         }}
       />
     );
-  }
 
   // Login
-  if (mostrarLogin) {
-    return (
+  } else if (mostrarLogin) {
+    contenido = (
       <Login
         onLogin={() => {
           setMostrarLogin(false);
@@ -226,11 +253,10 @@ function agregarDesdeDetalle(producto) {
         }}
       />
     );
-  }
 
   // Elegir método de pago
-  if (mostrarOpcionesPago) {
-    return (
+  } else if (mostrarOpcionesPago) {
+    contenido = (
       <OpcionesPago
         carrito={carrito}
         total={total}
@@ -239,11 +265,10 @@ function agregarDesdeDetalle(producto) {
         onVolver={() => setMostrarOpcionesPago(false)}
       />
     );
-  }
 
   // Checkout
-  if (mostrarCheckout) {
-    return (
+  } else if (mostrarCheckout) {
+    contenido = (
       <Checkout
         carrito={carrito}
         total={total}
@@ -252,90 +277,107 @@ function agregarDesdeDetalle(producto) {
         onVolver={() => setMostrarCheckout(false)}
       />
     );
-  }
+
+  // Carrito
+  } else if (mostrarCarrito) {
+    contenido = (
+      <Carrito
+        carrito={carrito}
+        cantidadTotal={cantidadTotal}
+        total={total}
+        onAgregar={agregarAlCarrito}
+        onQuitar={quitarDelCarrito}
+        onEliminar={eliminarDelCarrito}
+        onPagar={pagar}
+        onVolver={() => setMostrarCarrito(false)}
+      />
+    );
+
+  // Detalle de producto
+  } else if (productoSeleccionado) {
+    contenido = (
+      <ProductoDetalle
+        producto={productoSeleccionado}
+        onVolver={() => setProductoSeleccionado(null)}
+        onAgregar={agregarDesdeDetalle}
+      />
+    );
 
   // Página principal
+  } else {
+    contenido = (
+      <>
+        <Productos
+          productos={productos}
+          onVerDetalle={setProductoSeleccionado}
+          onAgregar={agregarAlCarrito}
+        />
+
+        <footer>
+          <p>
+            © Since 2026 {" "}
+            <button
+              className="loginFooter"
+              onClick={abrirLogin}
+            >
+              Since
+            </button>
+          </p>
+
+          <p>Pagos seguros con Mercado Pago</p>
+
+          <div className="redesSociales">
+            <a
+              href="https://www.facebook.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="redSocial facebook"
+            >
+              Facebook
+            </a>
+
+            <a
+              href="https://wa.me/5491100000000"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="redSocial whatsapp"
+            >
+              WhatsApp
+            </a>
+
+            <a
+              href="https://www.instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="redSocial instagram"
+            >
+              Instagram
+            </a>
+          </div>
+        </footer>
+      </>
+    );
+  }
+
+  // =====================================
+  // ÚNICO RETURN PRINCIPAL
+  // =====================================
+
   return (
     <div className="app">
 
-      
+      <Header
+        cantidadTotal={cantidadTotal}
+        onAbrirLogin={abrirLogin}
+        onAbrirCarrito={abrirCarrito}
+      />
 
-      {mostrarCarrito ? (
-        <Carrito
-          carrito={carrito}
-          cantidadTotal={cantidadTotal}
-          total={total}
-          onAgregar={agregarAlCarrito}
-          onQuitar={quitarDelCarrito}
-          onEliminar={eliminarDelCarrito}
-          onPagar={pagar}
-          onVolver={() => setMostrarCarrito(false)}
-        />
-      ) : productoSeleccionado ? (
-        <ProductoDetalle
-  producto={productoSeleccionado}
-  onVolver={() => setProductoSeleccionado(null)}
-  onAgregar={agregarDesdeDetalle}
-/>
-      ) : (
-        <>
-        
-
-          <Productos
-            productos={productos}
-            onVerDetalle={setProductoSeleccionado}
-            onAgregar={agregarAlCarrito}
-          />
-        </>
-      )}
-
-      <footer>
-        <p>
-  © Since 2026
-  {" "}
-  <button
-    className="loginFooter"
-    onClick={() => setMostrarLogin(true)}
-  >
-    Since
-  </button>
-</p>
-
-        <p>Pagos seguros con Mercado Pago</p>
-
-        <div className="redesSociales">
-          <a
-            href="https://www.facebook.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="redSocial facebook"
-          >
-            Facebook
-          </a>
-
-          <a
-            href="https://wa.me/5491100000000"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="redSocial whatsapp"
-          >
-            WhatsApp
-          </a>
-
-          <a
-            href="https://www.instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="redSocial instagram"
-          >
-            Instagram
-          </a>
-        </div>
-      </footer>
+      {contenido}
 
     </div>
   );
 }
 
 export default App;
+
 
