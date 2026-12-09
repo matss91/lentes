@@ -286,13 +286,7 @@ function agregarDesdeDetalle(producto) {
 />
       ) : (
         <>
-          <section className="hero">
-            <img
-              src="/lenteslacoste.jpg"
-              alt="Arte y mandalas"
-              className="heroImage"
-            />
-          </section>
+        
 
           <Productos
             productos={productos}
