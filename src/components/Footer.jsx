@@ -1,6 +1,6 @@
 
 
-import "./footer.css";
+
 
 function Footer({ abrirLogin }) {
   return (
