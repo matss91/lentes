@@ -1,6 +1,10 @@
 
+
+
+
 import { useState, useEffect } from "react";
 import "./App.css";
+
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Productos from "./components/Productos";
@@ -161,9 +165,11 @@ function App() {
   function comprarPorWhatsApp() {
     if (carrito.length === 0) return;
 
-    const mensaje = carrito.map((producto) =>
-      `${producto.nombre} x ${producto.cantidad}`
-    ).join("\n");
+    const mensaje = carrito
+      .map((producto) =>
+        `${producto.nombre} x ${producto.cantidad}`
+      )
+      .join("\n");
 
     const texto = encodeURIComponent(
       `Hola, quiero comprar estas obras:\n${mensaje}\nTotal: $${total.toLocaleString("es-AR")}`
@@ -307,15 +313,11 @@ function App() {
   // Página principal
   } else {
     contenido = (
-      <>
-        <Productos
-          productos={productos}
-          onVerDetalle={setProductoSeleccionado}
-          onAgregar={agregarAlCarrito}
-        />
-
-        <Footer abrirLogin={abrirLogin} />
-      </>
+      <Productos
+        productos={productos}
+        onVerDetalle={setProductoSeleccionado}
+        onAgregar={agregarAlCarrito}
+      />
     );
   }
 
@@ -324,22 +326,22 @@ function App() {
   // =====================================
 
   return (
-  <div className="app">
+    <div className="app">
 
-    <Header
-      cantidadTotal={cantidadTotal}
-      onAbrirLogin={abrirLogin}
-      onAbrirCarrito={abrirCarrito}
-    />
+      <Header
+        cantidadTotal={cantidadTotal}
+        onAbrirLogin={abrirLogin}
+        onAbrirCarrito={abrirCarrito}
+      />
 
-    {contenido}
+      <main>
+        {contenido}
+      </main>
 
-    <Footer abrirLogin={abrirLogin} />
+      <Footer abrirLogin={abrirLogin} />
 
-  </div>
-);
+    </div>
+  );
 }
 
 export default App;
-
-
