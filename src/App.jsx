@@ -323,18 +323,20 @@ function App() {
   // =====================================
 
   return (
-    <div className="app">
+  <div className="app">
 
-      <Header
-        cantidadTotal={cantidadTotal}
-        onAbrirLogin={abrirLogin}
-        onAbrirCarrito={abrirCarrito}
-      />
+    <Header
+      cantidadTotal={cantidadTotal}
+      onAbrirLogin={abrirLogin}
+      onAbrirCarrito={abrirCarrito}
+    />
 
-      {contenido}
+    {contenido}
 
-    </div>
-  );
+    <Footer abrirLogin={abrirLogin} />
+
+  </div>
+);
 }
 
 export default App;
