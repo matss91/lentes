@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 import Header from "./components/Header";
-import Header from "./components/Footer";
+import Footer from "./components/Footer";
 import Productos from "./components/Productos";
 import ProductoDetalle from "./ProductoDetalle";
 import Checkout from "./Checkout";
