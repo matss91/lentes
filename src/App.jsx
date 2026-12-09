@@ -258,14 +258,7 @@ function agregarDesdeDetalle(producto) {
   return (
     <div className="app">
 
-      <Header
-        cantidadTotal={cantidadTotal}
-        onAbrirLogin={() => setMostrarLogin(true)}
-        onAbrirCarrito={() => {
-          setProductoSeleccionado(null);
-          setMostrarCarrito(true);
-        }}
-      />
+      
 
       {mostrarCarrito ? (
         <Carrito
