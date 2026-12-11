@@ -7,12 +7,13 @@ function Header({ cantidadTotal, onAbrirLogin, onAbrirCarrito }) {
         Arte Mandalas
       </div>
 
-
-    <button className="carrito" onClick={onAbrirCarrito}>
-  🛒
-  <span>Carrito</span>
-  <span className="contador">{cantidadTotal}</span>
-</button>
+{cantidadTotal > 0 && (
+  <button className="carrito" onClick={onAbrirCarrito}>
+    🛒
+    <span>Carrito</span>
+    <span className="contador">{cantidadTotal}</span>
+  </button>
+)}
 
     </header>
   );
