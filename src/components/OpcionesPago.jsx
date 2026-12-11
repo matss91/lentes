@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import FormularioCliente from "./FormularioCliente";
+import FormularioCliente from "../FormularioCliente";
 import "./OpcionesPago.css";
 
 function OpcionesPago({
