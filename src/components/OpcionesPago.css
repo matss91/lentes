@@ -50,3 +50,56 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.formularioWhatsApp {
+  max-width: 600px;
+  margin: 35px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.formularioWhatsApp h2 {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.formularioWhatsApp label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.formularioWhatsApp input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.enviarWhatsApp {
+  width: 100%;
+  padding: 15px;
+  background: #25d366;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.enviarWhatsApp:hover {
+  background: #1da851;
+}
+
+@media (max-width: 550px) {
+  .formularioWhatsApp {
+    padding: 20px;
+  }
+}

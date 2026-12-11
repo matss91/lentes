@@ -161,25 +161,8 @@ function App() {
     setMostrarOpcionesPago(true);
   }
 
-  // Comprar por WhatsApp
-  function comprarPorWhatsApp() {
-    if (carrito.length === 0) return;
+  
 
-    const mensaje = carrito
-      .map((producto) =>
-        `${producto.nombre} x ${producto.cantidad}`
-      )
-      .join("\n");
-
-    const texto = encodeURIComponent(
-      `Hola, quiero comprar estas obras:\n${mensaje}\nTotal: $${total.toLocaleString("es-AR")}`
-    );
-
-    window.open(
-      `https://wa.me/5491100000000?text=${texto}`,
-      "_blank"
-    );
-  }
 
   // Ir a Mercado Pago
   function irAMercadoPago() {
@@ -193,7 +176,39 @@ function App() {
     setProductoSeleccionado(null);
     setMostrarCarrito(true);
   }
+///funcion opciones de pago
 
+function enviarWhatsApp(datos) {
+
+  const mensaje = `
+Hola! Quisiera realizar un pedido.
+
+DATOS DEL CLIENTE
+
+Nombre: ${datos.nombre}
+Email: ${datos.email}
+Teléfono: ${datos.telefono}
+Dirección: ${datos.direccion}
+
+PEDIDO
+
+${datos.carrito.map(producto =>
+  `- ${producto.nombre} x${producto.cantidad} — $${(
+    producto.precio * producto.cantidad
+  ).toLocaleString("es-AR")}`
+).join("\n")}
+
+TOTAL: $${datos.total.toLocaleString("es-AR")}
+`;
+
+  const numero = "5491160369269";
+
+  const url = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+
+  window.open(url, "_blank");
+}
+
+  
   // =====================================
   // CONTENIDO DE LAS DIFERENTES PANTALLAS
   // =====================================
@@ -263,15 +278,18 @@ function App() {
 
   // Elegir método de pago
   } else if (mostrarOpcionesPago) {
-    contenido = (
-      <OpcionesPago
-        carrito={carrito}
-        total={total}
-        onWhatsApp={comprarPorWhatsApp}
-        onMercadoPago={irAMercadoPago}
-        onVolver={() => setMostrarOpcionesPago(false)}
-      />
-    );
+  contenido = (
+    <OpcionesPago
+      carrito={carrito}
+      total={total}
+      onWhatsApp={enviarWhatsApp}
+      onMercadoPago={irAMercadoPago}
+      onVolver={() => {
+        setMostrarOpcionesPago(false);
+        setMostrarCarrito(true);
+      }}
+    />
+  );
 
   // Checkout
   } else if (mostrarCheckout) {
