@@ -6,13 +6,13 @@ function Footer({ abrirLogin }) {
   return (
     <footer>
       <p>
-        © Since 2026{" "}
-        <button
+        ©  <button
           className="loginFooter"
           onClick={abrirLogin}
         >
           Since
-        </button>
+        </button> 2026{" "}
+       
       </p>
 
       <p>Pagos seguros con Mercado Pago</p>
