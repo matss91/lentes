@@ -133,7 +133,7 @@ async function continuarAlPago(e) {
         type="button"
         onClick={onVolver}
       >
-        ← Volver al carrito
+        ← Volver a métodos de pago
       </button>
 
       <h1>Datos del cliente</h1>

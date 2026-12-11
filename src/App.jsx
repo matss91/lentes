@@ -292,16 +292,20 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   );
 
   // Checkout
-  } else if (mostrarCheckout) {
-    contenido = (
-      <Checkout
-        carrito={carrito}
-        total={total}
-        cantidadTotal={cantidadTotal}
-        linkMercadoPago={linksMercadoPago[cantidadTotal]}
-        onVolver={() => setMostrarCheckout(false)}
-      />
-    );
+ // Checkout
+} else if (mostrarCheckout) {
+  contenido = (
+    <Checkout
+      carrito={carrito}
+      total={total}
+      cantidadTotal={cantidadTotal}
+      linkMercadoPago={linksMercadoPago[cantidadTotal]}
+      onVolver={() => {
+        setMostrarCheckout(false);
+        setMostrarOpcionesPago(true);
+      }}
+    />
+  );
 
   // Carrito
   } else if (mostrarCarrito) {
