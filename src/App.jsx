@@ -300,9 +300,18 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
       total={total}
       cantidadTotal={cantidadTotal}
       linkMercadoPago={linksMercadoPago[cantidadTotal]}
+
+      // Volver a los métodos de pago
       onVolver={() => {
         setMostrarCheckout(false);
         setMostrarOpcionesPago(true);
+      }}
+
+      // Volver directamente al carrito
+      onVolverCarrito={() => {
+        setMostrarCheckout(false);
+        setMostrarOpcionesPago(false);
+        setMostrarCarrito(true);
       }}
     />
   );

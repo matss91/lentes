@@ -9,215 +9,175 @@ function Checkout({
   total,
   cantidadTotal,
   onVolver,
+  onVolverCarrito,
 }) {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [telefono, setTelefono] = useState("");
   const [direccion, setDireccion] = useState("");
-
   const [enviando, setEnviando] = useState(false);
 
-  // ==========================================
-  // CONTINUAR AL PAGO
-  // ==========================================
+  async function continuarAlPago(e) {
+    e.preventDefault();
 
-async function continuarAlPago(e) {
-  e.preventDefault();
-
-  if (
-    !nombre.trim() ||
-    !email.trim() ||
-    !telefono.trim() ||
-    !direccion.trim()
-  ) {
-    alert("Completá todos los datos.");
-    return;
-  }
-
-  if (carrito.length === 0) {
-    alert("El carrito está vacío.");
-    return;
-  }
-
-  setEnviando(true);
-
-  const productosTexto = carrito
-    .map(
-      (producto) =>
-        `${producto.nombre} × ${producto.cantidad} — $${(
-          producto.precio * producto.cantidad
-        ).toLocaleString("es-AR")}`
-    )
-    .join("\n");
-
-  const datosPedido = {
-    nombre: nombre.trim(),
-    email: email.trim(),
-    telefono: telefono.trim(),
-    direccion: direccion.trim(),
-
-    productos: productosTexto,
-
-    subtotal: `$${total.toLocaleString("es-AR")}`,
-
-    envio: "$0",
-
-    total: `$${total.toLocaleString("es-AR")}`,
-
-    cantidad: cantidadTotal,
-  };
-
-  try {
-    // ==========================================
-    // 1. CREAR PAGO EN MERCADO PAGO
-    // ==========================================
-
-    const pago = await crearPago(carrito, 0);
-
-    if (!pago.ok || !pago.link) {
-      throw new Error(
-        "Mercado Pago no devolvió un link de pago."
-      );
+    if (
+      !nombre.trim() ||
+      !email.trim() ||
+      !telefono.trim() ||
+      !direccion.trim()
+    ) {
+      alert("Completá todos los datos.");
+      return;
     }
 
-    // ==========================================
-    // 2. ENVIAR EMAIL
-    // ==========================================
+    if (carrito.length === 0) {
+      alert("El carrito está vacío.");
+      return;
+    }
+
+    setEnviando(true);
+
+    const productosTexto = carrito
+      .map(
+        (producto) =>
+          `${producto.nombre} × ${producto.cantidad} — $${(
+            producto.precio * producto.cantidad
+          ).toLocaleString("es-AR")}`
+      )
+      .join("\n");
+
+    const datosPedido = {
+      nombre: nombre.trim(),
+      email: email.trim(),
+      telefono: telefono.trim(),
+      direccion: direccion.trim(),
+      productos: productosTexto,
+      subtotal: `$${total.toLocaleString("es-AR")}`,
+      envio: "$0",
+      total: `$${total.toLocaleString("es-AR")}`,
+      cantidad: cantidadTotal,
+    };
 
     try {
-      await emailjs.send(
-        "service_4cgf46y",
-        "template_j3294ch",
-        datosPedido,
-        "S8765mw_mc9-6_MSO"
-      );
+      // 1. Crear pago en Mercado Pago
+      const pago = await crearPago(carrito, 0);
 
-      console.log("Email enviado correctamente.");
-    } catch (emailError) {
-      console.error(
-        "Error al enviar el email:",
-        emailError
-      );
+      if (!pago.ok || !pago.link) {
+        throw new Error(
+          "Mercado Pago no devolvió un link de pago."
+        );
+      }
 
-      // El error del email NO bloquea el pago
+      // 2. Enviar email
+      try {
+        await emailjs.send(
+          "service_4cgf46y",
+          "template_j3294ch",
+          datosPedido,
+          "S8765mw_mc9-6_MSO"
+        );
+
+        console.log("Email enviado correctamente.");
+      } catch (emailError) {
+        console.error(
+          "Error al enviar el email:",
+          emailError
+        );
+      }
+
+      // 3. Ir a Mercado Pago
+      window.location.href = pago.link;
+
+    } catch (error) {
+      console.error("Error al crear el pago:", error);
+
+      alert(
+        "No se pudo crear el pago.\n\n" +
+        "Revisá la consola para ver el error."
+      );
+    } finally {
+      setEnviando(false);
     }
-
-    // ==========================================
-    // 3. IR A MERCADO PAGO
-    // ==========================================
-
-    window.location.href = pago.link;
-
-  } catch (error) {
-    console.error(
-      "Error al crear el pago:",
-      error
-    );
-
-    alert(
-      "No se pudo crear el pago.\n\n" +
-      "Revisá la consola para ver el error."
-    );
-  } finally {
-    setEnviando(false);
   }
-}
-
-
-
 
   return (
     <section className="checkout">
 
-      <button
-        type="button"
-        onClick={onVolver}
-      >
-        ← Volver a métodos de pago
-      </button>
+      {/* NAVEGACIÓN */}
+      <div className="checkout-navegacion">
+
+        <button
+          type="button"
+          onClick={onVolverCarrito}
+          disabled={enviando}
+        >
+          ← Volver al carrito
+        </button>
+
+        <button
+          type="button"
+          onClick={onVolver}
+          disabled={enviando}
+        >
+          ← Volver a métodos de pago
+        </button>
+
+      </div>
 
       <h1>Datos del cliente</h1>
 
       <form onSubmit={continuarAlPago}>
 
-        {/* =====================================
-            DATOS DEL CLIENTE
-        ====================================== */}
-
-        <label>
-          Nombre
-        </label>
+        <label>Nombre</label>
 
         <input
           type="text"
           value={nombre}
-          onChange={(e) =>
-            setNombre(e.target.value)
-          }
+          onChange={(e) => setNombre(e.target.value)}
           placeholder="Tu nombre"
         />
 
-        <label>
-          Email
-        </label>
+        <label>Email</label>
 
         <input
           type="email"
           value={email}
-          onChange={(e) =>
-            setEmail(e.target.value)
-          }
+          onChange={(e) => setEmail(e.target.value)}
           placeholder="tu@email.com"
         />
 
-        <label>
-          Teléfono
-        </label>
+        <label>Teléfono</label>
 
         <input
           type="tel"
           value={telefono}
-          onChange={(e) =>
-            setTelefono(e.target.value)
-          }
+          onChange={(e) => setTelefono(e.target.value)}
           placeholder="Tu teléfono"
         />
 
-        <label>
-          Dirección
-        </label>
+        <label>Dirección</label>
 
         <input
           type="text"
           value={direccion}
-          onChange={(e) =>
-            setDireccion(e.target.value)
-          }
+          onChange={(e) => setDireccion(e.target.value)}
           placeholder="Tu dirección"
         />
-
-        {/* =====================================
-            RESUMEN DEL PEDIDO
-        ====================================== */}
 
         <h2>Resumen del pedido</h2>
 
         {carrito.map((producto) => (
           <div key={producto.id}>
-
             <span>
-              {producto.nombre} ×{" "}
-              {producto.cantidad}
+              {producto.nombre} × {producto.cantidad}
             </span>
 
             <strong>
               $
               {(
-                producto.precio *
-                producto.cantidad
+                producto.precio * producto.cantidad
               ).toLocaleString("es-AR")}
             </strong>
-
           </div>
         ))}
 
@@ -231,13 +191,8 @@ async function continuarAlPago(e) {
         </p>
 
         <h2>
-          Total: $
-          {total.toLocaleString("es-AR")}
+          Total: ${total.toLocaleString("es-AR")}
         </h2>
-
-        {/* =====================================
-            PAGAR
-        ====================================== */}
 
         <button
           type="submit"
@@ -255,4 +210,3 @@ async function continuarAlPago(e) {
 }
 
 export default Checkout;
-
