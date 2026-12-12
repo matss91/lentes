@@ -7,6 +7,7 @@ function Admin({ onCambiarPassword }) {
   const [nombre, setNombre] = useState("");
   const [precio, setPrecio] = useState("");
   const [descripcion, setDescripcion] = useState("");
+  const [descripcionLarga, setDescripcionLarga] = useState("");
   const [imagenes, setImagenes] = useState([null]);
   const [imagenesExistentes, setImagenesExistentes] = useState([]);
   const [productos, setProductos] = useState([]);
@@ -135,6 +136,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
     setNombre(producto.nombre);
     setPrecio(producto.precio);
     setDescripcion(producto.descripcion);
+    setDescripcionLarga(producto.descripcionLarga || "");
     setCaracteristicas(producto.caracteristicas || []);
     setImagenesExistentes(producto.imagenes || []);
     setImagenes([null]);
@@ -255,10 +257,11 @@ function prepararCaracteristicas() {
 
       setMensaje("Guardando producto...");
 const caracteristicasObra = prepararCaracteristicas();
-      const producto = {
+     const producto = {
   nombre: nombre.trim(),
   precio: Number(precio),
   descripcion: descripcion.trim(),
+  descripcionLarga: descripcionLarga.trim(),
   imagenes: urlsImagenes,
   caracteristicas: caracteristicasObra,
 };
@@ -366,6 +369,7 @@ setMensaje("Guardando cambios...");
   nombre: nombre.trim(),
   precio: Number(precio),
   descripcion: descripcion.trim(),
+  descripcionLarga: descripcionLarga.trim(),
   imagenes: urlsImagenes,
   caracteristicas: caracteristicasObra,
 };
@@ -403,6 +407,7 @@ setMensaje("Guardando cambios...");
       setNombre("");
       setPrecio("");
       setDescripcion("");
+      setDescripcionLarga("");
       setImagenes([null]);
       setImagenesExistentes([]);
 setCaracteristicas([]);
@@ -531,6 +536,22 @@ return (
         <br />
 
         <div>
+          <br />
+
+<div>
+  <label>Descripción ampliada (opcional)</label>
+  <br />
+
+  <textarea
+    className="descripcionLarga"
+    value={descripcionLarga}
+    onChange={(e) =>
+      setDescripcionLarga(e.target.value)
+    }
+    placeholder="Contá más detalles sobre esta obra..."
+    disabled={cargando}
+  />
+</div>
           <label>Descripción</label>
           <br />
 

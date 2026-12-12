@@ -190,10 +190,11 @@ if (!usuario) return;
 
     // POST: AGREGAR OBRA
     if (req.method === "POST") {
-     const {
+const {
   nombre,
   precio,
   descripcion,
+  descripcionLarga = "",
   imagenes,
   caracteristicas = [],
 } = req.body || {};
@@ -207,6 +208,8 @@ if (!usuario) return;
   typeof descripcion !== "string" ||
   !descripcion.trim() ||
   descripcion.length > 5000 ||
+  typeof descripcionLarga !== "string" ||
+descripcionLarga.length > 10000 ||
   !validarImagenes(imagenes)
 ) {
         return res.status(400).json({
@@ -225,6 +228,7 @@ if (!usuario) return;
   nombre: nombre.trim(),
   precio,
   descripcion: descripcion.trim(),
+  descripcionLarga: descripcionLarga.trim(),
   imagenes: imagenes.map((url) => url.trim()),
 
   caracteristicas: caracteristicas.map((item) => ({
@@ -254,6 +258,7 @@ if (!usuario) return;
   nombre,
   precio,
   descripcion,
+  descripcionLarga = "",
   imagenes,
   caracteristicas = [],
 } = req.body || {};
@@ -268,6 +273,8 @@ if (!usuario) return;
         typeof descripcion !== "string" ||
         !descripcion.trim() ||
         descripcion.length > 5000 ||
+        typeof descripcionLarga !== "string" ||
+descripcionLarga.length > 10000 ||
         !validarImagenes(imagenes, true)
       ) {
         return res.status(400).json({
@@ -290,7 +297,9 @@ if (!usuario) return;
             precio,
             descripcion: descripcion.trim(),
             imagenes: imagenes.map((url) => url.trim()),
-            caracteristicas: caracteristicas.map((item) => ({
+            descripcionLarga: descripcionLarga.trim(),
+
+caracteristicas: caracteristicas.map((item) => ({
   nombre: item.nombre.trim(),
   valor: item.valor.trim(),
 })),
@@ -311,8 +320,10 @@ if (!usuario) return;
             $set: {
               nombre: nombre.trim(),
               descripcion: descripcion.trim(),
-              imagenes: imagenes.map((url) => url.trim()),
-              caracteristicas: caracteristicas.map((item) => ({
+descripcionLarga: descripcionLarga.trim(),
+imagenes: imagenes.map((url) => url.trim()),
+
+caracteristicas: caracteristicas.map((item) => ({
   nombre: item.nombre.trim(),
   valor: item.valor.trim(),
 })),
