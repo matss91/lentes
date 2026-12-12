@@ -3,7 +3,7 @@ import { useState } from "react";
 import emailjs from "@emailjs/browser";
 import "./Checkout.css";
 import { crearPago } from "./services/mercadoPago";
-
+import "./Formularios.css";
 function Checkout({
   carrito,
   total,

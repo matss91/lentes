@@ -1,5 +1,5 @@
 
-
+import "./Formularios.css";
 function FormularioCliente({ datos, setDatos, onSubmit }) {
 
   function manejarCambio(e) {
@@ -99,7 +99,7 @@ function FormularioCliente({ datos, setDatos, onSubmit }) {
 
       <button
         type="submit"
-        className="enviarWhatsApp"
+        className="boton-whatsapp"
       >
         Enviar pedido por WhatsApp
       </button>

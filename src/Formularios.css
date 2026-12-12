@@ -1,0 +1,146 @@
+
+/* CONTENEDORES */
+
+.checkout,
+.formularioWhatsApp {
+  width: calc(100% - 30px);
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+/* TITULOS */
+
+.checkout h1,
+.formularioWhatsApp h1,
+.formularioWhatsApp h2 {
+  margin: 0 0 30px;
+  font-size: 30px;
+  color: #222;
+  text-align: center;
+}
+
+/* FORMULARIOS */
+
+.checkout form,
+.formularioWhatsApp {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ETIQUETAS */
+
+.checkout label,
+.formularioWhatsApp label {
+  display: block;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* INPUTS */
+
+.checkout input,
+.formularioWhatsApp input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.checkout input:focus,
+.formularioWhatsApp input:focus {
+  border-color: #111;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+/* NAVEGACION */
+
+.checkout-navegacion {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.checkout-navegacion button {
+  border: none;
+  background: transparent;
+  color: #555;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* BOTONES PRINCIPALES */
+
+.boton-whatsapp,
+.boton-mercadopago {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px 20px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton-whatsapp {
+  background: #25d366;
+}
+
+.boton-whatsapp:hover {
+  background: #1da851;
+}
+
+.boton-mercadopago {
+  background: #111;
+}
+
+.boton-mercadopago:hover {
+  background: #333;
+}
+
+.boton-whatsapp:disabled,
+.boton-mercadopago:disabled {
+  background: #999;
+  cursor: not-allowed;
+}
+
+/* CELULAR */
+
+@media (max-width: 600px) {
+  .checkout,
+  .formularioWhatsApp {
+    margin: 20px auto;
+    padding: 22px;
+    border-radius: 12px;
+  }
+
+  .checkout h1,
+  .formularioWhatsApp h1,
+  .formularioWhatsApp h2 {
+    font-size: 25px;
+  }
+
+  .checkout input,
+  .formularioWhatsApp input {
+    padding: 12px;
+  }
+
+  .boton-whatsapp,
+  .boton-mercadopago {
+    font-size: 15px;
+    padding: 14px;
+  }
+}
