@@ -136,6 +136,13 @@ Quisiera consultar sobre su disponibilidad y compra.`
          
 
         </div>
+             {/* DESCRIPCIÓN LARGA */}
+        {producto.descripcionLarga?.trim() && (
+          <div className="detalleDescripcionLarga">
+            <h3>Sobre esta obra</h3>
+            <p>{producto.descripcionLarga}</p>
+          </div>
+        )}
  {/* CARACTERÍSTICAS DE LA OBRA */}
           {producto.caracteristicas?.length > 0 && (
             <div className="detalleCaracteristicas">
