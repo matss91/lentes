@@ -39,3 +39,40 @@
   cursor: not-allowed;
   transform: none;
 }
+
+.botonEditarObra {
+  background-color: #55bde9;
+  color: white;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-right: 10px;
+  transition: background-color 0.2s ease;
+}
+
+.botonEditarObra:hover {
+  background-color: #279dcc;
+}
+
+.botonEliminarObra {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.botonEliminarObra:hover {
+  background-color: #b02a37;
+}
+
+.botonEditarObra:disabled,
+.botonEliminarObra:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

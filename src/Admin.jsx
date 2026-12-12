@@ -874,24 +874,23 @@ return (
     ))}
   </div>
 )}
-            <button
-              type="button"
-              onClick={() => editarProducto(producto)}
-              disabled={cargando}
-            >
-              Editar
-            </button>
+           <button
+  type="button"
+  className="botonEditarObra"
+  onClick={() => editarProducto(producto)}
+  disabled={cargando}
+>
+  Editar
+</button>
 
-            <button
-              type="button"
-              onClick={() =>
-                eliminarProducto(producto.id)
-              }
-              disabled={cargando}
-              style={{ marginLeft: "10px" }}
-            >
-              {cargando ? "Procesando..." : "Eliminar"}
-            </button>
+<button
+  type="button"
+  className="botonEliminarObra"
+  onClick={() => eliminarProducto(producto.id)}
+  disabled={cargando}
+>
+  Eliminar
+</button>
           </div>
         ))
       )}
