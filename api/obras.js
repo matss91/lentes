@@ -10,27 +10,7 @@ const DOMINIOS_PERMITIDOS = [
 ];
 
 // VERIFICAR TOKEN DE ADMINISTRADOR
-function verificarToken(req) {
-  const auth = req.headers.authorization;
 
-  if (!auth || !auth.startsWith("Bearer ")) {
-    return null;
-  }
-
-  try {
-    if (!process.env.JWT_SECRET) return null;
-
-    const usuario = jwt.verify(
-      auth.slice(7),
-      process.env.JWT_SECRET,
-      { algorithms: ["HS256"] }
-    );
-
-    return usuario;
-  } catch {
-    return null;
-  }
-}
 
 // VALIDAR ID
 function validarId(id) {
@@ -210,23 +190,25 @@ if (!usuario) return;
 
     // POST: AGREGAR OBRA
     if (req.method === "POST") {
-      const {
-        nombre,
-        precio,
-        descripcion,
-        imagenes,
-      } = req.body || {};
+     const {
+  nombre,
+  precio,
+  descripcion,
+  imagenes,
+  caracteristicas = [],
+} = req.body || {};
 
-      if (
-        typeof nombre !== "string" ||
-        !nombre.trim() ||
-        nombre.trim().length > 150 ||
-        !validarPrecio(precio) ||
-        typeof descripcion !== "string" ||
-        !descripcion.trim() ||
-        descripcion.length > 5000 ||
-        !validarImagenes(imagenes)
-      ) {
+     if (
+  !validarCaracteristicas(caracteristicas) ||
+  typeof nombre !== "string" ||
+  !nombre.trim() ||
+  nombre.trim().length > 150 ||
+  !validarPrecio(precio) ||
+  typeof descripcion !== "string" ||
+  !descripcion.trim() ||
+  descripcion.length > 5000 ||
+  !validarImagenes(imagenes)
+) {
         return res.status(400).json({
           ok: false,
           mensaje: "Los datos de la obra no son válidos",
@@ -238,15 +220,21 @@ if (!usuario) return;
         contadores
       );
 
-      const nuevaObra = {
-        id: nuevoId,
-        nombre: nombre.trim(),
-        precio,
-        descripcion: descripcion.trim(),
-        imagenes: imagenes.map((url) => url.trim()),
-        estado: "disponible",
-        fechaCreacion: new Date(),
-      };
+     const nuevaObra = {
+  id: nuevoId,
+  nombre: nombre.trim(),
+  precio,
+  descripcion: descripcion.trim(),
+  imagenes: imagenes.map((url) => url.trim()),
+
+  caracteristicas: caracteristicas.map((item) => ({
+    nombre: item.nombre.trim(),
+    valor: item.valor.trim(),
+  })),
+
+  estado: "disponible",
+  fechaCreacion: new Date(),
+};
 
       await coleccion.insertOne(nuevaObra);
 
@@ -261,15 +249,17 @@ if (!usuario) return;
  
     // PUT: EDITAR OBRA
     if (req.method === "PUT") {
-      const {
-        id,
-        nombre,
-        precio,
-        descripcion,
-        imagenes,
-      } = req.body || {};
+     const {
+  id,
+  nombre,
+  precio,
+  descripcion,
+  imagenes,
+  caracteristicas = [],
+} = req.body || {};
 
       if (
+        !validarCaracteristicas(caracteristicas) ||
         !validarId(id) ||
         typeof nombre !== "string" ||
         !nombre.trim() ||
@@ -300,6 +290,10 @@ if (!usuario) return;
             precio,
             descripcion: descripcion.trim(),
             imagenes: imagenes.map((url) => url.trim()),
+            caracteristicas: caracteristicas.map((item) => ({
+  nombre: item.nombre.trim(),
+  valor: item.valor.trim(),
+})),
           },
         }
       );
@@ -318,6 +312,10 @@ if (!usuario) return;
               nombre: nombre.trim(),
               descripcion: descripcion.trim(),
               imagenes: imagenes.map((url) => url.trim()),
+              caracteristicas: caracteristicas.map((item) => ({
+  nombre: item.nombre.trim(),
+  valor: item.valor.trim(),
+})),
             },
           }
         );
@@ -404,4 +402,23 @@ if (!usuario) return;
       mensaje: "Error trabajando con MongoDB",
     });
   }
+}
+
+// VALIDAR CARACTERÍSTICAS
+function validarCaracteristicas(caracteristicas) {
+  if (!Array.isArray(caracteristicas)) return false;
+
+  if (caracteristicas.length > 20) return false;
+
+  return caracteristicas.every((item) => {
+    return (
+      item &&
+      typeof item.nombre === "string" &&
+      item.nombre.trim().length > 0 &&
+      item.nombre.trim().length <= 50 &&
+      typeof item.valor === "string" &&
+      item.valor.trim().length > 0 &&
+      item.valor.trim().length <= 200
+    );
+  });
 }

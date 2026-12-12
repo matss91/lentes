@@ -13,6 +13,7 @@ function Admin({ onCambiarPassword }) {
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
+  const [caracteristicas, setCaracteristicas] = useState([]);
 
   useEffect(() => {
     cargarProductos();
@@ -134,6 +135,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
     setNombre(producto.nombre);
     setPrecio(producto.precio);
     setDescripcion(producto.descripcion);
+    setCaracteristicas(producto.caracteristicas || []);
     setImagenesExistentes(producto.imagenes || []);
     setImagenes([null]);
     setMensaje(`Editando: ${producto.nombre}`);
@@ -151,7 +153,62 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
       imagenesExistentes.filter((_, i) => i !== index)
     );
   }
+function agregarCaracteristica() {
+  if (cargando || caracteristicas.length >= 20) return;
 
+  setCaracteristicas([
+    ...caracteristicas,
+    { nombre: "", valor: "" },
+  ]);
+}
+
+function cambiarCaracteristica(index, campo, valor) {
+  setCaracteristicas((actuales) =>
+    actuales.map((item, i) =>
+      i === index
+        ? { ...item, [campo]: valor }
+        : item
+    )
+  );
+}
+
+function eliminarCaracteristica(index) {
+  if (cargando) return;
+
+  setCaracteristicas((actuales) =>
+    actuales.filter((_, i) => i !== index)
+  );
+}
+
+function prepararCaracteristicas() {
+  const completas = caracteristicas
+    .filter(
+      (item) =>
+        item.nombre.trim() !== "" ||
+        item.valor.trim() !== ""
+    );
+
+  if (
+    completas.some(
+      (item) =>
+        !item.nombre.trim() ||
+        !item.valor.trim()
+    )
+  ) {
+    throw new Error(
+      "Completá el nombre y el valor de cada característica."
+    );
+  }
+
+  if (completas.length > 20) {
+    throw new Error("Máximo 20 características.");
+  }
+
+  return completas.map((item) => ({
+    nombre: item.nombre.trim(),
+    valor: item.valor.trim(),
+  }));
+}
   async function agregarProducto(e) {
     e.preventDefault();
 
@@ -197,13 +254,14 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
       }
 
       setMensaje("Guardando producto...");
-
+const caracteristicasObra = prepararCaracteristicas();
       const producto = {
-        nombre: nombre.trim(),
-        precio: Number(precio),
-        descripcion: descripcion.trim(),
-        imagenes: urlsImagenes,
-      };
+  nombre: nombre.trim(),
+  precio: Number(precio),
+  descripcion: descripcion.trim(),
+  imagenes: urlsImagenes,
+  caracteristicas: caracteristicasObra,
+};
 
       const respuesta = await fetch(`${API_URL}/api/obras`, {
         method: "POST",
@@ -300,15 +358,17 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
         );
       }
 
-      setMensaje("Guardando cambios...");
-
+      
+const caracteristicasObra = prepararCaracteristicas();
+setMensaje("Guardando cambios...");
       const productoActualizado = {
-        id: editandoId,
-        nombre: nombre.trim(),
-        precio: Number(precio),
-        descripcion: descripcion.trim(),
-        imagenes: urlsImagenes,
-      };
+  id: editandoId,
+  nombre: nombre.trim(),
+  precio: Number(precio),
+  descripcion: descripcion.trim(),
+  imagenes: urlsImagenes,
+  caracteristicas: caracteristicasObra,
+};
 
       const respuesta = await fetch(`${API_URL}/api/obras`, {
         method: "PUT",
@@ -345,7 +405,7 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
       setDescripcion("");
       setImagenes([null]);
       setImagenesExistentes([]);
-
+setCaracteristicas([]);
       await cargarProductos();
     } catch (error) {
       console.error("Error actualizando producto:", error);
@@ -485,6 +545,72 @@ return (
         </div>
 
         <br />
+
+<div>
+  <label>Características de la obra</label>
+
+  {caracteristicas.map((item, index) => (
+    <div
+      key={index}
+      style={{
+        display: "flex",
+        gap: "10px",
+        marginTop: "10px",
+        flexWrap: "wrap",
+      }}
+    >
+      <input
+        type="text"
+        placeholder="Nombre (ej: Material)"
+        value={item.nombre}
+        onChange={(e) =>
+          cambiarCaracteristica(
+            index,
+            "nombre",
+            e.target.value
+          )
+        }
+        disabled={cargando}
+      />
+
+      <input
+        type="text"
+        placeholder="Valor (ej: Acrílico)"
+        value={item.valor}
+        onChange={(e) =>
+          cambiarCaracteristica(
+            index,
+            "valor",
+            e.target.value
+          )
+        }
+        disabled={cargando}
+      />
+
+      <button
+        type="button"
+        onClick={() => eliminarCaracteristica(index)}
+        disabled={cargando}
+      >
+        Quitar
+      </button>
+    </div>
+  ))}
+
+  {caracteristicas.length < 20 && (
+    <button
+      type="button"
+      onClick={agregarCaracteristica}
+      disabled={cargando}
+      style={{ marginTop: "12px" }}
+    >
+      + Agregar característica
+    </button>
+  )}
+</div>
+
+<br />
+
 <div>
   <label>Imágenes</label>
 
