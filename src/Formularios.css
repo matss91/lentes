@@ -106,3 +106,42 @@
     padding: 14px;
   }
 }
+.checkout-navegacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.boton-volver {
+  background-color: #222;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.boton-volver:hover {
+  background-color: #444;
+}
+
+.boton-volver:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .checkout-navegacion {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .boton-volver {
+    width: 100%;
+  }
+}
