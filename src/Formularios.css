@@ -1,40 +1,33 @@
 
-/* CONTENEDORES */
+/* =================================
+   FORMULARIOS COMPARTIDOS
+================================= */
 
-.checkout,
 .formularioWhatsApp {
-  width: calc(100% - 30px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   max-width: 600px;
-  margin: 40px auto;
+  margin: 35px auto;
   padding: 30px;
-  background: white;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
   border-radius: 16px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
   box-sizing: border-box;
 }
 
-/* TITULOS */
+/* TÍTULOS */
 
-.checkout h1,
-.formularioWhatsApp h1,
 .formularioWhatsApp h2 {
-  margin: 0 0 30px;
-  font-size: 30px;
+  margin: 0 0 25px;
+  font-size: 22px;
   color: #222;
   text-align: center;
 }
 
-/* FORMULARIOS */
-
-.checkout form,
-.formularioWhatsApp {
-  display: flex;
-  flex-direction: column;
-}
-
 /* ETIQUETAS */
 
-.checkout label,
 .formularioWhatsApp label {
   display: block;
   margin-top: 16px;
@@ -44,10 +37,10 @@
   color: #333;
 }
 
-/* INPUTS */
+/* CAMPOS */
 
-.checkout input,
 .formularioWhatsApp input {
+  display: block;
   width: 100%;
   padding: 13px 15px;
   border: 1px solid #ddd;
@@ -55,103 +48,61 @@
   font-size: 15px;
   outline: none;
   box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.checkout input:focus,
 .formularioWhatsApp input:focus {
   border-color: #111;
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
 }
 
-/* NAVEGACION */
-
-.checkout-navegacion {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 25px;
+.formularioWhatsApp input::placeholder {
+  color: #999;
 }
 
-.checkout-navegacion button {
-  border: none;
-  background: transparent;
-  color: #555;
-  font-size: 15px;
-  cursor: pointer;
-}
+/* BOTONES */
 
-/* BOTONES PRINCIPALES */
-
-.boton-whatsapp,
-.boton-mercadopago {
+.formularioWhatsApp button[type="submit"] {
   width: 100%;
   margin-top: 25px;
   padding: 15px 20px;
   border: none;
   border-radius: 10px;
+  background: #111;
   color: white;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
-.boton-whatsapp {
-  background: #25d366;
-}
-
-.boton-whatsapp:hover {
-  background: #1da851;
-}
-
-.boton-mercadopago {
-  background: #111;
-}
-
-.boton-mercadopago:hover {
+.formularioWhatsApp button[type="submit"]:hover {
   background: #333;
 }
 
-.boton-whatsapp:disabled,
-.boton-mercadopago:disabled {
+.formularioWhatsApp button[type="submit"]:disabled {
   background: #999;
   cursor: not-allowed;
 }
 
-/* CELULAR */
+/* CELULARES */
 
 @media (max-width: 600px) {
-  .checkout,
   .formularioWhatsApp {
+    padding: 20px;
     margin: 20px auto;
-    padding: 22px;
-    border-radius: 12px;
   }
 
-  .checkout h1,
-  .formularioWhatsApp h1,
   .formularioWhatsApp h2 {
-    font-size: 25px;
+    font-size: 20px;
   }
 
-  .checkout input,
   .formularioWhatsApp input {
     padding: 12px;
   }
 
-  .boton-whatsapp,
-  .boton-mercadopago {
+  .formularioWhatsApp button[type="submit"] {
     font-size: 15px;
     padding: 14px;
   }
-}
-
-.formularioWhatsApp {
-  background-color: #d9f0ff;
-  padding: 25px;
-  border: 3px solid #0088cc;
-  border-radius: 12px;
-}
-
-.formularioWhatsApp h2 {
-  color: #006699;
 }
