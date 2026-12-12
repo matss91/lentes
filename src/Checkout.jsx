@@ -94,26 +94,11 @@ function Checkout({
 
   return (
     <section className="checkout">
-
-      <div className="checkout-navegacion">
-
-        <button
-          type="button"
-          onClick={onVolverCarrito}
-          disabled={enviando}
-        >
-          ← Volver al carrito
-        </button>
-
-        <button
-          type="button"
-          onClick={onVolver}
-          disabled={enviando}
-        >
-          ← Volver a métodos de pago
-        </button>
-
-      </div>
+<BotonesVolver
+  onVolverCarrito={onVolverCarrito}
+  onVolverOpciones={onVolver}
+  deshabilitado={enviando}
+/>
 
       <FormularioCliente
         datos={datos}

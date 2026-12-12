@@ -38,9 +38,7 @@ function OpcionesPago({
   return (
     <main className="opcionesPago">
 
-      <button onClick={onVolver} className="volver">
-        ← Volver al carrito
-      </button>
+  
 
       {!mostrarFormulario ? (
         <>
@@ -89,13 +87,7 @@ function OpcionesPago({
       ) : (
         <section>
 
-          <button
-            type="button"
-            className="volver"
-            onClick={() => setMostrarFormulario(false)}
-          >
-            ← Volver a las opciones
-          </button>
+     
 
           <FormularioCliente
             datos={datos}
