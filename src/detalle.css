@@ -203,3 +203,17 @@
     font-size: 15px;
   }
 }
+.itemCaracteristica span {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #796b85;
+  letter-spacing: 0.3px;
+}
+
+.itemCaracteristica strong {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #421477;
+}
