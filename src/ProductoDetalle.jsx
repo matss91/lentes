@@ -103,7 +103,23 @@ function obtenerUrlImagen(imagen) {
           <p className="detalleDescripcion">
             {producto.descripcion}
           </p>
+{producto.caracteristicas?.length > 0 && (
+  <div className="detalleCaracteristicas">
+    <h3>Características de la obra</h3>
 
+    <div className="listaCaracteristicas">
+      {producto.caracteristicas.map((item, index) => (
+        <div
+          className="itemCaracteristica"
+          key={index}
+        >
+          <span>{item.nombre}</span>
+          <strong>{item.valor}</strong>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
       <button
   type="button"
   className="boton-accion detalleButton"
