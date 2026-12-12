@@ -133,7 +133,10 @@ Quisiera consultar sobre su disponibilidad y compra.`
             Consultar por WhatsApp
           </a>
 
-          {/* CARACTERÍSTICAS DE LA OBRA */}
+         
+
+        </div>
+ {/* CARACTERÍSTICAS DE LA OBRA */}
           {producto.caracteristicas?.length > 0 && (
             <div className="detalleCaracteristicas">
 
@@ -154,9 +157,6 @@ Quisiera consultar sobre su disponibilidad y compra.`
               </div>
             </div>
           )}
-
-        </div>
-
       </div>
 
     </section>
