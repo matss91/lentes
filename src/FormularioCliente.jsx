@@ -1,6 +1,12 @@
 
 import "./Formularios.css";
-function FormularioCliente({ datos, setDatos, onSubmit }) {
+function FormularioCliente({
+  datos,
+  setDatos,
+  onSubmit,
+  textoBoton = "Enviar pedido por WhatsApp",
+  deshabilitado = false,
+}) {
 
   function manejarCambio(e) {
     const { name, value } = e.target;
@@ -10,37 +16,36 @@ function FormularioCliente({ datos, setDatos, onSubmit }) {
       [name]: value,
     }));
   }
+function validarFormulario(e) {
+  e.preventDefault();
 
-  function validarFormulario(e) {
-    e.preventDefault();
+  const nombre = datos.nombre.trim();
+  const email = datos.email.trim();
+  const telefono = datos.telefono.trim();
+  const direccion = datos.direccion.trim();
 
-    const nombre = datos.nombre.trim();
-    const email = datos.email.trim();
-    const telefono = datos.telefono.trim();
-    const direccion = datos.direccion.trim();
-
-    if (nombre.length < 3) {
-      alert("Ingresá un nombre válido.");
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      alert("Ingresá un email válido.");
-      return;
-    }
-
-    if (!/^[0-9+\s()-]{8,30}$/.test(telefono)) {
-      alert("Ingresá un teléfono válido.");
-      return;
-    }
-
-    if (direccion.length < 5) {
-      alert("Ingresá una dirección válida.");
-      return;
-    }
-
-    onSubmit(e);
+  if (nombre.length < 3) {
+    alert("Ingresá un nombre válido.");
+    return;
   }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alert("Ingresá un email válido.");
+    return;
+  }
+
+  if (!/^[0-9+\s()-]{8,30}$/.test(telefono)) {
+    alert("Ingresá un teléfono válido.");
+    return;
+  }
+
+  if (direccion.length < 5) {
+    alert("Ingresá una dirección válida.");
+    return;
+  }
+
+  onSubmit(e);
+}
 
   return (
     <form
@@ -96,13 +101,13 @@ function FormularioCliente({ datos, setDatos, onSubmit }) {
         autoComplete="street-address"
         required
       />
-
-      <button
-        type="submit"
-        className="boton-whatsapp"
-      >
-        Enviar pedido por WhatsApp
-      </button>
+<button
+  type="submit"
+  className="boton-whatsapp"
+  disabled={deshabilitado}
+>
+  {textoBoton}
+</button>
     </form>
   );
 }
