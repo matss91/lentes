@@ -144,3 +144,14 @@
     padding: 14px;
   }
 }
+
+.formularioWhatsApp {
+  background-color: #d9f0ff;
+  padding: 25px;
+  border: 3px solid #0088cc;
+  border-radius: 12px;
+}
+
+.formularioWhatsApp h2 {
+  color: #006699;
+}
