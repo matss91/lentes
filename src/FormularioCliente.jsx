@@ -1,6 +1,6 @@
 
 import "./Formularios.css";
-import BotonesVolver from "./BotonesVolver";
+
 function FormularioCliente({
   datos,
   setDatos,
@@ -50,11 +50,7 @@ function validarFormulario(e) {
 
   return (
     <>
-    <BotonesVolver
-  onVolverCarrito={onVolverCarrito}
-  onVolverOpciones={onVolver}
-  deshabilitado={enviando}
-/>
+
     <form
       onSubmit={validarFormulario}
       className="formularioWhatsApp"
