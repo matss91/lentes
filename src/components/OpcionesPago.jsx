@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import FormularioCliente from "../FormularioCliente";
+import BotonesVolver from "../BotonesVolver";
 import "./OpcionesPago.css";
 
 function OpcionesPago({
@@ -10,7 +11,6 @@ function OpcionesPago({
   onMercadoPago,
   onVolver,
 }) {
-
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
 
   const [datos, setDatos] = useState({
@@ -38,7 +38,12 @@ function OpcionesPago({
   return (
     <main className="opcionesPago">
 
-  
+      {mostrarFormulario && (
+        <BotonesVolver
+          onVolverCarrito={onVolver}
+          onVolverOpciones={() => setMostrarFormulario(false)}
+        />
+      )}
 
       {!mostrarFormulario ? (
         <>
@@ -86,8 +91,6 @@ function OpcionesPago({
         </>
       ) : (
         <section>
-
-     
 
           <FormularioCliente
             datos={datos}
