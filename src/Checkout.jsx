@@ -1,9 +1,12 @@
 
+
 import { useState } from "react";
 import emailjs from "@emailjs/browser";
 import "./Checkout.css";
-import { crearPago } from "./services/mercadoPago";
 import "./Formularios.css";
+import FormularioCliente from "./FormularioCliente";
+import { crearPago } from "./services/mercadoPago";
+
 function Checkout({
   carrito,
   total,
@@ -11,24 +14,19 @@ function Checkout({
   onVolver,
   onVolverCarrito,
 }) {
-  const [nombre, setNombre] = useState("");
-  const [email, setEmail] = useState("");
-  const [telefono, setTelefono] = useState("");
-  const [direccion, setDireccion] = useState("");
+  const [datos, setDatos] = useState({
+    nombre: "",
+    email: "",
+    telefono: "",
+    direccion: "",
+  });
+
   const [enviando, setEnviando] = useState(false);
 
   async function continuarAlPago(e) {
     e.preventDefault();
 
-    if (
-      !nombre.trim() ||
-      !email.trim() ||
-      !telefono.trim() ||
-      !direccion.trim()
-    ) {
-      alert("Completá todos los datos.");
-      return;
-    }
+    if (enviando) return;
 
     if (carrito.length === 0) {
       alert("El carrito está vacío.");
@@ -47,10 +45,10 @@ function Checkout({
       .join("\n");
 
     const datosPedido = {
-      nombre: nombre.trim(),
-      email: email.trim(),
-      telefono: telefono.trim(),
-      direccion: direccion.trim(),
+      nombre: datos.nombre.trim(),
+      email: datos.email.trim(),
+      telefono: datos.telefono.trim(),
+      direccion: datos.direccion.trim(),
       productos: productosTexto,
       subtotal: `$${total.toLocaleString("es-AR")}`,
       envio: "$0",
@@ -59,7 +57,6 @@ function Checkout({
     };
 
     try {
-      // 1. Crear pago en Mercado Pago
       const pago = await crearPago(carrito, 0);
 
       if (!pago.ok || !pago.link) {
@@ -68,7 +65,6 @@ function Checkout({
         );
       }
 
-      // 2. Enviar email
       try {
         await emailjs.send(
           "service_4cgf46y",
@@ -79,13 +75,9 @@ function Checkout({
 
         console.log("Email enviado correctamente.");
       } catch (emailError) {
-        console.error(
-          "Error al enviar el email:",
-          emailError
-        );
+        console.error("Error al enviar el email:", emailError);
       }
 
-      // 3. Ir a Mercado Pago
       window.location.href = pago.link;
 
     } catch (error) {
@@ -95,7 +87,7 @@ function Checkout({
         "No se pudo crear el pago.\n\n" +
         "Revisá la consola para ver el error."
       );
-    } finally {
+
       setEnviando(false);
     }
   }
@@ -103,7 +95,6 @@ function Checkout({
   return (
     <section className="checkout">
 
-      {/* NAVEGACIÓN */}
       <div className="checkout-navegacion">
 
         <button
@@ -124,48 +115,19 @@ function Checkout({
 
       </div>
 
-      <h1>Datos del cliente</h1>
+      <FormularioCliente
+        datos={datos}
+        setDatos={setDatos}
+        onSubmit={continuarAlPago}
+        textoBoton={
+          enviando
+            ? "Enviando pedido..."
+            : "Enviar pedido y continuar al pago"
+        }
+        deshabilitado={enviando}
+      />
 
-      <form
-  onSubmit={continuarAlPago}
-  className="formularioWhatsApp"
->
-
-        <label>Nombre</label>
-
-        <input
-          type="text"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          placeholder="Tu nombre"
-        />
-
-        <label>Email</label>
-
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="tu@email.com"
-        />
-
-        <label>Teléfono</label>
-
-        <input
-          type="tel"
-          value={telefono}
-          onChange={(e) => setTelefono(e.target.value)}
-          placeholder="Tu teléfono"
-        />
-
-        <label>Dirección</label>
-
-        <input
-          type="text"
-          value={direccion}
-          onChange={(e) => setDireccion(e.target.value)}
-          placeholder="Tu dirección"
-        />
+      <div className="resumen-checkout">
 
         <h2>Resumen del pedido</h2>
 
@@ -177,9 +139,7 @@ function Checkout({
 
             <strong>
               $
-              {(
-                producto.precio * producto.cantidad
-              ).toLocaleString("es-AR")}
+              {(producto.precio * producto.cantidad).toLocaleString("es-AR")}
             </strong>
           </div>
         ))}
@@ -187,26 +147,14 @@ function Checkout({
         <hr />
 
         <p>
-          Subtotal:{" "}
-          <strong>
-            ${total.toLocaleString("es-AR")}
-          </strong>
+          Subtotal: <strong>${total.toLocaleString("es-AR")}</strong>
         </p>
 
         <h2>
           Total: ${total.toLocaleString("es-AR")}
         </h2>
 
-        <button
-          type="submit"
-          disabled={enviando}
-        >
-          {enviando
-            ? "Enviando pedido..."
-            : "Enviar pedido y continuar al pago"}
-        </button>
-
-      </form>
+      </div>
 
     </section>
   );
