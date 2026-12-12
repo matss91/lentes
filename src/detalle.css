@@ -133,3 +133,73 @@
 .itemCaracteristica strong {
   text-align: right;
 }
+
+/* TARJETA DE CARACTERÍSTICAS */
+
+.detalleCaracteristicas {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 25px;
+  padding: 22px;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(91, 33, 182, 0.06);
+}
+
+.detalleCaracteristicas h3 {
+  color: #6725a5;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dfc3f5;
+}
+
+.listaCaracteristicas {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.itemCaracteristica {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eadcf5;
+  font-size: 16px;
+}
+
+.itemCaracteristica:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.itemCaracteristica span {
+  color: #705d80;
+}
+
+.itemCaracteristica strong {
+  color: #421477;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ADAPTACIÓN PARA CELULARES */
+
+@media (max-width: 600px) {
+  .detalleCaracteristicas {
+    padding: 17px;
+    margin-top: 20px;
+  }
+
+  .detalleCaracteristicas h3 {
+    font-size: 18px;
+  }
+
+  .itemCaracteristica {
+    font-size: 15px;
+  }
+}
