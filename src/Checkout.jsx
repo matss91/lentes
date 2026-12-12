@@ -6,7 +6,7 @@ import "./Checkout.css";
 import "./Formularios.css";
 import FormularioCliente from "./FormularioCliente";
 import { crearPago } from "./services/mercadoPago";
-
+import BotonesVolver from "./BotonesVolver";
 function Checkout({
   carrito,
   total,
