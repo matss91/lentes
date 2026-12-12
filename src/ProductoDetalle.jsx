@@ -9,37 +9,37 @@ function ProductoDetalle({
 }) {
   const [fotoSeleccionada, setFotoSeleccionada] = useState(0);
 
-function agregarProducto() {
-  if (
-    producto.estado === "vendido" ||
-    producto.estado === "reservado"
-  ) {
-    return;
+  function agregarProducto() {
+    if (
+      producto.estado === "vendido" ||
+      producto.estado === "reservado"
+    ) {
+      return;
+    }
+
+    onAgregar(producto);
   }
 
-  onAgregar(producto);
-}
+  function obtenerUrlImagen(imagen) {
+    if (!imagen) {
+      return "";
+    }
 
-function obtenerUrlImagen(imagen) {
-  if (!imagen) {
-    return "";
-  }
+    // Si ya pasa por nuestra API
+    if (imagen.includes("/api/imagen?url=")) {
+      return imagen;
+    }
 
-  // Si ya pasa por nuestra API
-  if (imagen.includes("/api/imagen?url=")) {
+    // Si la imagen está guardada en Vercel Blob privado
+    if (imagen.includes(".blob.vercel-storage.com")) {
+      return `https://espacioarte.vercel.app/api/imagen?url=${encodeURIComponent(
+        imagen
+      )}`;
+    }
+
+    // Imágenes locales o URLs públicas
     return imagen;
   }
-
-  // Si la imagen está guardada en Vercel Blob privado
-  if (imagen.includes(".blob.vercel-storage.com")) {
-    return `https://espacioarte.vercel.app/api/imagen?url=${encodeURIComponent(
-      imagen
-    )}`;
-  }
-
-  // Imágenes locales o URLs públicas
-  return imagen;
-}
 
   return (
     <section className="productoDetalle">
@@ -57,35 +57,33 @@ function obtenerUrlImagen(imagen) {
         <div className="detalleImagen">
 
           {/* FOTO PRINCIPAL */}
-
           <img
             src={obtenerUrlImagen(
-              producto.imagenes[fotoSeleccionada]
+              producto.imagenes?.[fotoSeleccionada]
             )}
             alt={producto.nombre}
           />
 
           {/* MINIATURAS */}
-
-    <div className="miniaturas">
-  {producto.imagenes?.map((imagen, index) => (
-    <button
-      type="button"
-      key={`${imagen}-${index}`}
-      className={
-        fotoSeleccionada === index
-          ? "miniatura activa"
-          : "miniatura"
-      }
-      onClick={() => setFotoSeleccionada(index)}
-    >
-      <img
-        src={obtenerUrlImagen(imagen)}
-        alt={`${producto.nombre} ${index + 1}`}
-      />
-    </button>
-  ))}
-</div>
+          <div className="miniaturas">
+            {producto.imagenes?.map((imagen, index) => (
+              <button
+                type="button"
+                key={`${imagen}-${index}`}
+                className={
+                  fotoSeleccionada === index
+                    ? "miniatura activa"
+                    : "miniatura"
+                }
+                onClick={() => setFotoSeleccionada(index)}
+              >
+                <img
+                  src={obtenerUrlImagen(imagen)}
+                  alt={`${producto.nombre} ${index + 1}`}
+                />
+              </button>
+            ))}
+          </div>
 
         </div>
 
@@ -103,51 +101,60 @@ function obtenerUrlImagen(imagen) {
           <p className="detalleDescripcion">
             {producto.descripcion}
           </p>
-{producto.caracteristicas?.length > 0 && (
-  <div className="detalleCaracteristicas">
-    <h3>Características de la obra</h3>
 
-    <div className="listaCaracteristicas">
-      {producto.caracteristicas.map((item, index) => (
-        <div
-          className="itemCaracteristica"
-          key={index}
-        >
-          <span>{item.nombre}</span>
-          <strong>{item.valor}</strong>
-        </div>
-      ))}
-    </div>
-  </div>
-)}
-      <button
-  type="button"
-  className="boton-accion detalleButton"
-  onClick={agregarProducto}
-  disabled={
-    producto.estado === "vendido" ||
-    producto.estado === "reservado"
-  }
->
-  {producto.estado === "vendido"
-    ? "Obra vendida"
-    : producto.estado === "reservado"
-    ? "Obra reservada"
-    : "Agregar al carrito"}
-</button>
+          {/* BOTÓN AGREGAR AL CARRITO */}
+          <button
+            type="button"
+            className="boton-accion detalleButton"
+            onClick={agregarProducto}
+            disabled={
+              producto.estado === "vendido" ||
+              producto.estado === "reservado"
+            }
+          >
+            {producto.estado === "vendido"
+              ? "Obra vendida"
+              : producto.estado === "reservado"
+              ? "Obra reservada"
+              : "Agregar al carrito"}
+          </button>
 
-<a
-  className="boton-accion boton-whatsapp"
-  href={`https://wa.me/5491160185360?text=${encodeURIComponent(
-   `Hola! Estoy interesado/a en la obra "${producto.nombre}" 
+          {/* BOTÓN WHATSAPP */}
+          <a
+            className="boton-accion boton-whatsapp"
+            href={`https://wa.me/5491160185360?text=${encodeURIComponent(
+              `Hola! Estoy interesado/a en la obra "${producto.nombre}" 
 con un precio de $${Number(producto.precio).toLocaleString("es-AR")}. 
 Quisiera consultar sobre su disponibilidad y compra.`
-  )}`}
-  target="_blank"
-  rel="noopener noreferrer"
->
-  Consultar por WhatsApp
-</a>
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Consultar por WhatsApp
+          </a>
+
+          {/* CARACTERÍSTICAS DE LA OBRA */}
+          {producto.caracteristicas?.length > 0 && (
+            <div className="detalleCaracteristicas">
+
+              <h3>Características de la obra</h3>
+
+              <div className="listaCaracteristicas">
+
+                {producto.caracteristicas.map((item, index) => (
+                  <div
+                    className="itemCaracteristica"
+                    key={index}
+                  >
+                    <span>{item.nombre}</span>
+                    <strong>{item.valor}</strong>
+                  </div>
+                ))}
+
+              </div>
+            </div>
+          )}
+
         </div>
 
       </div>
@@ -157,4 +164,3 @@ Quisiera consultar sobre su disponibilidad y compra.`
 }
 
 export default ProductoDetalle;
-
