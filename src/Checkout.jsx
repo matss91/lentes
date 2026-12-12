@@ -126,7 +126,10 @@ function Checkout({
 
       <h1>Datos del cliente</h1>
 
-      <form onSubmit={continuarAlPago}>
+      <form
+  onSubmit={continuarAlPago}
+  className="formularioWhatsApp"
+>
 
         <label>Nombre</label>
 
