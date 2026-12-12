@@ -818,13 +818,36 @@ return (
           >
             <h3>{producto.nombre}</h3>
 
-            <p>Precio: ${producto.precio}</p>
+           <p>
+  <strong>Precio:</strong> ${producto.precio}
+</p>
 
-            <p>{producto.descripcion}</p>
+<p>
+  <strong>Descripción:</strong>{" "}
+  {producto.descripcion || "Sin descripción"}
+</p>
 
-            <p>
-              Imágenes: {producto.imagenes?.length || 0}
-            </p>
+<div>
+  <strong>Características:</strong>
+
+  {producto.caracteristicas?.length > 0 ? (
+    <div>
+      {producto.caracteristicas.map((item, index) => (
+        <div key={index}>
+          <strong>{item.nombre}:</strong>{" "}
+          {item.valor}
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p>Esta obra no tiene características.</p>
+  )}
+</div>
+
+<p>
+  <strong>Imágenes:</strong>{" "}
+  {producto.imagenes?.length || 0}
+</p>
 {producto.imagenes?.length > 0 && (
   <div
     style={{
