@@ -538,31 +538,32 @@ return (
         <div>
           <br />
 
-<div>
-  <label>Descripción ampliada (opcional)</label>
-  <br />
+{/* DESCRIPCIÓN LARGA */}
+<div className="campoDescripcion">
+  <label>Descripción larga (opcional)</label>
 
   <textarea
     className="descripcionLarga"
     value={descripcionLarga}
-    onChange={(e) =>
-      setDescripcionLarga(e.target.value)
-    }
+    onChange={(e) => setDescripcionLarga(e.target.value)}
     placeholder="Contá más detalles sobre esta obra..."
     disabled={cargando}
   />
 </div>
-          <label>Descripción</label>
-          <br />
 
-          <textarea
-          className="descripcionProducto"
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-            placeholder="Descripción de la obra"
-            required
-            disabled={cargando}
-          />
+{/* DESCRIPCIÓN CORTA */}
+<div className="campoDescripcion">
+  <label>Descripción corta</label>
+
+  <textarea
+    className="descripcionProducto"
+    value={descripcion}
+    onChange={(e) => setDescripcion(e.target.value)}
+    placeholder="Escribí una presentación breve de la obra..."
+    required
+    disabled={cargando}
+  />
+</div>
         </div>
 
         <br />
