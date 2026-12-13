@@ -1,4 +1,17 @@
-/* DISTRIBUCIÓN GENERAL DEL DETALLE */
+
+/* =====================================
+   CONTENEDOR GENERAL
+===================================== */
+
+.productoDetalle {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 50px 20px;
+}
+
+/* =====================================
+   DISTRIBUCIÓN DEL DETALLE
+===================================== */
 
 .detalleContenido {
   display: grid;
@@ -14,72 +27,50 @@
   min-width: 0;
 }
 
+.detalleImagen img {
+  width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+}
+
 .detalleInfo {
   width: 100%;
   min-width: 0;
 }
 
-/* DESCRIPCIÓN LARGA A TODO EL ANCHO */
+/* =====================================
+   NOMBRE Y PRECIO
+===================================== */
 
-.detalleDescripcionLarga {
-  grid-column: 1 / -1;
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 10px;
-  padding: 22px;
-  line-height: 1.8;
-  background: #fafafa;
-  border-radius: 14px;
+.detalleInfo .detalleNombre {
+  display: block;
+  font-size: 42px;
+  margin-bottom: 30px !important;
 }
 
-.detalleDescripcionLarga h3 {
-  margin: 0 0 15px;
-  font-size: 20px;
-}
-
-.detalleDescripcionLarga p {
-  margin: 0;
-  white-space: pre-line;
-  line-height: 1.8;
-  color: #555;
-}
-
-/* CARACTERÍSTICAS A TODO EL ANCHO */
-
-.detalleCaracteristicas {
-  grid-column: 1 / -1;
-}
-
-/* CELULARES */
-
-@media (max-width: 700px) {
-  .detalleContenido {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-
-  .detalleDescripcionLarga,
-  .detalleCaracteristicas {
-    grid-column: 1;
-  }
-}
-
-
-.boton-whatsapp {
-  display: inline-block;
-  background-color: #25D366;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
-  text-decoration: none;
+.detalleInfo .detallePrecio {
+  display: block;
+  font-size: 30px;
   font-weight: bold;
-  transition: background-color 0.3s, transform 0.2s;
+  margin-top: 0 !important;
+  margin-bottom: 25px !important;
 }
 
-.boton-whatsapp:hover {
-  background-color: #1DA851;
-  transform: translateY(-2px);
+/* =====================================
+   DESCRIPCIÓN COMÚN
+===================================== */
+
+.detalleDescripcion {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #777;
+  margin-bottom: 18px;
 }
+
+/* =====================================
+   BOTONES
+===================================== */
+
 .boton-accion {
   display: flex;
   justify-content: center;
@@ -93,10 +84,19 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s, transform 0.2s;
 }
-.detalleButton,
-.boton-whatsapp {
+
+.detalleButton {
+  background-color: #111;
+  color: white;
+  border: none;
   margin-bottom: 10px;
+}
+
+.detalleButton:hover {
+  background-color: #333;
 }
 
 .detalleButton:disabled {
@@ -106,48 +106,37 @@
   opacity: 0.7;
 }
 
-.volver {
-  display: flex;
-  justify-content: flex-start;
-  margin-right: auto;
-  margin-left: 0;
+.boton-whatsapp {
+  background-color: #25D366;
+  color: white;
+  border: none;
+  margin-bottom: 10px;
 }
 
-
-.detalleInfo .detalleNombre {
-  display: block;
-  margin-bottom: 30px !important;
+.boton-whatsapp:hover {
+  background-color: #1DA851;
+  transform: translateY(-2px);
 }
 
-.detalleInfo .detallePrecio {
-  display: block;
-  margin-top: 0 !important;
-  margin-bottom: 25px !important;
-}
-
+/* =====================================
+   BOTÓN VOLVER
+===================================== */
 
 .volver {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
-
   background: #222;
   color: #fff;
-
   border: none;
   border-radius: 6px;
-
   padding: 13px 22px;
-
   font-size: 16px;
   font-weight: 600;
-
   cursor: pointer;
-
   margin-bottom: 25px;
-
   transition: all 0.25s ease;
-
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
 }
 
@@ -161,52 +150,47 @@
   transform: scale(0.97);
 }
 
-@media (max-width: 600px) {
-  .volver {
-    padding: 12px 18px;
-    font-size: 15px;
-    margin-bottom: 20px;
-  }
+/* =====================================
+   DESCRIPCIÓN LARGA
+===================================== */
+
+.detalleDescripcionLarga {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 15px;
+  padding: 35px;
+  line-height: 1.9;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 16px;
+  min-height: 220px;
 }
+
+.detalleDescripcionLarga h3 {
+  margin: 0 0 22px;
+  font-size: 23px;
+  color: #6725a5;
+}
+
+.detalleDescripcionLarga p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.9;
+  color: #555;
+  white-space: pre-line;
+}
+
+/* =====================================
+   CARACTERÍSTICAS
+===================================== */
 
 .detalleCaracteristicas {
-  margin-top: 25px;
-  margin-bottom: 25px;
-}
-
-.detalleCaracteristicas h3 {
-  margin-bottom: 15px;
-  font-size: 20px;
-}
-
-.listaCaracteristicas {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.itemCaracteristica {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 10px 0;
-  border-bottom: 1px solid #ddd;
-}
-
-.itemCaracteristica span {
-  color: #666;
-}
-
-.itemCaracteristica strong {
-  text-align: right;
-}
-
-/* TARJETA DE CARACTERÍSTICAS */
-
-.detalleCaracteristicas {
+  grid-column: 1 / -1;
   width: 100%;
   box-sizing: border-box;
   margin-top: 25px;
+  margin-bottom: 25px;
   padding: 22px;
   background: #faf5ff;
   border: 1px solid #dfc3f5;
@@ -245,32 +229,6 @@
 }
 
 .itemCaracteristica span {
-  color: #705d80;
-}
-
-.itemCaracteristica strong {
-  color: #421477;
-  font-weight: 600;
-  text-align: right;
-}
-
-/* ADAPTACIÓN PARA CELULARES */
-
-@media (max-width: 600px) {
-  .detalleCaracteristicas {
-    padding: 17px;
-    margin-top: 20px;
-  }
-
-  .detalleCaracteristicas h3 {
-    font-size: 18px;
-  }
-
-  .itemCaracteristica {
-    font-size: 15px;
-  }
-}
-.itemCaracteristica span {
   font-family: Georgia, serif;
   font-size: 17px;
   font-weight: 600;
@@ -283,69 +241,61 @@
   font-size: 16px;
   font-weight: 600;
   color: #351052;
+  text-align: right;
 }
 
-.detalleDescripcionLarga {
-  width: 100%;
-  margin-top: 30px;
-  line-height: 1.7;
-}
+/* =====================================
+   ADAPTACIÓN PARA CELULARES
+===================================== */
 
-.detalleDescripcionLarga h3 {
-  margin-bottom: 12px;
-  font-size: 1.2rem;
-}
+@media (max-width: 700px) {
+  .productoDetalle {
+    padding: 30px 15px;
+  }
 
-.detalleDescripcionLarga p {
-  white-space: pre-line;
-  line-height: 1.8;
-  color: #555;
-}
+  .detalleContenido {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 
-.detalleDescripcionLarga {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 30px;
-  line-height: 1.7;
-}
-/* estilos sacados de app */
+  .detalleInfo .detalleNombre {
+    font-size: 32px;
+  }
 
-.productoDetalle {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 50px 20px;
-}
+  .detalleDescripcionLarga,
+  .detalleCaracteristicas {
+    grid-column: 1;
+  }
 
-.volver {
-  border: none;
-  background: none;
-  font-size: 16px;
-  cursor: pointer;
-  margin-bottom: 40px;
-}
-.detalleContenido {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
-  align-items: center;
-}
+  .detalleDescripcionLarga {
+    padding: 20px;
+    min-height: 160px;
+  }
 
-.detalleImagen img {
-  width: 100%;
-  max-height: 600px;
-  object-fit: contain;
-}
-.detalleInfo h1 {
-  font-size: 42px;
-  margin-bottom: 20px;
-}
-.detallePrecio {
-  font-size: 30px;
-  font-weight: bold;
-  margin-bottom: 25px;
-}
-.detalleDescripcion {
-  font-size: 18px;
-  line-height: 1.6;
-  margin-bottom: 35px;
+  .detalleDescripcionLarga h3 {
+    font-size: 20px;
+  }
+
+  .detalleDescripcionLarga p {
+    font-size: 15px;
+  }
+
+  .detalleCaracteristicas {
+    padding: 17px;
+    margin-top: 20px;
+  }
+
+  .detalleCaracteristicas h3 {
+    font-size: 18px;
+  }
+
+  .itemCaracteristica {
+    font-size: 15px;
+  }
+
+  .volver {
+    padding: 12px 18px;
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
 }
