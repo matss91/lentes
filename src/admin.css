@@ -76,3 +76,33 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.campoDescripcion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.descripcionLarga {
+  width: 100%;
+  min-height: 190px;
+  padding: 12px;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.descripcionProducto {
+  width: 100%;
+  min-height: 85px;
+  padding: 12px;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
