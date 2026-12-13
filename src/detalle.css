@@ -1,3 +1,70 @@
+/* DISTRIBUCIÓN GENERAL DEL DETALLE */
+
+.detalleContenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: start;
+}
+
+.detalleImagen {
+  width: 100%;
+  min-width: 0;
+}
+
+.detalleInfo {
+  width: 100%;
+  min-width: 0;
+}
+
+/* DESCRIPCIÓN LARGA A TODO EL ANCHO */
+
+.detalleDescripcionLarga {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 22px;
+  line-height: 1.8;
+  background: #fafafa;
+  border-radius: 14px;
+}
+
+.detalleDescripcionLarga h3 {
+  margin: 0 0 15px;
+  font-size: 20px;
+}
+
+.detalleDescripcionLarga p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.8;
+  color: #555;
+}
+
+/* CARACTERÍSTICAS A TODO EL ANCHO */
+
+.detalleCaracteristicas {
+  grid-column: 1 / -1;
+}
+
+/* CELULARES */
+
+@media (max-width: 700px) {
+  .detalleContenido {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .detalleDescripcionLarga,
+  .detalleCaracteristicas {
+    grid-column: 1;
+  }
+}
+
+
 .boton-whatsapp {
   display: inline-block;
   background-color: #25D366;
@@ -241,3 +308,4 @@
   margin-top: 30px;
   line-height: 1.7;
 }
+
