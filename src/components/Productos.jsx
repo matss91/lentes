@@ -4,24 +4,34 @@ import "./productos.css";
 function Productos({
   productos,
   categorias,
+  categoriaFiltro = null,
   onVerDetalle,
   onAgregar,
 }) {
-
+  // Mostrar todas las categorías o solamente la seleccionada
+  const categoriasVisibles = categoriaFiltro
+    ? categorias.filter(
+        (categoria) => categoria === categoriaFiltro
+      )
+    : categorias;
 
   // Agrupar productos por categoría
-  const productosPorCategoria = categorias.map((categoria) => ({
-    nombre: categoria,
-    productos: productos.filter(
-      (producto) =>
-        producto.categoria?.trim() === categoria
-    ),
-  }));
+  const productosPorCategoria = categoriasVisibles.map(
+    (categoria) => ({
+      nombre: categoria,
+      productos: productos.filter(
+        (producto) =>
+          producto.categoria?.trim() === categoria
+      ),
+    })
+  );
 
   return (
     <main id="productos">
 
-      <h2>Nuestras obras</h2>
+      <h2>
+        {categoriaFiltro || "Nuestras obras"}
+      </h2>
 
       {productosPorCategoria.map((grupo) => (
         <section
@@ -32,9 +42,11 @@ function Productos({
           className="seccionCategoria"
         >
 
-          <h2 className="tituloCategoria">
-            {grupo.nombre}
-          </h2>
+          {!categoriaFiltro && (
+            <h2 className="tituloCategoria">
+              {grupo.nombre}
+            </h2>
+          )}
 
           <div className="productos">
 
@@ -114,3 +126,4 @@ function Productos({
 }
 
 export default Productos;
+

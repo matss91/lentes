@@ -1,4 +1,14 @@
+
 import "./Header.css";
+
+function crearSlug(texto) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "-");
+}
+
 function Header({
   cantidadTotal,
   onAbrirLogin,
@@ -6,24 +16,33 @@ function Header({
   categorias = [],
 }) {
   function irACategoria(categoria) {
-    const id = `categoria-${categoria
-      .toLowerCase()
-      .replace(/\s+/g, "-")}`;
+    window.location.href = `/${crearSlug(categoria)}`;
+  }
 
-    document.getElementById(id)?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+  function irAInicio() {
+    window.location.href = "/";
   }
 
   return (
     <header className="header">
 
-      <div className="logo">
+      <div
+        className="logo"
+        onClick={irAInicio}
+        style={{ cursor: "pointer" }}
+      >
         Arte Mandalas
       </div>
 
       <nav className="navegacionCategorias">
+
+        <button
+          type="button"
+          onClick={irAInicio}
+        >
+          Inicio
+        </button>
+
         {categorias.map((categoria) => (
           <button
             key={categoria}
@@ -33,6 +52,7 @@ function Header({
             {categoria}
           </button>
         ))}
+
       </nav>
 
       {cantidadTotal > 0 && (
@@ -42,7 +62,9 @@ function Header({
         >
           🛒
           <span>Carrito</span>
-          <span className="contador">{cantidadTotal}</span>
+          <span className="contador">
+            {cantidadTotal}
+          </span>
         </button>
       )}
 
@@ -51,4 +73,3 @@ function Header({
 }
 
 export default Header;
-

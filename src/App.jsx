@@ -20,7 +20,13 @@ import RestablecerPassword from "./RestablecerPassword";
 import CambiarPassword from "./CambiarPassword";
 
 const API_URL = import.meta.env.VITE_API_URL;
-
+function crearSlug(texto) {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, "-");
+}
 function App() {
   const ruta = window.location.pathname;
 
@@ -125,6 +131,18 @@ const categorias = [
       .filter(Boolean)
   ),
 ];
+// Detectar la categoría correspondiente a la URL
+const categoriaActual = categorias.find(
+  (categoria) =>
+    crearSlug(categoria) === ruta.replace(/^\/|\/$/g, "")
+);
+
+// Si estamos en Inicio, mostrar todas.
+// Si estamos en una categoría, mostrar solamente esa.
+const categoriaFiltro =
+  ruta === "/" ? null : categoriaActual || null;
+
+
   const total = carrito.reduce(
     (totalCarrito, producto) =>
       totalCarrito + producto.precio * producto.cantidad,
@@ -351,9 +369,10 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   // Página principal
   } else {
     contenido = (
-    <Productos
+<Productos
   productos={productos}
   categorias={categorias}
+  categoriaFiltro={categoriaFiltro}
   onVerDetalle={setProductoSeleccionado}
   onAgregar={agregarAlCarrito}
 />
