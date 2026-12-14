@@ -1,8 +1,8 @@
 
+
 {
   "version": 2,
   "rewrites": [
-   
     {
       "source": "/api/crear-preferencia",
       "destination": "/api/mercado-pago.js"
@@ -34,6 +34,10 @@
     {
       "source": "/api/probar-mongodb",
       "destination": "/api/mercado-pago.js"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
