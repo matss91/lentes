@@ -39,6 +39,34 @@ function validarCategoria(categoria) {
     categoria.trim().length <= 60
   );
 }
+function normalizarCategoria(categoria) {
+  return categoria
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("es");
+}
+async function obtenerCategoriaCanonica(coleccion, categoria) {
+  const categorias = await coleccion.distinct("categoria");
+
+  const nombreNormalizado = categoria
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("es");
+
+  const categoriaExistente = categorias.find(
+    (item) =>
+      typeof item === "string" &&
+      item
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase("es") === nombreNormalizado
+  );
+
+  return categoriaExistente
+    ? categoriaExistente.trim().replace(/\s+/g, " ")
+    : categoria.trim().replace(/\s+/g, " ");
+}
+
 // VALIDAR IMÁGENES
 function validarImagenes(imagenes, permitirVacio = false) {
   if (!Array.isArray(imagenes)) return false;
@@ -197,6 +225,125 @@ if (!usuario) return;
 
     // POST: AGREGAR OBRA
     if (req.method === "POST") {
+            // POST: RENOMBRAR CATEGORÍA
+      if (req.body?.accion === "renombrarCategoria") {
+        const { categoriaAnterior, categoriaNueva } = req.body;
+
+        if (
+          !validarCategoria(categoriaAnterior) ||
+          !validarCategoria(categoriaNueva)
+        ) {
+          return res.status(400).json({
+            ok: false,
+            mensaje: "Los nombres de las categorías no son válidos",
+          });
+        }
+
+     const anterior = categoriaAnterior.trim().replace(/\s+/g, " ");
+const nueva = categoriaNueva.trim().replace(/\s+/g, " ");
+
+     if (
+  normalizarCategoria(anterior) ===
+  normalizarCategoria(nueva)
+) {
+          return res.status(400).json({
+            ok: false,
+            mensaje: "El nuevo nombre debe ser diferente",
+          });
+        }
+
+        const categoriasRegistradas = await coleccion.distinct("categoria");
+
+     const existeAnterior = categoriasRegistradas.some(
+  (item) =>
+    typeof item === "string" &&
+    normalizarCategoria(item) === normalizarCategoria(anterior)
+);
+
+const existeNueva = categoriasRegistradas.some(
+  (item) =>
+    typeof item === "string" &&
+    normalizarCategoria(item) === normalizarCategoria(nueva)
+);
+
+        if (!existeAnterior) {
+          return res.status(404).json({
+            ok: false,
+            mensaje: "La categoría no existe",
+          });
+        }
+
+        if (existeNueva) {
+          return res.status(409).json({
+            ok: false,
+            mensaje: "Ya existe una categoría con ese nombre",
+          });
+        }
+
+    const resultado = await coleccion.updateMany(
+  {
+    categoria: {
+      $in: categoriasRegistradas.filter(
+        (item) =>
+          typeof item === "string" &&
+          normalizarCategoria(item) === normalizarCategoria(anterior)
+      ),
+    },
+  },
+  {
+    $set: {
+      categoria: nueva,
+    },
+  }
+);
+
+        return res.status(200).json({
+          ok: true,
+          mensaje: "Categoría renombrada correctamente",
+          productosActualizados: resultado.modifiedCount,
+        });
+      }
+      // POST: ELIMINAR CATEGORÍA
+if (req.body?.accion === "eliminarCategoria") {
+  const { categoria } = req.body;
+
+  if (!validarCategoria(categoria)) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "El nombre de la categoría no es válido",
+    });
+  }
+
+  const nombreCategoria = categoria.trim();
+
+  const categoriasRegistradas = await coleccion.distinct("categoria");
+
+const categoriasCoincidentes = categoriasRegistradas.filter(
+  (item) =>
+    typeof item === "string" &&
+    normalizarCategoria(item) ===
+      normalizarCategoria(nombreCategoria)
+);
+
+const resultado = await coleccion.updateMany(
+  {
+    categoria: {
+      $in: categoriasCoincidentes,
+    },
+  },
+  {
+    $unset: {
+      categoria: "",
+    },
+  }
+);
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Categoría eliminada correctamente",
+    productosActualizados: resultado.modifiedCount,
+  });
+}
 const {
   nombre,
   precio,
@@ -226,7 +373,10 @@ descripcionLarga.length > 10000 ||
           mensaje: "Los datos de la obra no son válidos",
         });
       }
-
+const categoriaFinal = await obtenerCategoriaCanonica(
+  coleccion,
+  categoria
+);
       const nuevoId = await obtenerNuevoId(
         coleccion,
         contadores
@@ -236,7 +386,7 @@ const nuevaObra = {
   id: nuevoId,
   nombre: nombre.trim(),
   precio,
-  categoria: categoria.trim(),
+ categoria: categoriaFinal,
   descripcion: descripcion.trim(),
   descripcionLarga: descripcionLarga.trim(),
   imagenes: imagenes.map((url) => url.trim()),
@@ -296,7 +446,10 @@ descripcionLarga.length > 10000 ||
       }
 
       const obraId = Number(id);
-
+const categoriaFinal = await obtenerCategoriaCanonica(
+  coleccion,
+  categoria
+);
       // 1. Intentar editar una obra disponible
       const resultadoDisponible = await coleccion.updateOne(
         {
@@ -310,7 +463,7 @@ descripcionLarga.length > 10000 ||
             descripcion: descripcion.trim(),
             imagenes: imagenes.map((url) => url.trim()),
             descripcionLarga: descripcionLarga.trim(),
-            categoria: categoria.trim(),
+            categoria: categoriaFinal,
 
 caracteristicas: caracteristicas.map((item) => ({
   nombre: item.nombre.trim(),
@@ -335,7 +488,7 @@ caracteristicas: caracteristicas.map((item) => ({
               descripcion: descripcion.trim(),
 descripcionLarga: descripcionLarga.trim(),
 imagenes: imagenes.map((url) => url.trim()),
-categoria: categoria.trim(),
+categoria: categoriaFinal,
 caracteristicas: caracteristicas.map((item) => ({
   nombre: item.nombre.trim(),
   valor: item.valor.trim(),

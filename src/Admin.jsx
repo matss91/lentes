@@ -48,11 +48,12 @@ async function cargarProductos() {
   }
 }
 const categoriasExistentes = [
-  ...new Set(
+  ...new Map(
     productos
       .map((producto) => producto.categoria?.trim())
       .filter(Boolean)
-  ),
+      .map((cat) => [cat.toLocaleLowerCase("es"), cat])
+  ).values(),
 ];
 ///obtener vista previa
 function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.createObjectURL(imagen); }
@@ -223,11 +224,30 @@ function prepararCaracteristicas() {
 function obtenerCategoriaFinal() {
   const categoriaFinal =
     categoria === "nueva"
-      ? nuevaCategoria.trim()
-      : categoria.trim();
+      ? nuevaCategoria.trim().replace(/\s+/g, " ")
+      : categoria.trim().replace(/\s+/g, " ");
 
   if (!categoriaFinal) {
     throw new Error("Seleccioná o escribí una categoría.");
+  }
+
+  if (categoriaFinal.length > 60) {
+    throw new Error("La categoría no puede superar los 60 caracteres.");
+  }
+
+ const normalizarCategoria = (valor) =>
+  valor.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
+
+const duplicada = categoriasExistentes.some(
+  (cat) =>
+    normalizarCategoria(cat) ===
+    normalizarCategoria(categoriaFinal)
+);
+
+  if (categoria === "nueva" && duplicada) {
+    throw new Error(
+      "Esa categoría ya existe. Seleccionala de la lista."
+    );
   }
 
   return categoriaFinal;
@@ -439,6 +459,8 @@ const productoActualizado = {
       setImagenes([null]);
       setImagenesExistentes([]);
 setCaracteristicas([]);
+setCategoria("");
+setNuevaCategoria("");
       await cargarProductos();
     } catch (error) {
       console.error("Error actualizando producto:", error);
@@ -503,6 +525,114 @@ setCaracteristicas([]);
       setCargando(false);
     }
   }
+async function eliminarCategoria(cat) {
+  if (cargando) return;
+
+  const confirmar = window.confirm(
+    `¿Seguro que querés eliminar la categoría "${cat}"? Las obras se conservarán sin categoría.`
+  );
+
+  if (!confirmar) return;
+
+  const token = sessionStorage.getItem("adminToken");
+
+  if (!token) {
+    setMensaje("No hay sesión de administrador.");
+    return;
+  }
+
+  setCargando(true);
+  setMensaje("Eliminando categoría...");
+
+  try {
+    const respuesta = await fetch(`${API_URL}/api/obras`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        accion: "eliminarCategoria",
+        categoria: cat,
+      }),
+    });
+
+    const data = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(data.mensaje || "No se pudo eliminar la categoría.");
+    }
+
+    setCategoria("");
+    setNuevaCategoria("");
+
+    setMensaje("Categoría eliminada correctamente.");
+
+    await cargarProductos();
+  } catch (error) {
+    setMensaje(error.message);
+  } finally {
+    setCargando(false);
+  }
+}
+
+
+async function renombrarCategoria(cat) {
+  if (cargando) return;
+
+  const nuevoNombre = window.prompt(
+    `Ingresá el nuevo nombre para "${cat}":`,
+    cat
+  );
+
+  if (nuevoNombre === null) return;
+
+  if (!nuevoNombre.trim()) {
+    setMensaje("El nombre no puede estar vacío.");
+    return;
+  }
+
+  const token = sessionStorage.getItem("adminToken");
+
+  if (!token) {
+    setMensaje("No hay sesión de administrador.");
+    return;
+  }
+
+  setCargando(true);
+  setMensaje("Renombrando categoría...");
+
+  try {
+    const respuesta = await fetch(`${API_URL}/api/obras`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        accion: "renombrarCategoria",
+        categoriaAnterior: cat,
+        categoriaNueva: nuevoNombre.trim(),
+      }),
+    });
+
+    const data = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(
+        data.mensaje || "No se pudo renombrar la categoría."
+      );
+    }
+
+    setMensaje("Categoría renombrada correctamente.");
+
+    await cargarProductos();
+  } catch (error) {
+    setMensaje(error.message);
+  } finally {
+    setCargando(false);
+  }
+}
 
 return (
   <div>
@@ -595,6 +725,68 @@ return (
       disabled={cargando}
       required
     />
+  )}
+</div>
+
+<div style={{ marginTop: "20px" }}>
+  <h3>Administrar categorías</h3>
+
+  {categoriasExistentes.length === 0 ? (
+    <p>No hay categorías creadas.</p>
+  ) : (
+    categoriasExistentes.map((cat) => (
+      <div
+        key={cat}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "10px",
+          padding: "10px",
+          border: "1px solid #ddd",
+          marginBottom: "8px",
+          borderRadius: "6px",
+        }}
+      >
+     
+<span>{cat}</span>
+
+<div style={{ display: "flex", gap: "8px" }}>
+  <button
+    type="button"
+    onClick={() => renombrarCategoria(cat)}
+    disabled={cargando}
+    style={{
+      background: "#007bff",
+      color: "white",
+      border: "none",
+      padding: "7px 12px",
+      borderRadius: "5px",
+      cursor: "pointer",
+    }}
+  >
+    Renombrar
+  </button>
+
+  <button
+    type="button"
+    onClick={() => eliminarCategoria(cat)}
+    disabled={cargando}
+    style={{
+      background: "#dc3545",
+      color: "white",
+      border: "none",
+      padding: "7px 12px",
+      borderRadius: "5px",
+      cursor: "pointer",
+    }}
+  >
+    Eliminar
+  </button>
+</div>
+
+      </div>
+    ))
   )}
 </div>
         <div>
@@ -905,7 +1097,10 @@ return (
            <p>
   <strong>Precio:</strong> ${producto.precio}
 </p>
-
+<p>
+  <strong>Categoría:</strong>{" "}
+  {producto.categoria || "Sin categoría"}
+</p>
 <p>
   <strong>Descripción:</strong>{" "}
   {producto.descripcion || "Sin descripción"}
