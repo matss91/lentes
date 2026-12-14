@@ -117,7 +117,14 @@ function App() {
     (cantidad, producto) => cantidad + producto.cantidad,
     0
   );
-
+// Obtener categorías automáticamente desde las obras
+const categorias = [
+  ...new Set(
+    productos
+      .map((producto) => producto.categoria?.trim())
+      .filter(Boolean)
+  ),
+];
   const total = carrito.reduce(
     (totalCarrito, producto) =>
       totalCarrito + producto.precio * producto.cantidad,
@@ -344,11 +351,12 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   // Página principal
   } else {
     contenido = (
-      <Productos
-        productos={productos}
-        onVerDetalle={setProductoSeleccionado}
-        onAgregar={agregarAlCarrito}
-      />
+    <Productos
+  productos={productos}
+  categorias={categorias}
+  onVerDetalle={setProductoSeleccionado}
+  onAgregar={agregarAlCarrito}
+/>
     );
   }
 
@@ -359,15 +367,16 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   return (
     <div className="app">
 
-      <Header
-        cantidadTotal={cantidadTotal}
-        onAbrirLogin={abrirLogin}
-        onAbrirCarrito={abrirCarrito}
-      />
+     <Header
+  cantidadTotal={cantidadTotal}
+  onAbrirLogin={abrirLogin}
+  onAbrirCarrito={abrirCarrito}
+  categorias={categorias}
+/>
 
-      <main>
-        {contenido}
-      </main>
+    <div className="contenidoPrincipal">
+  {contenido}
+</div>
 
       <Footer abrirLogin={abrirLogin} />
 

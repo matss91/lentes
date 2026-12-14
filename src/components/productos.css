@@ -36,3 +36,28 @@
 
   border-radius: 4px;
 }
+
+.seccionCategoria {
+  width: 100%;
+  margin-bottom: 50px;
+  scroll-margin-top: 100px;
+}
+
+.tituloCategoria {
+  text-align: left;
+  margin-bottom: 25px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #ddd;
+}
+.seccionCategoria {
+  width: 100%;
+  margin-bottom: 50px;
+  scroll-margin-top: 100px;
+}
+
+.tituloCategoria {
+  text-align: left;
+  margin-bottom: 25px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #ddd;
+}

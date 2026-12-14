@@ -31,7 +31,14 @@ function validarPrecio(precio) {
     precio <= 1000000000
   );
 }
-
+// VALIDAR CATEGORÍA
+function validarCategoria(categoria) {
+  return (
+    typeof categoria === "string" &&
+    categoria.trim().length > 0 &&
+    categoria.trim().length <= 60
+  );
+}
 // VALIDAR IMÁGENES
 function validarImagenes(imagenes, permitirVacio = false) {
   if (!Array.isArray(imagenes)) return false;
@@ -193,6 +200,7 @@ if (!usuario) return;
 const {
   nombre,
   precio,
+  categoria,
   descripcion,
   descripcionLarga = "",
   imagenes,
@@ -205,6 +213,7 @@ const {
   !nombre.trim() ||
   nombre.trim().length > 150 ||
   !validarPrecio(precio) ||
+  !validarCategoria(categoria) ||
   typeof descripcion !== "string" ||
   !descripcion.trim() ||
   descripcion.length > 5000 ||
@@ -223,10 +232,11 @@ descripcionLarga.length > 10000 ||
         contadores
       );
 
-     const nuevaObra = {
+const nuevaObra = {
   id: nuevoId,
   nombre: nombre.trim(),
   precio,
+  categoria: categoria.trim(),
   descripcion: descripcion.trim(),
   descripcionLarga: descripcionLarga.trim(),
   imagenes: imagenes.map((url) => url.trim()),
@@ -253,10 +263,11 @@ descripcionLarga.length > 10000 ||
  
     // PUT: EDITAR OBRA
     if (req.method === "PUT") {
-     const {
+    const {
   id,
   nombre,
   precio,
+  categoria,
   descripcion,
   descripcionLarga = "",
   imagenes,
@@ -270,6 +281,7 @@ descripcionLarga.length > 10000 ||
         !nombre.trim() ||
         nombre.trim().length > 150 ||
         !validarPrecio(precio) ||
+        !validarCategoria(categoria) ||
         typeof descripcion !== "string" ||
         !descripcion.trim() ||
         descripcion.length > 5000 ||
@@ -298,6 +310,7 @@ descripcionLarga.length > 10000 ||
             descripcion: descripcion.trim(),
             imagenes: imagenes.map((url) => url.trim()),
             descripcionLarga: descripcionLarga.trim(),
+            categoria: categoria.trim(),
 
 caracteristicas: caracteristicas.map((item) => ({
   nombre: item.nombre.trim(),
@@ -322,7 +335,7 @@ caracteristicas: caracteristicas.map((item) => ({
               descripcion: descripcion.trim(),
 descripcionLarga: descripcionLarga.trim(),
 imagenes: imagenes.map((url) => url.trim()),
-
+categoria: categoria.trim(),
 caracteristicas: caracteristicas.map((item) => ({
   nombre: item.nombre.trim(),
   valor: item.valor.trim(),

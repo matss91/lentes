@@ -15,7 +15,8 @@ function Admin({ onCambiarPassword }) {
   const [cargando, setCargando] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
   const [caracteristicas, setCaracteristicas] = useState([]);
-
+const [categoria, setCategoria] = useState("");
+const [nuevaCategoria, setNuevaCategoria] = useState("");
   useEffect(() => {
     cargarProductos();
   }, []);
@@ -46,7 +47,13 @@ async function cargarProductos() {
     setMensaje(error.message);
   }
 }
-
+const categoriasExistentes = [
+  ...new Set(
+    productos
+      .map((producto) => producto.categoria?.trim())
+      .filter(Boolean)
+  ),
+];
 ///obtener vista previa
 function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.createObjectURL(imagen); }
 
@@ -135,6 +142,8 @@ function obtenerVistaPrevia(imagen) { if (!imagen) return null; return URL.creat
     setEditandoId(producto.id);
     setNombre(producto.nombre);
     setPrecio(producto.precio);
+    setCategoria(producto.categoria || "");
+setNuevaCategoria("");
     setDescripcion(producto.descripcion);
     setDescripcionLarga(producto.descripcionLarga || "");
     setCaracteristicas(producto.caracteristicas || []);
@@ -211,6 +220,19 @@ function prepararCaracteristicas() {
     valor: item.valor.trim(),
   }));
 }
+function obtenerCategoriaFinal() {
+  const categoriaFinal =
+    categoria === "nueva"
+      ? nuevaCategoria.trim()
+      : categoria.trim();
+
+  if (!categoriaFinal) {
+    throw new Error("Seleccioná o escribí una categoría.");
+  }
+
+  return categoriaFinal;
+}
+
   async function agregarProducto(e) {
     e.preventDefault();
 
@@ -257,9 +279,12 @@ function prepararCaracteristicas() {
 
       setMensaje("Guardando producto...");
 const caracteristicasObra = prepararCaracteristicas();
-     const producto = {
+const categoriaObra = obtenerCategoriaFinal();
+
+const producto = {
   nombre: nombre.trim(),
   precio: Number(precio),
+  categoria: categoriaObra,
   descripcion: descripcion.trim(),
   descripcionLarga: descripcionLarga.trim(),
   imagenes: urlsImagenes,
@@ -364,10 +389,13 @@ const caracteristicasObra = prepararCaracteristicas();
       
 const caracteristicasObra = prepararCaracteristicas();
 setMensaje("Guardando cambios...");
-      const productoActualizado = {
+      const categoriaObra = obtenerCategoriaFinal();
+
+const productoActualizado = {
   id: editandoId,
   nombre: nombre.trim(),
   precio: Number(precio),
+  categoria: categoriaObra,
   descripcion: descripcion.trim(),
   descripcionLarga: descripcionLarga.trim(),
   imagenes: urlsImagenes,
@@ -534,7 +562,41 @@ return (
         </div>
 
         <br />
+<div>
+  <label>Categoría</label>
+  <br />
 
+  <select
+    value={categoria}
+    onChange={(e) => {
+      setCategoria(e.target.value);
+      setNuevaCategoria("");
+    }}
+    disabled={cargando}
+    required
+  >
+    <option value="">Seleccionar categoría</option>
+
+    {categoriasExistentes.map((cat) => (
+      <option key={cat} value={cat}>
+        {cat}
+      </option>
+    ))}
+
+    <option value="nueva">+ Crear nueva categoría</option>
+  </select>
+
+  {categoria === "nueva" && (
+    <input
+      type="text"
+      value={nuevaCategoria}
+      onChange={(e) => setNuevaCategoria(e.target.value)}
+      placeholder="Escribí el nombre de la categoría"
+      disabled={cargando}
+      required
+    />
+  )}
+</div>
         <div>
           <br />
 

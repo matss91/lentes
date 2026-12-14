@@ -1,0 +1,27 @@
+.navegacionCategorias {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.navegacionCategorias button {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 8px 4px;
+}
+
+.navegacionCategorias button:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .navegacionCategorias {
+    width: 100%;
+    gap: 12px;
+  }
+}
