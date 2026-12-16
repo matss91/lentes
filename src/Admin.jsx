@@ -729,7 +729,16 @@ function Admin({ onCambiarPassword }) {
           >
             Editar / eliminar productos
           </button>
-
+<button
+  type="button"
+  onClick={() => {
+    setMensaje("");
+    setVista("categorias");
+  }}
+  className="adminMenuBoton"
+>
+  Administrar secciones
+</button>
           <button
             type="button"
             onClick={onCambiarPassword}
@@ -853,78 +862,7 @@ function Admin({ onCambiarPassword }) {
               )}
             </div>
 
-            {/* ADMINISTRAR CATEGORÍAS */}
-
-            <div style={{ marginTop: "20px" }}>
-
-              <h3>Administrar categorías</h3>
-
-              {categoriasExistentes.length === 0 ? (
-                <p>No hay categorías creadas.</p>
-              ) : (
-                categoriasExistentes.map((cat) => (
-                  <div
-                    key={cat}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "10px",
-                      padding: "10px",
-                      border: "1px solid #ddd",
-                      marginBottom: "8px",
-                      borderRadius: "6px",
-                    }}
-                  >
-                    <span>{cat}</span>
-
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: "8px",
-                      }}
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          renombrarCategoria(cat)
-                        }
-                        disabled={cargando}
-                        style={{
-                          background: "#007bff",
-                          color: "white",
-                          border: "none",
-                          padding: "7px 12px",
-                          borderRadius: "5px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Renombrar
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          eliminarCategoria(cat)
-                        }
-                        disabled={cargando}
-                        style={{
-                          background: "#dc3545",
-                          color: "white",
-                          border: "none",
-                          padding: "7px 12px",
-                          borderRadius: "5px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Eliminar
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-
-            </div>
+          
 
             <br />
 
@@ -1363,7 +1301,93 @@ function Admin({ onCambiarPassword }) {
 
         </div>
       )}
+{/* ADMINISTRAR SECCIONES */}
 
+{vista === "categorias" && (
+  <div className="adminProductos">
+
+    <button
+      type="button"
+      onClick={volverAlMenu}
+      disabled={cargando}
+    >
+      ← Volver al menú
+    </button>
+
+    <h1>Administrar secciones</h1>
+
+    <p>
+      Desde acá podés cambiar el nombre o eliminar
+      las secciones existentes.
+    </p>
+
+    {mensaje && <p>{mensaje}</p>}
+
+    {categoriasExistentes.length === 0 ? (
+      <p>No hay secciones creadas.</p>
+    ) : (
+      categoriasExistentes.map((cat) => (
+        <div
+          key={cat}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "10px",
+            flexWrap: "wrap",
+            padding: "12px",
+            border: "1px solid #ddd",
+            marginBottom: "10px",
+            borderRadius: "8px",
+          }}
+        >
+          <strong>{cat}</strong>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "8px",
+              flexWrap: "wrap",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => renombrarCategoria(cat)}
+              disabled={cargando}
+              style={{
+                background: "#007bff",
+                color: "white",
+                border: "none",
+                padding: "8px 12px",
+                borderRadius: "5px",
+                cursor: "pointer",
+              }}
+            >
+              Renombrar
+            </button>
+
+            <button
+              type="button"
+              onClick={() => eliminarCategoria(cat)}
+              disabled={cargando}
+              style={{
+                background: "#dc3545",
+                color: "white",
+                border: "none",
+                padding: "8px 12px",
+                borderRadius: "5px",
+                cursor: "pointer",
+              }}
+            >
+              Eliminar
+            </button>
+          </div>
+        </div>
+      ))
+    )}
+
+  </div>
+)}
     </div>
   );
 }
