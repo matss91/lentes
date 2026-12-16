@@ -163,18 +163,80 @@ const categoriaFiltro =
   }
 
   // Abrir login desde cualquier pantalla
-  function abrirLogin() {
-    setMostrarAdmin(false);
-    setMostrarRecuperar(false);
-    setMostrarRestablecer(false);
-    setMostrarCambiarPassword(false);
-    setMostrarCheckout(false);
-    setMostrarOpcionesPago(false);
-    setMostrarCarrito(false);
-    setProductoSeleccionado(null);
+// Abrir administrador o login
+async function abrirLogin() {
+  setMostrarAdmin(false);
+  setMostrarRecuperar(false);
+  setMostrarRestablecer(false);
+  setMostrarCambiarPassword(false);
+  setMostrarCheckout(false);
+  setMostrarOpcionesPago(false);
+  setMostrarCarrito(false);
+  setProductoSeleccionado(null);
+
+  const token = sessionStorage.getItem("adminToken");
+
+  // Si no hay token, mostrar el login
+  if (!token) {
     setMostrarLogin(true);
+    return;
   }
 
+  try {
+    const respuesta = await fetch(`${API_URL}/api/validar-admin`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    // Si el token venció o no es válido
+    if (respuesta.status === 401 || respuesta.status === 403) {
+      sessionStorage.removeItem("adminToken");
+      setMostrarLogin(true);
+      return;
+    }
+
+    if (!respuesta.ok) {
+      throw new Error("No se pudo validar la sesión");
+    }
+
+    const datos = await respuesta.json();
+
+    if (!datos.ok) {
+      sessionStorage.removeItem("adminToken");
+      setMostrarLogin(true);
+      return;
+    }
+
+    // Token válido: abrir administrador
+    setMostrarLogin(false);
+    setMostrarAdmin(true);
+
+  } catch (error) {
+    console.error("Error validando administrador:", error);
+    alert("No se pudo comprobar la sesión. Intentá nuevamente.");
+  }
+}
+// Volver a la página principal sin cerrar sesión
+function volverAlInicio() {
+  setMostrarAdmin(false);
+  setMostrarLogin(false);
+  setMostrarCambiarPassword(false);
+  setMostrarRecuperar(false);
+  setMostrarRestablecer(false);
+  setMostrarCarrito(false);
+  setMostrarCheckout(false);
+  setMostrarOpcionesPago(false);
+  setProductoSeleccionado(null);
+  setVolverAAdmin(false);
+}
+
+// Cerrar sesión del administrador
+function cerrarSesionAdmin() {
+  sessionStorage.removeItem("adminToken");
+  volverAlInicio();
+}
   // Ir a las opciones de pago
   function pagar() {
     if (carrito.length === 0) {
@@ -252,15 +314,17 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
 
   // Panel de administrador
   } else if (mostrarAdmin) {
-    contenido = (
-      <Admin
-        onCambiarPassword={() => {
-          setVolverAAdmin(true);
-          setMostrarAdmin(false);
-          setMostrarCambiarPassword(true);
-        }}
-      />
-    );
+  contenido = (
+    <Admin
+      onCambiarPassword={() => {
+        setVolverAAdmin(true);
+        setMostrarAdmin(false);
+        setMostrarCambiarPassword(true);
+      }}
+      onVolverInicio={volverAlInicio}
+      onCerrarSesion={cerrarSesionAdmin}
+    />
+  );
 
   // Recuperar contraseña
   } else if (mostrarRecuperar) {

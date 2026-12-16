@@ -3,7 +3,11 @@ import "./admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-function Admin({ onCambiarPassword }) {
+function Admin({
+  onCambiarPassword,
+  onVolverInicio,
+  onCerrarSesion,
+}) {
   const [nombre, setNombre] = useState("");
   const [precio, setPrecio] = useState("");
   const [descripcion, setDescripcion] = useState("");
@@ -156,7 +160,10 @@ function Admin({ onCambiarPassword }) {
     setCategoria("");
     setNuevaCategoria("");
   }
-
+function cerrarSesion() {
+  sessionStorage.removeItem("adminToken");
+  window.location.href = "/";
+}
   function abrirNuevoProducto() {
     volverAlMenu();
     setVista("formulario");
@@ -702,7 +709,22 @@ function Admin({ onCambiarPassword }) {
 
   return (
     <div className="adminPanel">
+      
+ <div className="adminBotonesSuperior">
+  <button
+    type="button"
+    onClick={onVolverInicio}
+  >
+    ← Página principal
+  </button>
 
+  <button
+    type="button"
+    onClick={onCerrarSesion}
+  >
+    Cerrar sesión
+  </button>
+</div>
       {/* MENÚ PRINCIPAL */}
 
       {vista === "menu" && (

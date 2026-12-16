@@ -106,3 +106,45 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+.adminBotonesSuperior {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.adminBotonesSuperior button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+}
+
+.adminBotonesSuperior button:hover {
+  background: #444;
+}
+
+.adminBotonesSuperior {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+.adminBotonesSuperior button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #222;
+  color: white;
+  cursor: pointer;
+}
+
+.adminBotonesSuperior button:hover {
+  background: #444;
+}
