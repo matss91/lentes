@@ -148,3 +148,103 @@
 .adminBotonesSuperior button:hover {
   background: #444;
 }
+
+
+/* =================================
+   MENÚ PRINCIPAL - CUADRADOS
+================================= */
+
+.adminMenu {
+  max-width: 750px;
+  margin: 45px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.adminMenu h1 {
+  color: #292929;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.adminMenu p {
+  color: #777;
+  margin-bottom: 30px;
+}
+
+/* Distribución de los cuatro cuadrados */
+
+.adminMenuGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  justify-items: center;
+}
+
+/* Botones cuadrados */
+
+.adminMenuBoton {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1 / 1;
+  padding: 20px;
+  border: none;
+  border-radius: 18px;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* Colores */
+
+.adminMenuBoton:nth-child(1) {
+  background: #176b4d;
+}
+
+.adminMenuBoton:nth-child(2) {
+  background: #24549a;
+}
+
+.adminMenuBoton:nth-child(3) {
+  background: #694294;
+}
+
+.adminMenuBoton:nth-child(4) {
+  background: #a96720;
+}
+
+/* Efectos */
+
+.adminMenuBoton:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 9px 20px rgba(0, 0, 0, 0.18);
+  filter: brightness(1.08);
+}
+
+.adminMenuBoton:active {
+  transform: scale(0.97);
+}
+
+/* Celulares */
+
+@media (max-width: 450px) {
+  .adminMenu {
+    padding: 20px 12px;
+    margin: 20px 10px;
+  }
+
+  .adminMenuGrid {
+    gap: 10px;
+  }
+
+  .adminMenuBoton {
+    padding: 10px;
+    font-size: 14px;
+    border-radius: 13px;
+  }
+}

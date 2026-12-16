@@ -735,7 +735,7 @@ function cerrarSesion() {
           <p>
             Seleccioná qué tarea querés realizar.
           </p>
-
+<div className="adminMenuGrid">
           <button
             type="button"
             onClick={abrirNuevoProducto}
@@ -768,7 +768,7 @@ function cerrarSesion() {
           >
             Cambiar contraseña
           </button>
-
+</div>
           {mensaje && <p>{mensaje}</p>}
 
         </div>
