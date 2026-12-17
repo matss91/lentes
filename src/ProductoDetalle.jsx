@@ -40,9 +40,7 @@ function ProductoDetalle({
     // Imágenes locales o URLs públicas
     return imagen;
   }
-console.log("Producto:", producto.nombre);
-console.log("Destacado:", producto.destacado);
-console.log("Oferta:", producto.oferta);
+
   return (
     <section className="productoDetalle">
 
@@ -90,17 +88,18 @@ console.log("Oferta:", producto.oferta);
         </div>
 
         <div className="detalleInfo">
-<div className="etiquetasProducto">
+
+<div className="detalleTitulo">
+  <h1 className="detalleNombre">
+    {producto.nombre}
+  </h1>
+
   {producto.destacado === true && (
     <span className="etiquetaDestacado">
       DESTACADO
     </span>
   )}
 </div>
-          <h1 className="detalleNombre">
-            {producto.nombre}
-          </h1>
-
           <div className="detallePrecios">
 
   {producto.oferta &&

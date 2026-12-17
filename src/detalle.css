@@ -611,3 +611,19 @@
     font-size: 21px;
   }
 }
+
+.detalleTitulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.detalleTitulo .detalleNombre {
+  margin: 0;
+}
+
+.etiquetaDestacado {
+  flex-shrink: 0;
+}
