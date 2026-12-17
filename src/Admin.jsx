@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import "./admin.css";
-
+import AdminMenu from "./admin/AdminMenu";
+import ProductoForm from "./admin/ProductoForm";
+import ProductosLista from "./admin/ProductosLista";
+import CategoriasAdmin from "./admin/CategoriasAdmin";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Admin({
@@ -727,688 +730,79 @@ function cerrarSesion() {
 </div>
       {/* MENÚ PRINCIPAL */}
 
-      {vista === "menu" && (
-        <div className="adminMenu">
-
-          <h1>Panel de administrador</h1>
-
-          <p>
-            Seleccioná qué tarea querés realizar.
-          </p>
-<div className="adminMenuGrid">
-          <button
-            type="button"
-            onClick={abrirNuevoProducto}
-            className="adminMenuBoton"
-          >
-            + Agregar producto
-          </button>
-
-          <button
-            type="button"
-            onClick={abrirProductos}
-            className="adminMenuBoton"
-          >
-            Editar / eliminar productos
-          </button>
-<button
-  type="button"
-  onClick={() => {
-    setMensaje("");
-    setVista("categorias");
-  }}
-  className="adminMenuBoton"
->
-  Administrar secciones
-</button>
-          <button
-            type="button"
-            onClick={onCambiarPassword}
-            className="adminMenuBoton"
-          >
-            Cambiar contraseña
-          </button>
-</div>
-          {mensaje && <p>{mensaje}</p>}
-
-        </div>
-      )}
+{vista === "menu" && (
+  <AdminMenu
+    onAgregarProducto={abrirNuevoProducto}
+    onAbrirProductos={abrirProductos}
+    onAbrirCategorias={() => {
+      setMensaje("");
+      setVista("categorias");
+    }}
+    onCambiarPassword={onCambiarPassword}
+    mensaje={mensaje}
+  />
+)}
 
       {/* FORMULARIO AGREGAR / EDITAR */}
 
-      {vista === "formulario" && (
-        <div className="adminFormulario">
+      
+{vista === "formulario" && (
+  <ProductoForm
+    nombre={nombre}
+    setNombre={setNombre}
+    precio={precio}
+    setPrecio={setPrecio}
+    descripcion={descripcion}
+    setDescripcion={setDescripcion}
+    descripcionLarga={descripcionLarga}
+    setDescripcionLarga={setDescripcionLarga}
+    imagenes={imagenes}
+    setImagenes={setImagenes}
+    imagenesExistentes={imagenesExistentes}
+    setImagenesExistentes={setImagenesExistentes}
+    caracteristicas={caracteristicas}
+    setCaracteristicas={setCaracteristicas}
+    categoria={categoria}
+    setCategoria={setCategoria}
+    nuevaCategoria={nuevaCategoria}
+    setNuevaCategoria={setNuevaCategoria}
+    categoriasExistentes={categoriasExistentes}
+    editandoId={editandoId}
+    cargando={cargando}
+    mensaje={mensaje}
+    onSubmit={
+      editandoId !== null
+        ? actualizarProducto
+        : agregarProducto
+    }
+    onVolverAlMenu={volverAlMenu}
+  />
+)}
 
-          <button
-            type="button"
-            onClick={volverAlMenu}
-            disabled={cargando}
-          >
-            ← Volver al menú
-          </button>
-
-          <h1>Panel de administrador</h1>
-
-          <h2>
-            {editandoId !== null
-              ? "Editar obra"
-              : "Agregar obra"}
-          </h2>
-
-          <form
-            onSubmit={
-              editandoId !== null
-                ? actualizarProducto
-                : agregarProducto
-            }
-          >
-
-            <div>
-              <label>Nombre</label>
-              <br />
-
-              <input
-                type="text"
-                value={nombre}
-                onChange={(e) =>
-                  setNombre(e.target.value)
-                }
-                placeholder="Ej: obra1"
-                required
-                disabled={cargando}
-              />
-            </div>
-
-            <br />
-
-            <div>
-              <label>Precio</label>
-              <br />
-
-              <input
-                type="number"
-                value={precio}
-                onChange={(e) =>
-                  setPrecio(e.target.value)
-                }
-                placeholder="120000"
-                min="0"
-                required
-                disabled={cargando}
-              />
-            </div>
-
-            <br />
-
-            {/* CATEGORÍA */}
-
-            <div>
-              <label>Categoría</label>
-              <br />
-
-              <select
-                value={categoria}
-                onChange={(e) => {
-                  setCategoria(e.target.value);
-                  setNuevaCategoria("");
-                }}
-                disabled={cargando}
-                required
-              >
-                <option value="">
-                  Seleccionar categoría
-                </option>
-
-                {categoriasExistentes.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-
-                <option value="nueva">
-                  + Crear nueva categoría
-                </option>
-              </select>
-
-              {categoria === "nueva" && (
-                <input
-                  type="text"
-                  value={nuevaCategoria}
-                  onChange={(e) =>
-                    setNuevaCategoria(e.target.value)
-                  }
-                  placeholder="Escribí el nombre de la categoría"
-                  disabled={cargando}
-                  required
-                />
-              )}
-            </div>
-
-          
-
-            <br />
-
-            {/* DESCRIPCIÓN LARGA */}
-
-            <div className="campoDescripcion">
-              <label>Descripción larga (opcional)</label>
-
-              <textarea
-                className="descripcionLarga"
-                value={descripcionLarga}
-                onChange={(e) =>
-                  setDescripcionLarga(e.target.value)
-                }
-                placeholder="Contá más detalles sobre esta obra..."
-                disabled={cargando}
-              />
-            </div>
-
-            {/* DESCRIPCIÓN CORTA */}
-
-            <div className="campoDescripcion">
-              <label>Descripción corta</label>
-
-              <textarea
-                className="descripcionProducto"
-                value={descripcion}
-                onChange={(e) =>
-                  setDescripcion(e.target.value)
-                }
-                placeholder="Escribí una presentación breve de la obra..."
-                required
-                disabled={cargando}
-              />
-            </div>
-
-            <br />
-
-            {/* CARACTERÍSTICAS */}
-
-            <div>
-              <label>Características de la obra</label>
-
-              {caracteristicas.map((item, index) => (
-                <div
-                  key={index}
-                  style={{
-                    display: "flex",
-                    gap: "10px",
-                    marginTop: "10px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <input
-                    type="text"
-                    placeholder="Nombre (ej: Material)"
-                    value={item.nombre}
-                    onChange={(e) =>
-                      cambiarCaracteristica(
-                        index,
-                        "nombre",
-                        e.target.value
-                      )
-                    }
-                    disabled={cargando}
-                  />
-
-                  <input
-                    type="text"
-                    placeholder="Valor (ej: Acrílico)"
-                    value={item.valor}
-                    onChange={(e) =>
-                      cambiarCaracteristica(
-                        index,
-                        "valor",
-                        e.target.value
-                      )
-                    }
-                    disabled={cargando}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      eliminarCaracteristica(index)
-                    }
-                    disabled={cargando}
-                  >
-                    Quitar
-                  </button>
-                </div>
-              ))}
-
-              {caracteristicas.length < 20 && (
-                <button
-                  type="button"
-                  onClick={agregarCaracteristica}
-                  disabled={cargando}
-                  style={{ marginTop: "12px" }}
-                >
-                  + Agregar característica
-                </button>
-              )}
-            </div>
-
-            <br />
-
-            {/* IMÁGENES */}
-
-            <div>
-              <label>Imágenes</label>
-
-              {/* IMÁGENES EXISTENTES */}
-
-              {editandoId !== null && (
-                <div
-                  style={{
-                    marginTop: "15px",
-                    padding: "15px",
-                    border: "1px solid #ccc",
-                    borderRadius: "8px",
-                  }}
-                >
-                  <h3 style={{ marginTop: 0 }}>
-                    Imágenes actuales
-                  </h3>
-
-                  {imagenesExistentes.length === 0 ? (
-                    <p>No hay imágenes actuales.</p>
-                  ) : (
-                    <div
-                      style={{
-                        display: "flex",
-                        gap: "20px",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      {imagenesExistentes.map(
-                        (url, index) => (
-                          <div
-                            key={index}
-                            style={{
-                              border: "1px solid #ddd",
-                              padding: "10px",
-                              borderRadius: "8px",
-                              textAlign: "center",
-                            }}
-                          >
-                            <img
-                              src={`${API_URL}/api/imagen?url=${encodeURIComponent(url)}`}
-                              alt={`Imagen ${index + 1}`}
-                              style={{
-                                width: "150px",
-                                height: "150px",
-                                objectFit: "cover",
-                                display: "block",
-                                marginBottom: "10px",
-                                borderRadius: "6px",
-                              }}
-                            />
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                eliminarImagenExistente(index)
-                              }
-                              disabled={cargando}
-                              style={{
-                                background: "#dc3545",
-                                color: "white",
-                                border: "none",
-                                padding: "8px 12px",
-                                borderRadius: "5px",
-                                cursor: "pointer",
-                              }}
-                            >
-                              🗑 Eliminar imagen
-                            </button>
-                          </div>
-                        )
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* AGREGAR IMÁGENES */}
-
-              <div
-                style={{
-                  marginTop: "20px",
-                  padding: "15px",
-                  border: "1px solid #ccc",
-                  borderRadius: "8px",
-                }}
-              >
-                <h3 style={{ marginTop: 0 }}>
-                  {editandoId !== null
-                    ? "Agregar nuevas imágenes"
-                    : "Seleccionar imágenes"}
-                </h3>
-
-                {imagenes.map((imagen, index) => (
-                  <div
-                    key={index}
-                    style={{
-                      marginTop: "10px",
-                      padding: "10px",
-                      background: "#f5f5f5",
-                      borderRadius: "6px",
-                    }}
-                  >
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) =>
-                        cambiarImagen(
-                          index,
-                          e.target.files[0] || null
-                        )
-                      }
-                      required={
-                        editandoId === null && index === 0
-                      }
-                      disabled={cargando}
-                    />
-
-                    {imagen && (
-                      <div style={{ marginTop: "10px" }}>
-                        <img
-                          src={obtenerVistaPrevia(imagen)}
-                          alt={`Vista previa ${index + 1}`}
-                          style={{
-                            width: "150px",
-                            height: "150px",
-                            objectFit: "cover",
-                            borderRadius: "8px",
-                            border: "1px solid #ccc",
-                            display: "block",
-                            marginBottom: "8px",
-                          }}
-                        />
-
-                        <span>{imagen.name}</span>
-                      </div>
-                    )}
-
-                    {imagenes.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          eliminarCampoImagen(index)
-                        }
-                        disabled={cargando}
-                        style={{
-                          marginLeft: "10px",
-                          background: "#6c757d",
-                          color: "white",
-                          border: "none",
-                          padding: "6px 10px",
-                          borderRadius: "5px",
-                          cursor: "pointer",
-                        }}
-                      >
-                        Quitar
-                      </button>
-                    )}
-                  </div>
-                ))}
-
-                {imagenes.length < 4 && (
-                  <button
-                    type="button"
-                    onClick={agregarCampoImagen}
-                    disabled={cargando}
-                    style={{
-                      marginTop: "15px",
-                      background: "#007bff",
-                      color: "white",
-                      border: "none",
-                      padding: "9px 14px",
-                      borderRadius: "5px",
-                      cursor: "pointer",
-                    }}
-                  >
-                    ➕ Agregar otra imagen
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <br />
-
-            <button
-              type="submit"
-              disabled={cargando}
-              className="botonGuardarCambios"
-            >
-              {cargando
-                ? "Procesando..."
-                : editandoId !== null
-                  ? "Guardar cambios"
-                  : "Agregar obra"}
-            </button>
-
-          </form>
-
-          {mensaje && <p>{mensaje}</p>}
-
-        </div>
-      )}
 
       {/* LISTA DE PRODUCTOS */}
 
-      {vista === "productos" && (
-        <div className="adminProductos">
-
-          <button
-            type="button"
-            onClick={volverAlMenu}
-            disabled={cargando}
-          >
-            ← Volver al menú
-          </button>
-
-          <h1>Administrar productos</h1>
-
-          {mensaje && <p>{mensaje}</p>}
-
-          {productos.length === 0 ? (
-            <p>No hay productos cargados.</p>
-          ) : (
-            productos.map((producto) => (
-              <div
-                key={producto.id}
-                style={{
-                  border: "1px solid #ccc",
-                  padding: "15px",
-                  marginBottom: "15px",
-                }}
-              >
-                <h3>{producto.nombre}</h3>
-
-                <p>
-                  <strong>Precio:</strong> ${producto.precio}
-                </p>
-
-                <p>
-                  <strong>Categoría:</strong>{" "}
-                  {producto.categoria || "Sin categoría"}
-                </p>
-
-                <p>
-                  <strong>Descripción:</strong>{" "}
-                  {producto.descripcion || "Sin descripción"}
-                </p>
-
-                <div>
-                  <strong>Características:</strong>
-
-                  {producto.caracteristicas?.length > 0 ? (
-                    <div>
-                      {producto.caracteristicas.map(
-                        (item, index) => (
-                          <div key={index}>
-                            <strong>{item.nombre}:</strong>{" "}
-                            {item.valor}
-                          </div>
-                        )
-                      )}
-                    </div>
-                  ) : (
-                    <p>
-                      Esta obra no tiene características.
-                    </p>
-                  )}
-                </div>
-
-                <p>
-                  <strong>Imágenes:</strong>{" "}
-                  {producto.imagenes?.length || 0}
-                </p>
-
-                {producto.imagenes?.length > 0 && (
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "10px",
-                      flexWrap: "wrap",
-                      marginTop: "10px",
-                      marginBottom: "15px",
-                    }}
-                  >
-                    {producto.imagenes.map(
-                      (url, index) => (
-                        <img
-                          key={index}
-                          src={`${API_URL}/api/imagen?url=${encodeURIComponent(url)}`}
-                          alt={`${producto.nombre} ${index + 1}`}
-                          style={{
-                            width: "120px",
-                            height: "120px",
-                            objectFit: "cover",
-                            borderRadius: "8px",
-                            border: "1px solid #ccc",
-                          }}
-                        />
-                      )
-                    )}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  className="botonEditarObra"
-                  onClick={() => editarProducto(producto)}
-                  disabled={cargando}
-                >
-                  Editar
-                </button>
-
-                <button
-                  type="button"
-                  className="botonEliminarObra"
-                  onClick={() =>
-                    eliminarProducto(producto.id)
-                  }
-                  disabled={cargando}
-                >
-                  Eliminar
-                </button>
-
-              </div>
-            ))
-          )}
-
-        </div>
-      )}
+{vista === "productos" && (
+  <ProductosLista
+    productos={productos}
+    cargando={cargando}
+    mensaje={mensaje}
+    onVolverAlMenu={volverAlMenu}
+    onEditar={editarProducto}
+    onEliminar={eliminarProducto}
+  />
+)}
 {/* ADMINISTRAR SECCIONES */}
 
 {vista === "categorias" && (
-  <div className="adminProductos">
-
-    <button
-      type="button"
-      onClick={volverAlMenu}
-      disabled={cargando}
-    >
-      ← Volver al menú
-    </button>
-
-    <h1>Administrar secciones</h1>
-
-    <p>
-      Desde acá podés cambiar el nombre o eliminar
-      las secciones existentes.
-    </p>
-
-    {mensaje && <p>{mensaje}</p>}
-
-    {categoriasExistentes.length === 0 ? (
-      <p>No hay secciones creadas.</p>
-    ) : (
-      categoriasExistentes.map((cat) => (
-        <div
-          key={cat}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "10px",
-            flexWrap: "wrap",
-            padding: "12px",
-            border: "1px solid #ddd",
-            marginBottom: "10px",
-            borderRadius: "8px",
-          }}
-        >
-          <strong>{cat}</strong>
-
-          <div
-            style={{
-              display: "flex",
-              gap: "8px",
-              flexWrap: "wrap",
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => renombrarCategoria(cat)}
-              disabled={cargando}
-              style={{
-                background: "#007bff",
-                color: "white",
-                border: "none",
-                padding: "8px 12px",
-                borderRadius: "5px",
-                cursor: "pointer",
-              }}
-            >
-              Renombrar
-            </button>
-
-            <button
-              type="button"
-              onClick={() => eliminarCategoria(cat)}
-              disabled={cargando}
-              style={{
-                background: "#dc3545",
-                color: "white",
-                border: "none",
-                padding: "8px 12px",
-                borderRadius: "5px",
-                cursor: "pointer",
-              }}
-            >
-              Eliminar
-            </button>
-          </div>
-        </div>
-      ))
-    )}
-
-  </div>
+  <CategoriasAdmin
+    categoriasExistentes={categoriasExistentes}
+    cargando={cargando}
+    mensaje={mensaje}
+    onVolverAlMenu={volverAlMenu}
+    onRenombrar={renombrarCategoria}
+    onEliminar={eliminarCategoria}
+  />
 )}
     </div>
   );
