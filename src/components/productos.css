@@ -108,12 +108,11 @@
 
 .preciosProducto {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: nowrap;
   justify-content: space-between;
   gap: 6px;
   margin: 12px 0;
-  min-height: 32px;
 }
 
 .precioOriginal {
@@ -139,6 +138,9 @@
   font-weight: bold;
   white-space: nowrap;
   flex-shrink: 0;
+    align-self: flex-end;
+  margin-bottom: 0;
+  line-height: 16px;
 }
 
 .productoInfo .precio {
