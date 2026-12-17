@@ -40,7 +40,9 @@ function ProductoDetalle({
     // Imágenes locales o URLs públicas
     return imagen;
   }
-
+console.log("Producto:", producto.nombre);
+console.log("Destacado:", producto.destacado);
+console.log("Oferta:", producto.oferta);
   return (
     <section className="productoDetalle">
 
