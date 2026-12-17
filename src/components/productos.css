@@ -146,3 +146,11 @@
   font-weight: bold;
   margin: 12px 0;
 }
+.producto {
+  border: 1px solid #222;
+  border-radius: 4px;
+  padding: 10px;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 430px;
+}
