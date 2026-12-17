@@ -37,15 +37,21 @@ function Productos({
     : categorias;
 
   // Agrupar productos por categoría y ocultar categorías vacías
-  const productosPorCategoria = categoriasVisibles
-    .map((categoria) => ({
+const productosPorCategoria = categoriasVisibles
+  .map((categoria) => {
+    const productosCategoria = productos.filter(
+      (producto) =>
+        producto.categoria?.trim() === categoria
+    );
+
+    return {
       nombre: categoria,
-      productos: productos.filter(
-        (producto) =>
-          producto.categoria?.trim() === categoria
-      ),
-    }))
-    .filter((grupo) => grupo.productos.length > 0);
+      productos: categoriaFiltro
+        ? productosCategoria
+        : productosCategoria.slice(0, 1),
+    };
+  })
+  .filter((grupo) => grupo.productos.length > 0);
 
   // Generar cada tarjeta de producto
   const renderizarProducto = (producto) => {
@@ -197,11 +203,22 @@ function Productos({
             .replace(/\s+/g, "-")}`}
           className="seccionCategoria"
         >
-          {!categoriaFiltro && (
-            <h2 className="tituloCategoria">
-              {grupo.nombre}
-            </h2>
-          )}
+       {!categoriaFiltro && (
+  <div className="encabezadoCategoria">
+    <h2 className="tituloCategoria">
+      {grupo.nombre}
+    </h2>
+
+    <button
+      type="button"
+      onClick={() =>
+        onVerCategoria(grupo.nombre)
+      }
+    >
+      Ver todos
+    </button>
+  </div>
+)}
 
           <div className="productos">
             {grupo.productos.map(renderizarProducto)}

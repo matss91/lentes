@@ -218,6 +218,10 @@ async function abrirLogin() {
     alert("No se pudo comprobar la sesión. Intentá nuevamente.");
   }
 }
+function verCategoria(categoria) {
+  const slug = crearSlug(categoria);
+  window.location.href = `/${slug}`;
+}
 // Volver a la página principal sin cerrar sesión
 function volverAlInicio() {
   setMostrarAdmin(false);
@@ -439,6 +443,7 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   categoriaFiltro={categoriaFiltro}
   onVerDetalle={setProductoSeleccionado}
   onAgregar={agregarAlCarrito}
+  onVerCategoria={verCategoria}
 />
     );
   }
