@@ -90,15 +90,17 @@ console.log("Oferta:", producto.oferta);
         </div>
 
         <div className="detalleInfo">
-
+<div className="etiquetasProducto">
+  {producto.destacado === true && (
+    <span className="etiquetaDestacado">
+      DESTACADO
+    </span>
+  )}
+</div>
           <h1 className="detalleNombre">
             {producto.nombre}
           </h1>
-{producto.destacado && (
-  <span className="detalleDestacado">
-    ★ Obra destacada
-  </span>
-)}
+
           <div className="detallePrecios">
 
   {producto.oferta &&
