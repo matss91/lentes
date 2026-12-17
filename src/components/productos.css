@@ -143,3 +143,42 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Espacio fijo para las etiquetas */
+.etiquetasProducto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  min-height: 24px;
+  align-content: flex-start;
+}
+
+/* Imágenes de igual altura */
+.imagenObra {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px;
+}
+
+/* Información de las tarjetas */
+.productoInfo {
+  border-top: 1px solid #000;
+  margin-top: 10px;
+  padding-top: 12px;
+}
+
+/* Nombres alineados */
+.productoInfo h3 {
+  height: 48px;
+  line-height: 24px;
+  margin: 0;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  overflow: hidden;
+}
