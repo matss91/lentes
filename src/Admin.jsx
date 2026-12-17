@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import "./admin.css";
-import AdminMenu from "./admin/AdminMenu";
-import ProductoForm from "./admin/ProductoForm";
-import ProductosLista from "./admin/ProductosLista";
-import CategoriasAdmin from "./admin/CategoriasAdmin";
+import AdminMenu from "./components/admin/AdminMenu";
+import ProductoForm from "./components/admin/ProductoForm";
+import ProductosLista from "./components/admin/ProductosLista";
+import CategoriasAdmin from "./components/admin/CategoriasAdmin";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Admin({
@@ -65,36 +65,13 @@ function Admin({
     ).values(),
   ];
 
-  function obtenerVistaPrevia(imagen) {
-    if (!imagen) return null;
-    return URL.createObjectURL(imagen);
-  }
 
-  function cambiarImagen(index, archivo) {
-    if (cargando) return;
 
-    const nuevasImagenes = [...imagenes];
-    nuevasImagenes[index] = archivo;
-    setImagenes(nuevasImagenes);
-  }
 
-  function agregarCampoImagen() {
-    if (cargando) return;
 
-    if (imagenes.length < 4) {
-      setImagenes([...imagenes, null]);
-    }
-  }
 
-  function eliminarCampoImagen(index) {
-    if (cargando) return;
 
-    if (imagenes.length > 1) {
-      setImagenes(
-        imagenes.filter((_, i) => i !== index)
-      );
-    }
-  }
+ 
 
   async function convertirArchivoABase64(archivo) {
     return new Promise((resolve, reject) => {
@@ -163,10 +140,7 @@ function Admin({
     setCategoria("");
     setNuevaCategoria("");
   }
-function cerrarSesion() {
-  sessionStorage.removeItem("adminToken");
-  window.location.href = "/";
-}
+
   function abrirNuevoProducto() {
     volverAlMenu();
     setVista("formulario");
@@ -203,40 +177,12 @@ function cerrarSesion() {
     });
   }
 
-  function eliminarImagenExistente(index) {
-    if (cargando) return;
 
-    setImagenesExistentes(
-      imagenesExistentes.filter((_, i) => i !== index)
-    );
-  }
 
-  function agregarCaracteristica() {
-    if (cargando || caracteristicas.length >= 20) return;
 
-    setCaracteristicas([
-      ...caracteristicas,
-      { nombre: "", valor: "" },
-    ]);
-  }
 
-  function cambiarCaracteristica(index, campo, valor) {
-    setCaracteristicas((actuales) =>
-      actuales.map((item, i) =>
-        i === index
-          ? { ...item, [campo]: valor }
-          : item
-      )
-    );
-  }
 
-  function eliminarCaracteristica(index) {
-    if (cargando) return;
 
-    setCaracteristicas((actuales) =>
-      actuales.filter((_, i) => i !== index)
-    );
-  }
 
   function prepararCaracteristicas() {
     const completas = caracteristicas.filter(
