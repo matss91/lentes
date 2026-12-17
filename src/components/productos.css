@@ -11,22 +11,6 @@
   position: relative;
 }
 
-.productoInfo {
-  border-top: 1px solid #000;
-  margin-top: 10px;
-  padding-top: 12px;
-}
-
-.productoInfo .estadoDisponible {
-  color: #228b45 !important;
-  font-weight: bold;
-}
-
-.productoInfo .estadoVendido {
-  color: #d32f2f !important;
-  font-weight: bold;
-}
-
 .productoDisponible {
   background-color: #d9f2df;
 }
@@ -35,38 +19,19 @@
   background-color: #f8d7da;
 }
 
-.imagenObra {
-  border-radius: 4px;
-}
-
 /* =====================================
-   SECCIONES
-===================================== */
-
-.seccionCategoria,
-.seccionDestacados,
-.seccionOfertas {
-  width: 100%;
-  margin-bottom: 50px;
-  scroll-margin-top: 100px;
-}
-
-.tituloCategoria {
-  text-align: left;
-  margin-bottom: 25px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid #ddd;
-}
-
-/* =====================================
-   ETIQUETAS DE PRODUCTOS
+   ETIQUETAS
 ===================================== */
 
 .etiquetasProducto {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 6px;
+  flex-wrap: nowrap;
+  height: 30px;
+  min-height: 30px;
   margin-bottom: 8px;
+  overflow: hidden;
 }
 
 .etiquetaDestacado,
@@ -90,15 +55,65 @@
 }
 
 /* =====================================
+   IMÁGENES
+===================================== */
+
+.imagenObra {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+  border-radius: 4px;
+}
+
+/* =====================================
+   INFORMACIÓN
+===================================== */
+
+.productoInfo {
+  border-top: 1px solid #000;
+  margin-top: 10px;
+  padding-top: 12px;
+}
+
+.productoInfo h3 {
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  line-height: 24px;
+  margin: 0;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.productoInfo .estadoDisponible {
+  color: #228b45 !important;
+  font-weight: bold;
+}
+
+.productoInfo .estadoVendido {
+  color: #d32f2f !important;
+  font-weight: bold;
+}
+
+/* =====================================
    PRECIOS Y DESCUENTOS
 ===================================== */
 
 .preciosProducto {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 6px;
   margin: 12px 0;
+  min-height: 32px;
 }
 
 .precioOriginal {
@@ -122,81 +137,12 @@
   border-radius: 4px;
   font-size: 12px;
   font-weight: bold;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .productoInfo .precio {
   font-size: 19px;
   font-weight: bold;
   margin: 12px 0;
-}
-
-.productoInfo h3 {
-  min-height: 48px;
-  max-height: 48px;
-  line-height: 24px;
-
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* Espacio fijo para las etiquetas */
-.etiquetasProducto {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  flex-wrap: nowrap;
-  height: 30px;
-  min-height: 30px;
-  margin-bottom: 8px;
-  overflow: hidden;
-}
-
-/* Imágenes de igual altura */
-.imagenObra {
-  width: 100%;
-  height: 220px;
-  object-fit: cover;
-  display: block;
-  border-radius: 4px;
-}
-
-/* Información de las tarjetas */
-.productoInfo {
-  border-top: 1px solid #000;
-  margin-top: 10px;
-  padding-top: 12px;
-}
-
-/* Nombres alineados */
-.productoInfo h3 {
-  height: 48px;
-  line-height: 24px;
-  margin: 0;
-
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-
-  overflow: hidden;
-}
-
-.producto {
-  position: relative;
-}
-
-.preciosProducto {
-  position: relative;
-  padding-bottom: 25px;
-}
-
-.descuentoProducto {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  margin: 0;
 }
