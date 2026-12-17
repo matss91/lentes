@@ -1,4 +1,5 @@
 
+
 import "./productos.css";
 
 function Productos({
@@ -8,6 +9,26 @@ function Productos({
   onVerDetalle,
   onAgregar,
 }) {
+  // Validar que la oferta tenga un precio promocional correcto
+  const tieneOferta = (producto) =>
+    producto.oferta === true &&
+    Number(producto.precioOferta) > 0 &&
+    Number(producto.precioOferta) < Number(producto.precio);
+
+  // Productos destacados disponibles
+  const productosDestacados = productos.filter(
+    (producto) =>
+      producto.destacado === true &&
+      producto.estado === "disponible"
+  );
+
+  // Productos en oferta disponibles
+  const productosEnOferta = productos.filter(
+    (producto) =>
+      producto.estado === "disponible" &&
+      tieneOferta(producto)
+  );
+
   // Mostrar todas las categorías o solamente la seleccionada
   const categoriasVisibles = categoriaFiltro
     ? categorias.filter(
@@ -15,24 +36,159 @@ function Productos({
       )
     : categorias;
 
-  // Agrupar productos por categoría
-  const productosPorCategoria = categoriasVisibles.map(
-    (categoria) => ({
+  // Agrupar productos por categoría y ocultar categorías vacías
+  const productosPorCategoria = categoriasVisibles
+    .map((categoria) => ({
       nombre: categoria,
       productos: productos.filter(
         (producto) =>
           producto.categoria?.trim() === categoria
       ),
-    })
-  );
+    }))
+    .filter((grupo) => grupo.productos.length > 0);
+
+  // Generar cada tarjeta de producto
+  const renderizarProducto = (producto) => {
+    const ofertaValida = tieneOferta(producto);
+
+    const descuento = ofertaValida
+      ? Math.round(
+          ((Number(producto.precio) -
+            Number(producto.precioOferta)) /
+            Number(producto.precio)) *
+            100
+        )
+      : 0;
+
+    const imagen = producto.imagenes?.[0];
+
+    const urlImagen =
+      imagen?.startsWith("https://") &&
+      imagen.includes(".private.blob.vercel-storage.com")
+        ? `${import.meta.env.VITE_API_URL}/api/imagen?url=${encodeURIComponent(
+            imagen
+          )}`
+        : imagen;
+
+    return (
+      <div
+        className={`producto ${
+          producto.estado === "disponible"
+            ? "productoDisponible"
+            : "productoVendido"
+        }`}
+        key={producto.id}
+      >
+        <div className="etiquetasProducto">
+          {producto.destacado === true && (
+            <span className="etiquetaDestacado">
+              DESTACADO
+            </span>
+          )}
+
+          {ofertaValida && (
+            <span className="etiquetaOferta">
+              OFERTA
+            </span>
+          )}
+        </div>
+
+        <img
+          className="imagenObra"
+          onClick={() => onVerDetalle(producto)}
+          style={{ cursor: "pointer" }}
+          src={urlImagen}
+          alt={producto.nombre}
+        />
+
+        <div className="productoInfo">
+          <h3
+            onClick={() => onVerDetalle(producto)}
+            style={{ cursor: "pointer" }}
+          >
+            {producto.nombre}
+          </h3>
+
+          <p
+            className={
+              producto.estado === "disponible"
+                ? "estadoDisponible"
+                : "estadoVendido"
+            }
+          >
+            {producto.estado === "disponible"
+              ? "DISPONIBLE"
+              : producto.estado === "reservado"
+                ? "RESERVADA"
+                : "VENDIDA"}
+          </p>
+
+          {ofertaValida ? (
+            <div className="preciosProducto">
+              <p className="precioOriginal">
+                ${Number(producto.precio).toLocaleString("es-AR")}
+              </p>
+
+              <p className="precioOferta">
+                ${Number(producto.precioOferta).toLocaleString("es-AR")}
+              </p>
+
+              <span className="descuentoProducto">
+                {descuento}% OFF
+              </span>
+            </div>
+          ) : (
+            <p className="precio">
+              ${Number(producto.precio).toLocaleString("es-AR")}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onVerDetalle(producto)}
+          >
+            Ver detalle
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <main id="productos">
-
       <h2>
         {categoriaFiltro || "Nuestras obras"}
       </h2>
 
+      {/* OBRAS DESTACADAS */}
+      {!categoriaFiltro &&
+        productosDestacados.length > 0 && (
+          <section className="seccionDestacados">
+            <h2 className="tituloCategoria">
+              Obras destacadas
+            </h2>
+
+            <div className="productos">
+              {productosDestacados.map(renderizarProducto)}
+            </div>
+          </section>
+        )}
+
+      {/* OFERTAS */}
+      {!categoriaFiltro &&
+        productosEnOferta.length > 0 && (
+          <section className="seccionOfertas">
+            <h2 className="tituloCategoria">
+              Ofertas
+            </h2>
+
+            <div className="productos">
+              {productosEnOferta.map(renderizarProducto)}
+            </div>
+          </section>
+        )}
+
+      {/* CATEGORÍAS */}
       {productosPorCategoria.map((grupo) => (
         <section
           key={grupo.nombre}
@@ -41,7 +197,6 @@ function Productos({
             .replace(/\s+/g, "-")}`}
           className="seccionCategoria"
         >
-
           {!categoriaFiltro && (
             <h2 className="tituloCategoria">
               {grupo.nombre}
@@ -49,81 +204,12 @@ function Productos({
           )}
 
           <div className="productos">
-
-            {grupo.productos.map((producto) => (
-              <div
-                className={`producto ${
-                  producto.estado === "disponible"
-                    ? "productoDisponible"
-                    : "productoVendido"
-                }`}
-                key={producto.id}
-              >
-
-                <img
-                  className="imagenObra"
-                  onClick={() => onVerDetalle(producto)}
-                  style={{ cursor: "pointer" }}
-                  src={
-                    producto.imagenes?.[0]?.startsWith("https://") &&
-                    producto.imagenes[0].includes(
-                      ".private.blob.vercel-storage.com"
-                    )
-                      ? `${import.meta.env.VITE_API_URL}/api/imagen?url=${encodeURIComponent(
-                          producto.imagenes[0]
-                        )}`
-                      : producto.imagenes?.[0]
-                  }
-                  alt={producto.nombre}
-                />
-
-                <div className="productoInfo">
-
-                  <h3
-                    onClick={() => onVerDetalle(producto)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    {producto.nombre}
-                  </h3>
-
-                  <p
-                    className={
-                      producto.estado === "disponible"
-                        ? "estadoDisponible"
-                        : "estadoVendido"
-                    }
-                  >
-                    {producto.estado === "disponible"
-                      ? "DISPONIBLE"
-                      : producto.estado === "reservado"
-                        ? "RESERVADA"
-                        : "VENDIDA"}
-                  </p>
-
-                  <p className="precio">
-                    $
-                    {producto.precio.toLocaleString("es-AR")}
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => onVerDetalle(producto)}
-                  >
-                    Ver detalle
-                  </button>
-
-                </div>
-              </div>
-            ))}
-
+            {grupo.productos.map(renderizarProducto)}
           </div>
-
         </section>
       ))}
-
     </main>
   );
 }
 
 export default Productos;
-

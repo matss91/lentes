@@ -31,6 +31,26 @@ function validarPrecio(precio) {
     precio <= 1000000000
   );
 }
+// VALIDAR OFERTA
+function validarOferta(oferta, precioOferta, precioOriginal) {
+  if (typeof oferta !== "boolean") return false;
+
+  if (!oferta) {
+    return (
+      precioOferta === null ||
+      precioOferta === undefined ||
+      precioOferta === ""
+    );
+  }
+
+  return (
+    typeof precioOferta === "number" &&
+    Number.isFinite(precioOferta) &&
+    precioOferta > 0 &&
+    precioOferta < precioOriginal &&
+    precioOferta <= 1000000000
+  );
+}
 // VALIDAR CATEGORÍA
 function validarCategoria(categoria) {
   return (
@@ -225,84 +245,45 @@ if (!usuario) return;
 
     // POST: AGREGAR OBRA
     if (req.method === "POST") {
-            // POST: RENOMBRAR CATEGORÍA
-      if (req.body?.accion === "renombrarCategoria") {
-        const { categoriaAnterior, categoriaNueva } = req.body;
+            // POST: CAMBIAR PRODUCTO DESTACADO
+    // POST: CAMBIAR PRODUCTO DESTACADO
+if (req.body?.accion === "cambiarDestacado") {
+  const { id, destacado } = req.body;
 
-        if (
-          !validarCategoria(categoriaAnterior) ||
-          !validarCategoria(categoriaNueva)
-        ) {
-          return res.status(400).json({
-            ok: false,
-            mensaje: "Los nombres de las categorías no son válidos",
-          });
-        }
-
-     const anterior = categoriaAnterior.trim().replace(/\s+/g, " ");
-const nueva = categoriaNueva.trim().replace(/\s+/g, " ");
-
-     if (
-  normalizarCategoria(anterior) ===
-  normalizarCategoria(nueva)
-) {
-          return res.status(400).json({
-            ok: false,
-            mensaje: "El nuevo nombre debe ser diferente",
-          });
-        }
-
-        const categoriasRegistradas = await coleccion.distinct("categoria");
-
-     const existeAnterior = categoriasRegistradas.some(
-  (item) =>
-    typeof item === "string" &&
-    normalizarCategoria(item) === normalizarCategoria(anterior)
-);
-
-const existeNueva = categoriasRegistradas.some(
-  (item) =>
-    typeof item === "string" &&
-    normalizarCategoria(item) === normalizarCategoria(nueva)
-);
-
-        if (!existeAnterior) {
-          return res.status(404).json({
-            ok: false,
-            mensaje: "La categoría no existe",
-          });
-        }
-
-        if (existeNueva) {
-          return res.status(409).json({
-            ok: false,
-            mensaje: "Ya existe una categoría con ese nombre",
-          });
-        }
-
-    const resultado = await coleccion.updateMany(
-  {
-    categoria: {
-      $in: categoriasRegistradas.filter(
-        (item) =>
-          typeof item === "string" &&
-          normalizarCategoria(item) === normalizarCategoria(anterior)
-      ),
-    },
-  },
-  {
-    $set: {
-      categoria: nueva,
-    },
+  if (!validarId(id) || typeof destacado !== "boolean") {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "Los datos para cambiar el destacado no son válidos.",
+    });
   }
-);
 
-        return res.status(200).json({
-          ok: true,
-          mensaje: "Categoría renombrada correctamente",
-          productosActualizados: resultado.modifiedCount,
-        });
-      }
+  const resultado = await coleccion.updateOne(
+    {
+      id: Number(id),
+      estado: "disponible",
+    },
+    {
+      $set: {
+        destacado,
+      },
+    }
+  );
+
+  if (resultado.matchedCount === 0) {
+    return res.status(404).json({
+      ok: false,
+      mensaje: "No se encontró una obra disponible con ese ID.",
+    });
+  }
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: destacado
+      ? "Producto agregado a destacados."
+      : "Producto quitado de destacados.",
+    destacado,
+  });
+}
       // POST: ELIMINAR CATEGORÍA
 if (req.body?.accion === "eliminarCategoria") {
   const { categoria } = req.body;
@@ -352,6 +333,9 @@ const {
   descripcionLarga = "",
   imagenes,
   caracteristicas = [],
+  oferta = false,
+  precioOferta = null,
+  destacado = false,
 } = req.body || {};
 
      if (
@@ -360,6 +344,8 @@ const {
   !nombre.trim() ||
   nombre.trim().length > 150 ||
   !validarPrecio(precio) ||
+  !validarOferta(oferta, precioOferta, precio) ||
+typeof destacado !== "boolean" ||
   !validarCategoria(categoria) ||
   typeof descripcion !== "string" ||
   !descripcion.trim() ||
@@ -390,7 +376,9 @@ const nuevaObra = {
   descripcion: descripcion.trim(),
   descripcionLarga: descripcionLarga.trim(),
   imagenes: imagenes.map((url) => url.trim()),
-
+oferta,
+precioOferta: oferta ? precioOferta : null,
+destacado,
   caracteristicas: caracteristicas.map((item) => ({
     nombre: item.nombre.trim(),
     valor: item.valor.trim(),
@@ -413,7 +401,7 @@ const nuevaObra = {
  
     // PUT: EDITAR OBRA
     if (req.method === "PUT") {
-    const {
+ const {
   id,
   nombre,
   precio,
@@ -422,6 +410,9 @@ const nuevaObra = {
   descripcionLarga = "",
   imagenes,
   caracteristicas = [],
+  oferta = false,
+  precioOferta = null,
+  destacado = false,
 } = req.body || {};
 
       if (
@@ -431,6 +422,8 @@ const nuevaObra = {
         !nombre.trim() ||
         nombre.trim().length > 150 ||
         !validarPrecio(precio) ||
+        !validarOferta(oferta, precioOferta, precio) ||
+typeof destacado !== "boolean" ||
         !validarCategoria(categoria) ||
         typeof descripcion !== "string" ||
         !descripcion.trim() ||
@@ -464,6 +457,9 @@ const categoriaFinal = await obtenerCategoriaCanonica(
             imagenes: imagenes.map((url) => url.trim()),
             descripcionLarga: descripcionLarga.trim(),
             categoria: categoriaFinal,
+            oferta,
+precioOferta: oferta ? precioOferta : null,
+destacado,
 
 caracteristicas: caracteristicas.map((item) => ({
   nombre: item.nombre.trim(),

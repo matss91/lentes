@@ -93,11 +93,39 @@ function ProductoDetalle({
             {producto.nombre}
           </h1>
 
-          <p className="detallePrecio">
-            $
-            {producto.precio.toLocaleString("es-AR")}
-          </p>
+          <div className="detallePrecios">
 
+  {producto.oferta &&
+Number(producto.precioOferta) > 0 &&
+Number(producto.precioOferta) < Number(producto.precio) ? (
+    <>
+      <p className="precioOriginal">
+        ${Number(producto.precio).toLocaleString("es-AR")}
+      </p>
+
+      <p className="precioOferta">
+        ${Number(producto.precioOferta).toLocaleString("es-AR")}
+      </p>
+    </>
+  ) : (
+    <p className="detallePrecio">
+      ${Number(producto.precio).toLocaleString("es-AR")}
+    </p>
+  )}
+
+</div>
+{producto.oferta &&
+  Number(producto.precioOferta) > 0 &&
+  Number(producto.precioOferta) < Number(producto.precio) && (
+    <span className="detalleDescuento">
+      {Math.round(
+        ((Number(producto.precio) -
+          Number(producto.precioOferta)) /
+          Number(producto.precio)) *
+          100
+      )}% OFF
+    </span>
+)}
           <p className="detalleDescripcion">
             {producto.descripcion}
           </p>
@@ -124,7 +152,11 @@ function ProductoDetalle({
             className="boton-accion boton-whatsapp"
             href={`https://wa.me/5491160185360?text=${encodeURIComponent(
               `Hola! Estoy interesado/a en la obra "${producto.nombre}" 
-con un precio de $${Number(producto.precio).toLocaleString("es-AR")}. 
+con un precio de $${Number(
+  producto.oferta && producto.precioOferta
+    ? producto.precioOferta
+    : producto.precio
+).toLocaleString("es-AR")}.
 Quisiera consultar sobre su disponibilidad y compra.`
             )}`}
             target="_blank"

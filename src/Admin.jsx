@@ -4,6 +4,7 @@ import AdminMenu from "./components/admin/AdminMenu";
 import ProductoForm from "./components/admin/ProductoForm";
 import ProductosLista from "./components/admin/ProductosLista";
 import CategoriasAdmin from "./components/admin/CategoriasAdmin";
+
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Admin({
@@ -25,7 +26,9 @@ function Admin({
   const [categoria, setCategoria] = useState("");
   const [nuevaCategoria, setNuevaCategoria] = useState("");
   const [vista, setVista] = useState("menu");
-
+const [oferta, setOferta] = useState(false);
+const [precioOferta, setPrecioOferta] = useState("");
+const [destacado, setDestacado] = useState(false);
   useEffect(() => {
     cargarProductos();
   }, []);
@@ -139,6 +142,9 @@ function Admin({
     setCaracteristicas([]);
     setCategoria("");
     setNuevaCategoria("");
+    setOferta(false);
+setPrecioOferta("");
+setDestacado(false);
   }
 
   function abrirNuevoProducto() {
@@ -157,6 +163,13 @@ function Admin({
     setEditandoId(producto.id);
     setNombre(producto.nombre);
     setPrecio(producto.precio);
+    setOferta(producto.oferta === true);
+setPrecioOferta(
+  producto.precioOferta != null
+    ? String(producto.precioOferta)
+    : ""
+);
+setDestacado(producto.destacado === true);
     setCategoria(producto.categoria || "");
     setNuevaCategoria("");
     setDescripcion(producto.descripcion || "");
@@ -301,15 +314,34 @@ function Admin({
 
       const categoriaObra = obtenerCategoriaFinal();
 
-      const producto = {
-        nombre: nombre.trim(),
-        precio: Number(precio),
-        categoria: categoriaObra,
-        descripcion: descripcion.trim(),
-        descripcionLarga: descripcionLarga.trim(),
-        imagenes: urlsImagenes,
-        caracteristicas: caracteristicasObra,
-      };
+if (oferta) {
+  const precioNormal = Number(precio);
+  const precioPromocional = Number(precioOferta);
+
+  if (
+    !Number.isFinite(precioPromocional) ||
+    precioPromocional <= 0 ||
+    precioPromocional >= precioNormal
+  ) {
+    throw new Error(
+      "El precio de oferta debe ser mayor que cero y menor que el precio original."
+    );
+  }
+}
+
+
+  const producto = {
+  nombre: nombre.trim(),
+  precio: Number(precio),
+  oferta,
+  precioOferta: oferta ? Number(precioOferta) : null,
+  destacado,
+  categoria: categoriaObra,
+  descripcion: descripcion.trim(),
+  descripcionLarga: descripcionLarga.trim(),
+  imagenes: urlsImagenes,
+  caracteristicas: caracteristicasObra,
+};
 
       setMensaje("Guardando producto...");
 
@@ -423,16 +455,19 @@ function Admin({
 
       const categoriaObra = obtenerCategoriaFinal();
 
-      const productoActualizado = {
-        id: editandoId,
-        nombre: nombre.trim(),
-        precio: Number(precio),
-        categoria: categoriaObra,
-        descripcion: descripcion.trim(),
-        descripcionLarga: descripcionLarga.trim(),
-        imagenes: urlsImagenes,
-        caracteristicas: caracteristicasObra,
-      };
+  const productoActualizado = {
+  id: editandoId,
+  nombre: nombre.trim(),
+  precio: Number(precio),
+  oferta,
+  precioOferta: oferta ? Number(precioOferta) : null,
+  destacado,
+  categoria: categoriaObra,
+  descripcion: descripcion.trim(),
+  descripcionLarga: descripcionLarga.trim(),
+  imagenes: urlsImagenes,
+  caracteristicas: caracteristicasObra,
+};
 
       setMensaje("Guardando cambios...");
 
@@ -540,6 +575,58 @@ function Admin({
     }
   }
 
+  async function cambiarDestacado(producto) {
+    if (cargando) return;
+
+    const token = sessionStorage.getItem("adminToken");
+
+    if (!token) {
+      setMensaje("No hay sesión de administrador.");
+      return;
+    }
+
+    const nuevoDestacado = producto.destacado !== true;
+
+    setCargando(true);
+    setMensaje("Actualizando producto destacado...");
+
+    try {
+      const respuesta = await fetch(`${API_URL}/api/obras`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          accion: "cambiarDestacado",
+          id: producto.id,
+          destacado: nuevoDestacado,
+        }),
+      });
+
+      const data = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(
+          data.mensaje || "No se pudo actualizar el destacado."
+        );
+      }
+
+      await cargarProductos();
+
+      setMensaje(
+        nuevoDestacado
+          ? "Producto agregado a destacados."
+          : "Producto quitado de destacados."
+      );
+    } catch (error) {
+      console.error("Error cambiando destacado:", error);
+      setMensaje(error.message);
+    } finally {
+      setCargando(false);
+    }
+  }
+
   async function eliminarCategoria(cat) {
     if (cargando) return;
 
@@ -595,6 +682,8 @@ function Admin({
       setCargando(false);
     }
   }
+
+
 
   async function renombrarCategoria(cat) {
     if (cargando) return;
@@ -698,6 +787,12 @@ function Admin({
     setNombre={setNombre}
     precio={precio}
     setPrecio={setPrecio}
+    oferta={oferta}
+setOferta={setOferta}
+precioOferta={precioOferta}
+setPrecioOferta={setPrecioOferta}
+destacado={destacado}
+setDestacado={setDestacado}
     descripcion={descripcion}
     setDescripcion={setDescripcion}
     descripcionLarga={descripcionLarga}
@@ -736,6 +831,7 @@ function Admin({
     onVolverAlMenu={volverAlMenu}
     onEditar={editarProducto}
     onEliminar={eliminarProducto}
+    onCambiarDestacado={cambiarDestacado}
   />
 )}
 {/* ADMINISTRAR SECCIONES */}

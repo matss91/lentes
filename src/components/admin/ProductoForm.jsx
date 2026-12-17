@@ -21,6 +21,12 @@ function ProductoForm({
   setCaracteristicas,
   categoria,
   setCategoria,
+    oferta,
+  setOferta,
+  precioOferta,
+  setPrecioOferta,
+  destacado,
+  setDestacado,
   nuevaCategoria,
   setNuevaCategoria,
   categoriasExistentes,
@@ -285,6 +291,65 @@ function ProductoForm({
                 disabled={cargando}
               />
             </div>
+
+<div className="adminSeccionComercial">
+
+  <h3>Promoción y destacados</h3>
+
+  <label className="adminOpcionCheckbox">
+    <input
+      type="checkbox"
+      checked={oferta}
+      onChange={(e) => {
+        setOferta(e.target.checked);
+
+        if (!e.target.checked) {
+          setPrecioOferta("");
+        }
+      }}
+      disabled={cargando}
+    />
+    Activar oferta
+  </label>
+
+  {oferta && (
+    <div className="adminCampoDetalle">
+      <label>Precio promocional</label>
+
+      <input
+        type="number"
+        value={precioOferta}
+        onChange={(e) => setPrecioOferta(e.target.value)}
+        placeholder="Ej: 20000"
+        min="1"
+        required
+        disabled={cargando}
+      />
+
+      {Number(precio) > 0 &&
+        Number(precioOferta) > 0 &&
+        Number(precioOferta) < Number(precio) && (
+          <p className="adminDescuentoPreview">
+            Descuento: {Math.round(
+              ((Number(precio) - Number(precioOferta)) /
+                Number(precio)) * 100
+            )}%
+          </p>
+        )}
+    </div>
+  )}
+
+  <label className="adminOpcionCheckbox">
+    <input
+      type="checkbox"
+      checked={destacado}
+      onChange={(e) => setDestacado(e.target.checked)}
+      disabled={cargando}
+    />
+    Marcar como producto destacado
+  </label>
+
+</div>
 
             <div className="adminCampoDetalle">
               <label>Categoría</label>
