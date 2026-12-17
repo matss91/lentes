@@ -8,6 +8,7 @@ function Productos({
   categoriaFiltro = null,
   onVerDetalle,
   onAgregar,
+  onVerCategoria,
 }) {
   // Validar que la oferta tenga un precio promocional correcto
   const tieneOferta = (producto) =>
@@ -203,7 +204,7 @@ const productosPorCategoria = categoriasVisibles
             .replace(/\s+/g, "-")}`}
           className="seccionCategoria"
         >
-       {!categoriaFiltro && (
+  {!categoriaFiltro && (
   <div className="encabezadoCategoria">
     <h2 className="tituloCategoria">
       {grupo.nombre}
@@ -211,11 +212,9 @@ const productosPorCategoria = categoriasVisibles
 
     <button
       type="button"
-      onClick={() =>
-        onVerCategoria(grupo.nombre)
-      }
+      onClick={() => onVerCategoria(grupo.nombre)}
     >
-      Ver todos
+      Ver sección →
     </button>
   </div>
 )}
