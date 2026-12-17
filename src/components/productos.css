@@ -146,11 +146,13 @@
 /* Espacio fijo para las etiquetas */
 .etiquetasProducto {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 6px;
+  flex-wrap: nowrap;
+  height: 30px;
+  min-height: 30px;
   margin-bottom: 8px;
-  min-height: 24px;
-  align-content: flex-start;
+  overflow: hidden;
 }
 
 /* Imágenes de igual altura */
