@@ -660,13 +660,18 @@
 
 .itemCaracteristica {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  gap: 10px;
   min-height: 50px;
   padding: 10px 0;
   box-sizing: border-box;
   border: none;
   font-size: 16px;
+}
+
+.itemCaracteristica span {
+  white-space: nowrap;
 }
 .itemCaracteristica span,
 .itemCaracteristica strong {
