@@ -2,14 +2,64 @@
 import { useState } from "react";
 import "./detalle.css";
 
-function ProductoDetalle({
-  producto,
-  onVolver,
-  onAgregar,
-}) {
+function ProductoDetalle({ producto, onVolver, onAgregar }) {
   const [fotoSeleccionada, setFotoSeleccionada] = useState(0);
 
-  function agregarProducto() {
+  // =========================================
+  // IMÁGENES
+  // =========================================
+
+  const obtenerUrlImagen = (url) => {
+    if (!url) return "";
+
+    if (url.includes("/api/imagen?url=")) {
+      return url;
+    }
+
+    if (url.includes(".blob.vercel-storage.com")) {
+      return `https://espacioarte.vercel.app/api/imagen?url=${encodeURIComponent(url)}`;
+    }
+
+    return url;
+  };
+
+  const imagenes = producto.imagenes?.length
+    ? producto.imagenes
+    : producto.imagen
+      ? [producto.imagen]
+      : [];
+
+  const imagenPrincipal = imagenes[fotoSeleccionada];
+
+  // =========================================
+  // OFERTAS Y PRECIOS
+  // =========================================
+
+  const tieneOferta =
+    producto.oferta === true &&
+    Number(producto.precioOferta) > 0 &&
+    Number(producto.precioOferta) < Number(producto.precio);
+
+  const precioActual = tieneOferta
+    ? Number(producto.precioOferta)
+    : Number(producto.precio);
+
+  const porcentajeDescuento = tieneOferta
+    ? Math.round(
+        ((Number(producto.precio) - precioActual) /
+          Number(producto.precio)) *
+          100
+      )
+    : 0;
+
+  const formatearPrecio = (precio) =>
+    Number(precio).toLocaleString("es-AR");
+
+  // =========================================
+  // CARRITO
+  // =========================================
+
+  const agregarProducto = () => {
     if (
       producto.estado === "vendido" ||
       producto.estado === "reservado"
@@ -18,52 +68,34 @@ function ProductoDetalle({
     }
 
     onAgregar(producto);
-  }
+  };
 
-  function obtenerUrlImagen(imagen) {
-    if (!imagen) return "";
+  // =========================================
+  // WHATSAPP
+  // =========================================
 
-    if (imagen.includes("/api/imagen?url=")) {
-      return imagen;
-    }
+  const mensajeWhatsApp = encodeURIComponent(
+    `Hola! Estoy interesado/a en la obra "${producto.nombre}". ¿Me podrían dar más información?`
+  );
 
-    if (imagen.includes(".blob.vercel-storage.com")) {
-      return `https://espacioarte.vercel.app/api/imagen?url=${encodeURIComponent(
-        imagen
-      )}`;
-    }
+  const linkWhatsApp = `https://wa.me/5491160185360?text=${mensajeWhatsApp}`;
 
-    return imagen;
-  }
-
-  const tieneOferta =
-    producto.oferta === true &&
-    Number(producto.precioOferta) > 0 &&
-    Number(producto.precioOferta) < Number(producto.precio);
-
-  const precioActual = tieneOferta
-    ? producto.precioOferta
-    : producto.precio;
-
-  const porcentajeDescuento = tieneOferta
-    ? Math.round(
-        ((Number(producto.precio) -
-          Number(producto.precioOferta)) /
-          Number(producto.precio)) *
-          100
-      )
-    : 0;
+  // =========================================
+  // COMPONENTE
+  // =========================================
 
   return (
     <section className="productoDetalle">
 
-      <button
-        type="button"
-        className="volver"
-        onClick={onVolver}
-      >
-        ← Volver a productos
+      {/* VOLVER */}
+
+      <button className="botonVolver" onClick={onVolver}>
+        ← Volver a los productos
       </button>
+
+      {/* =====================================
+          CONTENIDO SUPERIOR: DOS COLUMNAS
+      ===================================== */}
 
       <div className="detalleContenido">
 
@@ -71,35 +103,29 @@ function ProductoDetalle({
 
         <div className="detalleImagen">
 
-          <div className="imagenPrincipal">
+          {imagenPrincipal && (
             <img
-              src={obtenerUrlImagen(
-                producto.imagenes?.[fotoSeleccionada]
-              )}
+              className="imagenPrincipal"
+              src={obtenerUrlImagen(imagenPrincipal)}
               alt={producto.nombre}
             />
-          </div>
+          )}
 
-          {producto.imagenes?.length > 1 && (
-            <div className="miniaturas">
+          {imagenes.length > 1 && (
+            <div className="detalleMiniaturas">
 
-              {producto.imagenes.map((imagen, index) => (
-                <button
-                  type="button"
-                  key={`${imagen}-${index}`}
+              {imagenes.map((imagen, index) => (
+                <img
+                  key={index}
+                  src={obtenerUrlImagen(imagen)}
+                  alt={`${producto.nombre} - imagen ${index + 1}`}
                   className={
                     fotoSeleccionada === index
-                      ? "miniatura activa"
-                      : "miniatura"
+                      ? "miniaturaActiva"
+                      : ""
                   }
                   onClick={() => setFotoSeleccionada(index)}
-                  aria-label={`Ver imagen ${index + 1}`}
-                >
-                  <img
-                    src={obtenerUrlImagen(imagen)}
-                    alt={`${producto.nombre} ${index + 1}`}
-                  />
-                </button>
+                />
               ))}
 
             </div>
@@ -111,15 +137,13 @@ function ProductoDetalle({
 
         <div className="detalleInfo">
 
-          {/* TÍTULO */}
+          {/* NOMBRE Y DESTACADO */}
 
           <div className="detalleTitulo">
 
-            <h1 className="detalleNombre">
-              {producto.nombre}
-            </h1>
+            <h1>{producto.nombre}</h1>
 
-            {producto.destacado === true && (
+            {producto.destacado && (
               <span className="etiquetaDestacado">
                 DESTACADO
               </span>
@@ -132,14 +156,14 @@ function ProductoDetalle({
           <div className="detallePrecios">
 
             {tieneOferta && (
-              <p className="precioOriginal">
-                ${Number(producto.precio).toLocaleString("es-AR")}
-              </p>
+              <span className="detallePrecioAnterior">
+                ${formatearPrecio(producto.precio)}
+              </span>
             )}
 
-            <p className={tieneOferta ? "precioOferta" : "detallePrecio"}>
-              ${Number(precioActual).toLocaleString("es-AR")}
-            </p>
+            <span className="detallePrecioActual">
+              ${formatearPrecio(precioActual)}
+            </span>
 
             {tieneOferta && (
               <span className="detalleDescuento">
@@ -149,7 +173,7 @@ function ProductoDetalle({
 
           </div>
 
-          {/* DESCRIPCIÓN BREVE */}
+          {/* DESCRIPCIÓN CORTA */}
 
           {producto.descripcion && (
             <p className="detalleDescripcion">
@@ -157,11 +181,10 @@ function ProductoDetalle({
             </p>
           )}
 
-          {/* BOTÓN CARRITO */}
+          {/* BOTÓN AGREGAR AL CARRITO */}
 
           <button
-            type="button"
-            className="boton-accion detalleButton"
+            className="botonAgregarCarrito"
             onClick={agregarProducto}
             disabled={
               producto.estado === "vendido" ||
@@ -171,64 +194,66 @@ function ProductoDetalle({
             {producto.estado === "vendido"
               ? "Obra vendida"
               : producto.estado === "reservado"
-              ? "Obra reservada"
-              : "Agregar al carrito"}
+                ? "Obra reservada"
+                : "Agregar al carrito"}
           </button>
 
           {/* BOTÓN WHATSAPP */}
 
           <a
-            className="boton-accion boton-whatsapp"
-            href={`https://wa.me/5491160185360?text=${encodeURIComponent(
-              `Hola! Estoy interesado/a en la obra "${producto.nombre}" con un precio de $${Number(
-                precioActual
-              ).toLocaleString("es-AR")}. Quisiera consultar sobre su disponibilidad y compra.`
-            )}`}
+            className="botonWhatsApp"
+            href={linkWhatsApp}
             target="_blank"
             rel="noopener noreferrer"
           >
             Consultar por WhatsApp
           </a>
 
-          {/* DESCRIPCIÓN AMPLIADA - AL FINAL */}
-
-          {producto.descripcionLarga?.trim() && (
-            <div className="detalleDescripcionLarga">
-
-              <h3>Sobre esta obra</h3>
-
-              <p>{producto.descripcionLarga}</p>
-
-            </div>
-          )}
-
-          {/* CARACTERÍSTICAS - AL FINAL */}
-
-          {producto.caracteristicas?.length > 0 && (
-            <div className="detalleCaracteristicas">
-
-              <h3>Características de la obra</h3>
-
-              <div className="listaCaracteristicas">
-
-                {producto.caracteristicas.map((item, index) => (
-                  <div
-                    className="itemCaracteristica"
-                    key={index}
-                  >
-                    <span>{item.nombre}</span>
-                    <strong>{item.valor}</strong>
-                  </div>
-                ))}
-
-              </div>
-
-            </div>
-          )}
-
         </div>
 
       </div>
+
+      {/* =====================================
+          DESCRIPCIÓN AMPLIADA
+          FUERA DE detalleContenido
+      ===================================== */}
+
+      {producto.descripcionLarga?.trim() && (
+        <div className="detalleDescripcionLarga">
+
+          <h3>Sobre esta obra</h3>
+
+          <p>{producto.descripcionLarga}</p>
+
+        </div>
+      )}
+
+      {/* =====================================
+          CARACTERÍSTICAS
+          FUERA DE detalleContenido
+      ===================================== */}
+
+      {producto.caracteristicas?.length > 0 && (
+        <div className="detalleCaracteristicas">
+
+          <h3>Características de la obra</h3>
+
+          <div className="listaCaracteristicas">
+
+            {producto.caracteristicas.map((item, index) => (
+              <div className="itemCaracteristica" key={index}>
+
+                <span>{item.nombre}</span>
+
+                <strong>{item.valor}</strong>
+
+              </div>
+            ))}
+
+          </div>
+
+        </div>
+      )}
 
     </section>
   );
