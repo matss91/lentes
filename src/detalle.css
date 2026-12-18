@@ -255,7 +255,7 @@
   font-size: 16px;
   font-weight: 600;
   color: #351052;
-  text-align: right;
+  text-align: left;
 }
 
 .itemCaracteristica span,
@@ -654,28 +654,4 @@
 
 .listaCaracteristicas .itemCaracteristica:only-child {
   width: 100%;
-}
-@media (max-width: 700px) {
-  .detalleDescripcionLarga {
-    text-align: left;
-  }
-
-  .detalleDescripcionLarga p {
-    text-align: left;
-  }
-}
-
-@media (max-width: 700px) {
-  .detalleDescripcionLarga {
-    text-align: left !important;
-  }
-
-  .detalleDescripcionLarga p {
-    text-align: left !important;
-    width: 100%;
-    display: block;
-    margin: 0;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
 }
