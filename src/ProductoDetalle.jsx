@@ -228,32 +228,35 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
         </div>
       )}
 
-      {/* =====================================
-          CARACTERÍSTICAS
-          FUERA DE detalleContenido
-      ===================================== */}
+ {/* =====================================
+    CARACTERÍSTICAS
+===================================== */}
 
-      {producto.caracteristicas?.length > 0 && (
-        <div className="detalleCaracteristicas">
+{producto.caracteristicas?.length > 0 && (
+  <div className="detalleCaracteristicas">
 
-          <h3>Características de la obra</h3>
+    <h3>Características de la obra</h3>
 
-          <div className="listaCaracteristicas">
+    <div className="listaCaracteristicas">
 
-            {producto.caracteristicas.map((item, index) => (
-              <div className="itemCaracteristica" key={index}>
+      {producto.caracteristicas.map((item, index) => (
+        <div className="itemCaracteristica" key={index}>
 
-                <span>{item.nombre}</span>
+          <span className="caracteristicaNombre">
+            {item.nombre}
+          </span>
 
-                <strong>{item.valor}</strong>
-
-              </div>
-            ))}
-
-          </div>
+          <strong className="caracteristicaValor">
+            {item.valor}
+          </strong>
 
         </div>
-      )}
+      ))}
+
+    </div>
+
+  </div>
+)}
 
     </section>
   );
