@@ -1,3 +1,8 @@
+
+/* =========================================
+   NAVEGACIÓN DESKTOP
+========================================= */
+
 .navegacionCategorias {
   display: flex;
   align-items: center;
@@ -19,19 +24,9 @@
   text-decoration: underline;
 }
 
-@media (max-width: 600px) {
-  .navegacionCategorias {
-    width: 100%;
-    gap: 12px;
-  }
-}
-
-
 /* =========================================
    MENÚ HAMBURGUESA
 ========================================= */
-
-/* BOTÓN HAMBURGUESA */
 
 .botonMenu {
   display: none;
@@ -41,7 +36,8 @@
   padding: 10px;
   flex-direction: column;
   gap: 5px;
-  z-index: 1002;
+  position: relative;
+  z-index: 1003;
 }
 
 .botonMenu span {
@@ -52,8 +48,6 @@
   border-radius: 3px;
 }
 
-/* MENÚ MÓVIL */
-
 .menuMovil {
   display: none;
 }
@@ -63,7 +57,7 @@
 }
 
 /* =========================================
-   RESPONSIVE
+   VERSIÓN MÓVIL
 ========================================= */
 
 @media (max-width: 768px) {
@@ -87,16 +81,23 @@
     background: #ffffff;
     box-shadow: 3px 5px 15px rgba(0, 0, 0, 0.25);
     padding: 12px 0;
-    z-index: 1002;
+    z-index: 1003;
+
+    visibility: hidden;
+    opacity: 0;
     transform: translateX(-110%);
-    transition: transform 0.3s ease;
+    transition: all 0.3s ease;
   }
 
   .menuMovilAbierto {
+    visibility: visible;
+    opacity: 1;
     transform: translateX(0);
   }
 
   .menuMovil button {
+    display: block;
+    width: 100%;
     background: #ffffff;
     border: none;
     text-align: left;
@@ -105,7 +106,6 @@
     font-weight: 500;
     color: #222222;
     cursor: pointer;
-    width: 100%;
   }
 
   .menuMovil button:hover {
@@ -119,4 +119,6 @@
     background: rgba(0, 0, 0, 0.4);
     z-index: 1001;
   }
+
 }
+
