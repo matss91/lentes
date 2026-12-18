@@ -664,3 +664,18 @@
     text-align: left;
   }
 }
+
+@media (max-width: 700px) {
+  .detalleDescripcionLarga {
+    text-align: left !important;
+  }
+
+  .detalleDescripcionLarga p {
+    text-align: left !important;
+    width: 100%;
+    display: block;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
