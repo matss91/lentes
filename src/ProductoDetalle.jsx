@@ -99,39 +99,43 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
 
       <div className="detalleContenido">
 
-        {/* GALERÍA DE IMÁGENES */}
+       {/* GALERÍA DE IMÁGENES */}
 
-        <div className="detalleImagen">
+<div className="detalleImagen">
 
-          {imagenPrincipal && (
-            <img
-              className="imagenPrincipal"
-              src={obtenerUrlImagen(imagenPrincipal)}
-              alt={producto.nombre}
-            />
-          )}
+  {imagenPrincipal && (
+    <div className="imagenPrincipal">
+      <img
+        src={obtenerUrlImagen(imagenPrincipal)}
+        alt={producto.nombre}
+      />
+    </div>
+  )}
 
-          {imagenes.length > 1 && (
-            <div className="detalleMiniaturas">
+  {imagenes.length > 1 && (
+    <div className="miniaturas">
 
-              {imagenes.map((imagen, index) => (
-                <img
-                  key={index}
-                  src={obtenerUrlImagen(imagen)}
-                  alt={`${producto.nombre} - imagen ${index + 1}`}
-                  className={
-                    fotoSeleccionada === index
-                      ? "miniaturaActiva"
-                      : ""
-                  }
-                  onClick={() => setFotoSeleccionada(index)}
-                />
-              ))}
+      {imagenes.map((imagen, index) => (
+        <button
+          type="button"
+          key={index}
+          className={`miniatura ${
+            fotoSeleccionada === index ? "activa" : ""
+          }`}
+          onClick={() => setFotoSeleccionada(index)}
+          aria-label={`Ver imagen ${index + 1}`}
+        >
+          <img
+            src={obtenerUrlImagen(imagen)}
+            alt={`${producto.nombre} - imagen ${index + 1}`}
+          />
+        </button>
+      ))}
 
-            </div>
-          )}
+    </div>
+  )}
 
-        </div>
+</div>
 
         {/* INFORMACIÓN DEL PRODUCTO */}
 
