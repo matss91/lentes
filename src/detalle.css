@@ -1,10 +1,229 @@
-/* =====================================
-   CARACTERÍSTICAS
-===================================== */
+
+/* =========================================
+   DETALLE DEL PRODUCTO
+========================================= */
+
+.productoDetalle {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 50px 20px;
+  box-sizing: border-box;
+}
+
+/* DISTRIBUCIÓN */
+
+.detalleContenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: start;
+}
+
+.detalleImagen,
+.detalleInfo {
+  width: 100%;
+  min-width: 0;
+}
+
+.detalleImagen img {
+  width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+}
+
+/* NOMBRE Y PRECIO */
+
+.detalleTitulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.detalleTitulo .detalleNombre {
+  margin: 0;
+}
+
+.detalleInfo .detalleNombre {
+  display: block;
+  font-size: 42px;
+  margin-bottom: 30px !important;
+}
+
+.detalleInfo .detallePrecio {
+  display: block;
+  font-size: 30px;
+  font-weight: bold;
+  margin-top: 0 !important;
+  margin-bottom: 25px !important;
+}
+
+/* DESCRIPCIÓN CORTA */
+
+.detalleDescripcion {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #777;
+  margin-bottom: 18px;
+}
+
+/* ETIQUETAS */
+
+.etiquetaDestacado,
+.etiquetaOferta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* BOTONES */
+
+.boton-accion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 15px;
+  font-size: 16px;
+  border-radius: 8px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.detalleButton {
+  background-color: #111;
+  color: white;
+  border: none;
+  margin-bottom: 10px;
+}
+
+.detalleButton:hover {
+  background-color: #333;
+}
+
+.detalleButton:disabled {
+  background-color: #999;
+  color: white;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.boton-whatsapp {
+  background-color: #25D366;
+  color: white;
+  border: none;
+  margin-bottom: 10px;
+}
+
+.boton-whatsapp:hover {
+  background-color: #1DA851;
+  transform: translateY(-2px);
+}
+
+/* BOTÓN VOLVER */
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  background: #222;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 13px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 25px;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.volver:hover {
+  background: #444;
+  transform: translateX(-4px);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+}
+
+.volver:active {
+  transform: scale(0.97);
+}
+
+/* DESCRIPCIÓN AMPLIADA */
+
+.detalleDescripcionLarga {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 15px;
+  padding: 35px;
+  line-height: 1.9;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 16px;
+  min-height: 220px;
+}
+
+.detalleDescripcionLarga h3 {
+  margin: 0 0 22px;
+  font-size: 23px;
+  color: #6725a5;
+}
+
+.detalleDescripcionLarga p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.9;
+  color: #555;
+  white-space: pre-line;
+}
+
+/* CARACTERÍSTICAS */
+
+.detalleCaracteristicas {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 25px;
+  margin-bottom: 25px;
+  padding: 22px;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(91, 33, 182, 0.06);
+}
+
+.detalleCaracteristicas h3 {
+  color: #6725a5;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dfc3f5;
+}
+
+/* LISTA EN DOS COLUMNAS */
 
 .listaCaracteristicas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(50px, auto);
   column-gap: 25px;
   row-gap: 0;
   align-items: start;
@@ -37,17 +256,394 @@
   font-weight: 600;
   color: #351052;
   text-align: right;
+}
+
+.itemCaracteristica span,
+.itemCaracteristica strong {
   margin: 0;
   line-height: 1.4;
 }
 
-/* CELULARES */
+.itemCaracteristica:last-child {
+  border-bottom: none;
+}
+
+/* =========================================
+   FORMULARIO DE ADMINISTRACIÓN
+========================================= */
+
+.adminFormulario {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 35px 20px;
+  box-sizing: border-box;
+}
+
+/* ENCABEZADOS */
+
+.adminVolverDetalle {
+  background: #222;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 13px 22px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 25px;
+}
+
+.adminTituloFormulario {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.adminSubtituloFormulario {
+  font-size: 24px;
+  margin-bottom: 30px;
+}
+
+/* DISTRIBUCIÓN */
+
+.adminProductoContenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.adminProductoGaleria,
+.adminProductoInfo {
+  min-width: 0;
+  width: 100%;
+}
+
+/* INFORMACIÓN */
+
+.adminProductoGaleria h3,
+.adminProductoInfo h3 {
+  color: #6725a5;
+}
+
+.adminCampoDetalle {
+  margin-bottom: 23px;
+}
+
+.adminCampoDetalle label {
+  display: block;
+  font-weight: 700;
+  color: #70409a;
+  margin-bottom: 9px;
+  font-size: 16px;
+}
+
+.adminCampoDetalle input,
+.adminCampoDetalle textarea,
+.adminCampoDetalle select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  border: 1px solid #dfc3f5;
+  border-radius: 8px;
+  background: #faf5ff;
+  font-size: 16px;
+  outline: none;
+}
+
+.adminCampoDetalle input:focus,
+.adminCampoDetalle textarea:focus,
+.adminCampoDetalle select:focus,
+.adminDescripcionAmpliada textarea:focus {
+  border-color: #9146c9;
+  box-shadow: 0 0 0 3px rgba(145, 70, 201, 0.12);
+}
+
+.adminCampoDetalle textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+/* GALERÍA DE IMÁGENES */
+
+.adminImagenesActuales,
+.adminGaleriaNuevas {
+  margin-bottom: 22px;
+  padding: 20px;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 14px;
+}
+
+.adminImagenesActuales h4,
+.adminGaleriaNuevas h4 {
+  color: #6725a5;
+  margin-top: 0;
+}
+
+.adminGaleriaImagenes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.adminImagenItem {
+  min-width: 0;
+  text-align: center;
+  padding: 10px;
+  border: 1px solid #eadcf5;
+  border-radius: 10px;
+  background: white;
+}
+
+.adminImagenItem img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.adminImagenItem button,
+.adminQuitarImagen {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.adminNuevaImagen {
+  padding: 15px;
+  margin-top: 12px;
+  background: white;
+  border: 1px solid #eadcf5;
+  border-radius: 10px;
+}
+
+.adminNuevaImagen img {
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.adminNuevaImagen input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  font-size: 14px;
+}
+
+.adminNuevaImagen span {
+  display: block;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+/* BOTONES DEL ADMIN */
+
+.adminAgregarImagen,
+.adminAgregarCaracteristica {
+  margin-top: 15px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #6725a5;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adminAyudaImagen {
+  color: #777;
+  font-size: 13px;
+}
+
+/* DESCRIPCIÓN AMPLIADA */
+
+.adminDescripcionAmpliada {
+  grid-column: 1 / -1;
+  padding: 30px;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 16px;
+  min-height: 220px;
+  box-sizing: border-box;
+}
+
+.adminDescripcionAmpliada h3,
+.adminCaracteristicas h3 {
+  color: #6725a5;
+  font-size: 22px;
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dfc3f5;
+}
+
+.adminDescripcionAmpliada textarea {
+  width: 100%;
+  min-height: 170px;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid #dfc3f5;
+  border-radius: 9px;
+  background: white;
+  font-size: 16px;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+/* CARACTERÍSTICAS DEL ADMIN */
+
+.adminCaracteristicas {
+  grid-column: 1 / -1;
+  padding: 25px;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 14px;
+}
+
+.adminItemCaracteristica {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eadcf5;
+}
+
+.adminItemCaracteristica input {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dfc3f5;
+  border-radius: 7px;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+
+.adminItemCaracteristica button {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* GUARDAR */
+
+.adminGuardarObra {
+  margin-top: 25px;
+  min-height: 52px;
+  font-size: 17px;
+}
+
+.adminMensajeFormulario {
+  margin-top: 18px;
+  padding: 14px;
+  background: #faf5ff;
+  border: 1px solid #dfc3f5;
+  border-radius: 8px;
+}
+
+/* =========================================
+   ADAPTACIÓN PARA CELULARES
+========================================= */
+
 @media (max-width: 700px) {
+
+  /* DETALLE */
+
+  .productoDetalle {
+    padding: 30px 15px;
+  }
+
+  .detalleContenido {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .detalleInfo .detalleNombre {
+    font-size: 32px;
+  }
+
+  .detalleInfo .detallePrecio {
+    font-size: 26px;
+  }
+
+  .detalleDescripcionLarga,
+  .detalleCaracteristicas {
+    grid-column: 1;
+  }
+
+  .detalleDescripcionLarga {
+    padding: 20px;
+    min-height: 160px;
+  }
+
+  .detalleDescripcionLarga h3 {
+    font-size: 20px;
+  }
+
+  .detalleDescripcionLarga p {
+    font-size: 15px;
+  }
+
+  .detalleCaracteristicas {
+    padding: 17px;
+    margin-top: 20px;
+  }
+
+  .detalleCaracteristicas h3 {
+    font-size: 18px;
+  }
+
   .listaCaracteristicas {
     grid-template-columns: 1fr;
   }
 
-  .itemCaracteristica span {
-    white-space: normal;
+  .itemCaracteristica {
+    font-size: 15px;
+  }
+
+  .volver {
+    padding: 12px 18px;
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+
+  /* ADMIN */
+
+  .adminFormulario {
+    padding: 25px 15px;
+  }
+
+  .adminProductoContenido {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .adminDescripcionAmpliada,
+  .adminCaracteristicas {
+    grid-column: 1;
+    padding: 20px;
+  }
+
+  .adminItemCaracteristica {
+    grid-template-columns: 1fr;
+  }
+
+  .adminGaleriaImagenes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adminTituloFormulario {
+    font-size: 25px;
+  }
+
+  .adminSubtituloFormulario {
+    font-size: 21px;
   }
 }
