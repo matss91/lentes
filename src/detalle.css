@@ -499,12 +499,7 @@
 
  
 
-  .itemCaracteristica {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: 10px;
-    min-height: 45px;
-    padding: 10px 0;
-  }
+ 
 
   .itemCaracteristica span,
   .itemCaracteristica strong {
@@ -933,41 +928,30 @@
   }
 
 }
-/* CARACTERÍSTICAS: 2 COLUMNAS EN DESKTOP */
-
-/* =========================================
+/* =====================================
    CARACTERÍSTICAS
-========================================= */
+===================================== */
 
-
-
-/* Cada característica */
-
-.itemCaracteristica {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: start;
-  column-gap: 12px;
-  min-width: 0;
+.detalleCaracteristicas {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 15px;
+  margin-bottom: 20px;
+  padding: 0;
+  background: white;
+  border: 1px solid #e5e1eb;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-/* Nombre de la característica */
-
-.caracteristicaNombre {
+.detalleCaracteristicas h3 {
+  margin: 0;
+  padding: 18px;
+  background: #f3edf8;
+  color: #24132f;
+  font-size: 20px;
   font-weight: 700;
-  white-space: normal;
 }
-
-/* Valor */
-
-.caracteristicaValor {
-  font-weight: 400;
-  min-width: 0;
-  overflow-wrap: break-word;
-  text-align: left;
-}
-
-/* CELULAR */
 
 .listaCaracteristicas {
   display: grid;
@@ -989,6 +973,10 @@
   box-sizing: border-box;
 }
 
+.itemCaracteristica:last-child {
+  border-bottom: none;
+}
+
 .itemCaracteristica span {
   font-size: 16px;
   font-weight: 700;
@@ -1002,4 +990,12 @@
   color: #444;
   text-align: left;
   overflow-wrap: anywhere;
+}
+
+/* CELULAR */
+
+@media (max-width: 600px) {
+  .listaCaracteristicas {
+    grid-template-columns: 1fr;
+  }
 }
