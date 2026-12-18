@@ -851,3 +851,113 @@
   }
 }
 
+/* =====================================
+   CORRECCIÓN BOTONES DETALLE
+===================================== */
+
+/* AGREGAR AL CARRITO */
+
+.productoDetalle .botonAgregarCarrito,
+.productoDetalle .detalleButton {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 18px;
+  margin: 0 0 15px;
+  box-sizing: border-box;
+  background: #111 !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 35px;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.productoDetalle .botonAgregarCarrito:hover,
+.productoDetalle .detalleButton:hover {
+  background: #333 !important;
+  transform: translateY(-2px);
+}
+
+.productoDetalle .botonAgregarCarrito:disabled,
+.productoDetalle .detalleButton:disabled {
+  background: #999 !important;
+  color: white !important;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+/* CONSULTAR POR WHATSAPP */
+
+.productoDetalle .botonWhatsApp,
+.productoDetalle .boton-whatsapp {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 18px;
+  margin: 0 0 25px;
+  box-sizing: border-box;
+  background: #25D366 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 35px;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.productoDetalle .botonWhatsApp:hover,
+.productoDetalle .boton-whatsapp:hover {
+  background: #1DA851 !important;
+  color: white !important;
+  transform: translateY(-2px);
+}
+
+/* VOLVER */
+
+.productoDetalle .botonVolver,
+.productoDetalle .volver {
+  display: inline-flex !important;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  margin-bottom: 25px;
+  background: #222 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.productoDetalle .botonVolver:hover,
+.productoDetalle .volver:hover {
+  background: #444 !important;
+}
+
+/* BOTONES EN CELULAR */
+
+@media (max-width: 700px) {
+
+  .productoDetalle .botonAgregarCarrito,
+  .productoDetalle .detalleButton,
+  .productoDetalle .botonWhatsApp,
+  .productoDetalle .boton-whatsapp {
+    min-height: 54px;
+    font-size: 16px;
+  }
+
+}
