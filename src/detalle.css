@@ -961,3 +961,24 @@
   }
 
 }
+/* CARACTERÍSTICAS: 2 COLUMNAS EN DESKTOP */
+
+.listaCaracteristicas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 30px;
+}
+
+.itemCaracteristica {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .listaCaracteristicas {
+    grid-template-columns: 1fr;
+  }
+}
