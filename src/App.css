@@ -20,7 +20,8 @@ body {
   height: 70px;
   background: #111;
   color: white;
-
+  position: relative;
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: space-between;
