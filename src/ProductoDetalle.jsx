@@ -21,25 +21,38 @@ function ProductoDetalle({
   }
 
   function obtenerUrlImagen(imagen) {
-    if (!imagen) {
-      return "";
-    }
+    if (!imagen) return "";
 
-    // Si ya pasa por nuestra API
     if (imagen.includes("/api/imagen?url=")) {
       return imagen;
     }
 
-    // Si la imagen está guardada en Vercel Blob privado
     if (imagen.includes(".blob.vercel-storage.com")) {
       return `https://espacioarte.vercel.app/api/imagen?url=${encodeURIComponent(
         imagen
       )}`;
     }
 
-    // Imágenes locales o URLs públicas
     return imagen;
   }
+
+  const tieneOferta =
+    producto.oferta === true &&
+    Number(producto.precioOferta) > 0 &&
+    Number(producto.precioOferta) < Number(producto.precio);
+
+  const precioActual = tieneOferta
+    ? producto.precioOferta
+    : producto.precio;
+
+  const porcentajeDescuento = tieneOferta
+    ? Math.round(
+        ((Number(producto.precio) -
+          Number(producto.precioOferta)) /
+          Number(producto.precio)) *
+          100
+      )
+    : 0;
 
   return (
     <section className="productoDetalle">
@@ -54,90 +67,98 @@ function ProductoDetalle({
 
       <div className="detalleContenido">
 
+        {/* GALERÍA DE IMÁGENES */}
+
         <div className="detalleImagen">
 
-          {/* FOTO PRINCIPAL */}
-          <img
-            src={obtenerUrlImagen(
-              producto.imagenes?.[fotoSeleccionada]
-            )}
-            alt={producto.nombre}
-          />
-
-          {/* MINIATURAS */}
-          <div className="miniaturas">
-            {producto.imagenes?.map((imagen, index) => (
-              <button
-                type="button"
-                key={`${imagen}-${index}`}
-                className={
-                  fotoSeleccionada === index
-                    ? "miniatura activa"
-                    : "miniatura"
-                }
-                onClick={() => setFotoSeleccionada(index)}
-              >
-                <img
-                  src={obtenerUrlImagen(imagen)}
-                  alt={`${producto.nombre} ${index + 1}`}
-                />
-              </button>
-            ))}
+          <div className="imagenPrincipal">
+            <img
+              src={obtenerUrlImagen(
+                producto.imagenes?.[fotoSeleccionada]
+              )}
+              alt={producto.nombre}
+            />
           </div>
+
+          {producto.imagenes?.length > 1 && (
+            <div className="miniaturas">
+
+              {producto.imagenes.map((imagen, index) => (
+                <button
+                  type="button"
+                  key={`${imagen}-${index}`}
+                  className={
+                    fotoSeleccionada === index
+                      ? "miniatura activa"
+                      : "miniatura"
+                  }
+                  onClick={() => setFotoSeleccionada(index)}
+                  aria-label={`Ver imagen ${index + 1}`}
+                >
+                  <img
+                    src={obtenerUrlImagen(imagen)}
+                    alt={`${producto.nombre} ${index + 1}`}
+                  />
+                </button>
+              ))}
+
+            </div>
+          )}
 
         </div>
 
+        {/* INFORMACIÓN DEL PRODUCTO */}
+
         <div className="detalleInfo">
 
-<div className="detalleTitulo">
-  <h1 className="detalleNombre">
-    {producto.nombre}
-  </h1>
+          {/* TÍTULO */}
 
-  {producto.destacado === true && (
-    <span className="etiquetaDestacado">
-      DESTACADO
-    </span>
-  )}
-</div>
+          <div className="detalleTitulo">
+
+            <h1 className="detalleNombre">
+              {producto.nombre}
+            </h1>
+
+            {producto.destacado === true && (
+              <span className="etiquetaDestacado">
+                DESTACADO
+              </span>
+            )}
+
+          </div>
+
+          {/* PRECIOS */}
+
           <div className="detallePrecios">
 
-  {producto.oferta &&
-Number(producto.precioOferta) > 0 &&
-Number(producto.precioOferta) < Number(producto.precio) ? (
-    <>
-      <p className="precioOriginal">
-        ${Number(producto.precio).toLocaleString("es-AR")}
-      </p>
+            {tieneOferta && (
+              <p className="precioOriginal">
+                ${Number(producto.precio).toLocaleString("es-AR")}
+              </p>
+            )}
 
-      <p className="precioOferta">
-        ${Number(producto.precioOferta).toLocaleString("es-AR")}
-      </p>
-    </>
-  ) : (
-    <p className="detallePrecio">
-      ${Number(producto.precio).toLocaleString("es-AR")}
-    </p>
-  )}
+            <p className={tieneOferta ? "precioOferta" : "detallePrecio"}>
+              ${Number(precioActual).toLocaleString("es-AR")}
+            </p>
 
-</div>
-{producto.oferta &&
-  Number(producto.precioOferta) > 0 &&
-  Number(producto.precioOferta) < Number(producto.precio) && (
-    <span className="detalleDescuento">
-      {Math.round(
-        ((Number(producto.precio) -
-          Number(producto.precioOferta)) /
-          Number(producto.precio)) *
-          100
-      )}% OFF
-    </span>
-)}
-          <p className="detalleDescripcion">
-            {producto.descripcion}
-          </p>
+            {tieneOferta && (
+              <span className="detalleDescuento">
+                {porcentajeDescuento}% OFF
+              </span>
+            )}
 
-          {/* BOTÓN AGREGAR AL CARRITO */}
+          </div>
+
+          {/* DESCRIPCIÓN BREVE */}
+
+          {producto.descripcion && (
+            <p className="detalleDescripcion">
+              {producto.descripcion}
+            </p>
+          )}
+
+          {/* BOTÓN CARRITO */}
+
           <button
             type="button"
             className="boton-accion detalleButton"
@@ -155,16 +176,13 @@ Number(producto.precioOferta) < Number(producto.precio) ? (
           </button>
 
           {/* BOTÓN WHATSAPP */}
+
           <a
             className="boton-accion boton-whatsapp"
             href={`https://wa.me/5491160185360?text=${encodeURIComponent(
-              `Hola! Estoy interesado/a en la obra "${producto.nombre}" 
-con un precio de $${Number(
-  producto.oferta && producto.precioOferta
-    ? producto.precioOferta
-    : producto.precio
-).toLocaleString("es-AR")}.
-Quisiera consultar sobre su disponibilidad y compra.`
+              `Hola! Estoy interesado/a en la obra "${producto.nombre}" con un precio de $${Number(
+                precioActual
+              ).toLocaleString("es-AR")}. Quisiera consultar sobre su disponibilidad y compra.`
             )}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -172,17 +190,20 @@ Quisiera consultar sobre su disponibilidad y compra.`
             Consultar por WhatsApp
           </a>
 
-         
+          {/* DESCRIPCIÓN AMPLIADA */}
 
-        </div>
-             {/* DESCRIPCIÓN LARGA */}
-        {producto.descripcionLarga?.trim() && (
-          <div className="detalleDescripcionLarga">
-            <h3>Sobre esta obra</h3>
-            <p>{producto.descripcionLarga}</p>
-          </div>
-        )}
- {/* CARACTERÍSTICAS DE LA OBRA */}
+          {producto.descripcionLarga?.trim() && (
+            <div className="detalleDescripcionLarga">
+
+              <h3>Sobre esta obra</h3>
+
+              <p>{producto.descripcionLarga}</p>
+
+            </div>
+          )}
+
+          {/* CARACTERÍSTICAS */}
+
           {producto.caracteristicas?.length > 0 && (
             <div className="detalleCaracteristicas">
 
@@ -201,8 +222,12 @@ Quisiera consultar sobre su disponibilidad y compra.`
                 ))}
 
               </div>
+
             </div>
           )}
+
+        </div>
+
       </div>
 
     </section>
