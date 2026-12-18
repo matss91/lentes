@@ -190,7 +190,7 @@ function ProductoDetalle({
             Consultar por WhatsApp
           </a>
 
-          {/* DESCRIPCIÓN AMPLIADA */}
+          {/* DESCRIPCIÓN AMPLIADA - AL FINAL */}
 
           {producto.descripcionLarga?.trim() && (
             <div className="detalleDescripcionLarga">
@@ -202,7 +202,7 @@ function ProductoDetalle({
             </div>
           )}
 
-          {/* CARACTERÍSTICAS */}
+          {/* CARACTERÍSTICAS - AL FINAL */}
 
           {producto.caracteristicas?.length > 0 && (
             <div className="detalleCaracteristicas">
