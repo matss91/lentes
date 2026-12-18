@@ -977,6 +977,18 @@
   min-width: 0;
 }
 
+.itemCaracteristica strong {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.itemCaracteristica span {
+  flex-shrink: 0;
+  text-align: right;
+}
+
 @media (max-width: 600px) {
   .listaCaracteristicas {
     grid-template-columns: 1fr;
