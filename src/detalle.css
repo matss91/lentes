@@ -284,43 +284,17 @@
   font-weight: 700;
 }
 
-.listaCaracteristicas {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 18px;
-}
 
-.itemCaracteristica {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: 15px;
-  min-height: 48px;
-  padding: 10px 0;
-  border-bottom: 1px solid #e8e5ec;
-  box-sizing: border-box;
-}
+
+
 
 .itemCaracteristica:last-child {
   border-bottom: none;
 }
 
-.itemCaracteristica span {
-  font-family: Arial, sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: #292333;
-  overflow-wrap: anywhere;
-}
 
-.itemCaracteristica strong {
-  font-family: Arial, sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  color: #444;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
+
+
 
 /* =====================================
    BOTÓN VOLVER
@@ -523,9 +497,7 @@
     font-size: 17px;
   }
 
-  .listaCaracteristicas {
-    padding: 8px 14px;
-  }
+ 
 
   .itemCaracteristica {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -967,12 +939,7 @@
    CARACTERÍSTICAS
 ========================================= */
 
-.listaCaracteristicas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 30px;
-  row-gap: 12px;
-}
+
 
 /* Cada característica */
 
@@ -1002,8 +969,37 @@
 
 /* CELULAR */
 
-@media (max-width: 600px) {
-  .listaCaracteristicas {
-    grid-template-columns: 1fr;
-  }
+.listaCaracteristicas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 30px;
+  row-gap: 0;
+  padding: 10px 18px;
+}
+
+.itemCaracteristica {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e8e5ec;
+  box-sizing: border-box;
+}
+
+.itemCaracteristica span {
+  font-size: 16px;
+  font-weight: 700;
+  color: #292333;
+  overflow-wrap: anywhere;
+}
+
+.itemCaracteristica strong {
+  font-size: 16px;
+  font-weight: 400;
+  color: #444;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
