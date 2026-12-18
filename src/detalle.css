@@ -647,3 +647,11 @@
     font-size: 21px;
   }
 }
+/* UNA SOLA CARACTERÍSTICA: OCUPA TODO EL ANCHO */
+.listaCaracteristicas:has(.itemCaracteristica:only-child) {
+  grid-template-columns: 1fr;
+}
+
+.listaCaracteristicas .itemCaracteristica:only-child {
+  width: 100%;
+}
