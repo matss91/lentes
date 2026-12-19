@@ -248,3 +248,9 @@
     border-radius: 13px;
   }
 }
+
+.detalleCaracteristica strong {
+  color: red;
+  font-size: 25px;
+  background: yellow;
+}
