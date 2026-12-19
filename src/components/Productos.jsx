@@ -44,15 +44,44 @@ function Productos({
           producto.categoria?.trim() === categoria
       );
 
-     return {
+return {
   categoria: categoria,
-  productos: categoriaFiltro
-    ? productosCategoria
-    : productosCategoria.slice(0, 1),
+  productos: productosCategoria,
 };
     })
     .filter((grupo) => grupo.productos.length > 0);
+// Generar tarjetas de categorías
+const renderizarCategoria = (grupo) => {
+  const producto = grupo.productos[0];
+  const imagen = producto.imagenes?.[0];
 
+  const urlImagen =
+    imagen?.startsWith("https://") &&
+    imagen.includes(".private.blob.vercel-storage.com")
+      ? `${import.meta.env.VITE_API_URL}/api/imagen?url=${encodeURIComponent(imagen)}`
+      : imagen;
+
+  return (
+    <div className="producto tarjetaCategoria" key={grupo.categoria}>
+      <img
+        className="imagenObra"
+        src={urlImagen}
+        alt={grupo.categoria}
+      />
+
+      <div className="productoInfo">
+        <h3>{grupo.categoria}</h3>
+
+        <button
+          type="button"
+          onClick={() => onVerCategoria(grupo.categoria)}
+        >
+          Ir a categoría
+        </button>
+      </div>
+    </div>
+  );
+};
   // Generar tarjetas de productos
   const renderizarProducto = (
     producto,
@@ -208,32 +237,39 @@ function Productos({
           </section>
         )}
 
-      {/* CATEGORÍAS */}
-     {productosPorCategoria.map((grupo) => (
-  <section
-    key={grupo.nombre}
-    id={`categoria-${grupo.nombre
-      .toLowerCase()
-      .replace(/\s+/g, "-")}`}
-    className="seccionCategoria"
-  >
-    <div className="encabezadoCategoria">
-      <h2 className="tituloCategoria">
-        {grupo.nombre}
-      </h2>
-    </div>
+    {/* CATEGORÍAS */}
+
+{!categoriaFiltro ? (
+  <section className="seccionCategoria">
+    <h2 className="tituloCategoria">Categorías</h2>
 
     <div className="productos">
-      {grupo.productos.map((producto) =>
-        renderizarProducto(
-          producto,
-          !categoriaFiltro,
-          grupo.nombre
-        )
+      {productosPorCategoria.map((grupo) =>
+        renderizarCategoria(grupo)
       )}
     </div>
   </section>
-))}
+) : (
+  productosPorCategoria.map((grupo) => (
+    <section
+      key={grupo.categoria}
+      id={`categoria-${grupo.categoria
+        .toLowerCase()
+        .replace(/\s+/g, "-")}`}
+      className="seccionCategoria"
+    >
+      <h2 className="tituloCategoria">
+        {grupo.categoria}
+      </h2>
+
+      <div className="productos">
+        {grupo.productos.map((producto) =>
+          renderizarProducto(producto)
+        )}
+      </div>
+    </section>
+  ))
+)}
     </main>
   );
 }
