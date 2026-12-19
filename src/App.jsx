@@ -2,9 +2,10 @@
 
 
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import useCarrito from "./hooks/useCarrito";
 import useProductos from "./hooks/useProductos";
+import useNavegacion from "./hooks/useNavegacion";
 import "./App.css";
 
 import Header from "./components/Header";
@@ -30,7 +31,7 @@ function crearSlug(texto) {
     .replace(/\s+/g, "-");
 }
 function App() {
-const [ruta, setRuta] = useState(window.location.pathname);
+
 const {
   carrito,
   agregarAlCarrito,
@@ -40,17 +41,39 @@ const {
   total,
 } = useCarrito();
 
-  const [productoSeleccionado, setProductoSeleccionado] = useState(null);
-  const [mostrarCheckout, setMostrarCheckout] = useState(false);
- const { productos, setProductos } = useProductos();
-  const [mostrarOpcionesPago, setMostrarOpcionesPago] = useState(false);
-  const [mostrarLogin, setMostrarLogin] = useState(false);
-  const [mostrarAdmin, setMostrarAdmin] = useState(false);
-  const [mostrarRecuperar, setMostrarRecuperar] = useState(false);
-  const [mostrarRestablecer, setMostrarRestablecer] = useState(false);
-  const [mostrarCambiarPassword, setMostrarCambiarPassword] = useState(false);
-  const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [volverAAdmin, setVolverAAdmin] = useState(false);
+
+
+ const { productos} = useProductos();
+
+const {
+  ruta,
+  setRuta,
+  productoSeleccionado,
+  setProductoSeleccionado,
+  mostrarCheckout,
+  setMostrarCheckout,
+  mostrarOpcionesPago,
+  setMostrarOpcionesPago,
+  mostrarLogin,
+  setMostrarLogin,
+  mostrarAdmin,
+  setMostrarAdmin,
+  mostrarRecuperar,
+  setMostrarRecuperar,
+  mostrarRestablecer,
+  setMostrarRestablecer,
+  mostrarCambiarPassword,
+  setMostrarCambiarPassword,
+  mostrarCarrito,
+  setMostrarCarrito,
+  volverAAdmin,
+  setVolverAAdmin,
+} = useNavegacion();
+
+
+
+
+
 
  
 
@@ -65,37 +88,8 @@ const {
   }, []);
 // Guardar el carrito cada vez que cambia
 
-useEffect(() => {
-  function manejarNavegacion() {
-    // Actualizar la pantalla cuando se usa atrás o adelante
-    setProductoSeleccionado(null);
-    setMostrarCarrito(false);
-    setMostrarCheckout(false);
-    setMostrarOpcionesPago(false);
-  }
 
-  window.addEventListener("popstate", manejarNavegacion);
 
-  return () => {
-    window.removeEventListener("popstate", manejarNavegacion);
-  };
-}, []);
-useEffect(() => {
-  function manejarNavegacion() {
-    setRuta(window.location.pathname);
-
-    setProductoSeleccionado(null);
-    setMostrarCarrito(false);
-    setMostrarCheckout(false);
-    setMostrarOpcionesPago(false);
-  }
-
-  window.addEventListener("popstate", manejarNavegacion);
-
-  return () => {
-    window.removeEventListener("popstate", manejarNavegacion);
-  };
-}, []);
 
   
 
