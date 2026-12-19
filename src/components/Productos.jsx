@@ -44,12 +44,12 @@ function Productos({
           producto.categoria?.trim() === categoria
       );
 
-      return {
-        nombre: categoria,
-        productos: categoriaFiltro
-          ? productosCategoria
-          : productosCategoria.slice(0, 1),
-      };
+     return {
+  categoria: categoria,
+  productos: categoriaFiltro
+    ? productosCategoria
+    : productosCategoria.slice(0, 1),
+};
     })
     .filter((grupo) => grupo.productos.length > 0);
 
@@ -209,31 +209,31 @@ function Productos({
         )}
 
       {/* CATEGORÍAS */}
-      {productosPorCategoria.map((grupo) => (
-        <section
-          key={grupo.nombre}
-          id={`categoria-${grupo.nombre
-            .toLowerCase()
-            .replace(/\s+/g, "-")}`}
-          className="seccionCategoria"
-        >
-          <div className="encabezadoCategoria">
-            <h2 className="tituloCategoria">
-              {grupo.nombre}
-            </h2>
-          </div>
+     {productosPorCategoria.map((grupo) => (
+  <section
+    key={grupo.nombre}
+    id={`categoria-${grupo.nombre
+      .toLowerCase()
+      .replace(/\s+/g, "-")}`}
+    className="seccionCategoria"
+  >
+    <div className="encabezadoCategoria">
+      <h2 className="tituloCategoria">
+        {grupo.nombre}
+      </h2>
+    </div>
 
-          <div className="productos">
-            {grupo.productos.map((producto) =>
-              renderizarProducto(
-                producto,
-                !categoriaFiltro,
-                grupo.nombre
-              )
-            )}
-          </div>
-        </section>
-      ))}
+    <div className="productos">
+      {grupo.productos.map((producto) =>
+        renderizarProducto(
+          producto,
+          !categoriaFiltro,
+          grupo.nombre
+        )
+      )}
+    </div>
+  </section>
+))}
     </main>
   );
 }
