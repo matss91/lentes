@@ -9,6 +9,7 @@
   padding: 10px;
   box-sizing: border-box;
   position: relative;
+  min-height: 430px;
 }
 
 .productoDisponible {
@@ -20,38 +21,26 @@
 }
 
 /* =====================================
-   ETIQUETAS
+   ETIQUETA DE DESCUENTO
 ===================================== */
 
 .etiquetasProducto {
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  flex-wrap: nowrap;
+  align-items: center;
   height: 30px;
   min-height: 30px;
   margin-bottom: 8px;
-  overflow: hidden;
 }
 
-.etiquetaDestacado,
-.etiquetaOferta {
+.descuentoProducto {
   display: inline-block;
-  padding: 5px 9px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 0.5px;
-}
-
-.etiquetaDestacado {
-  background-color: #222;
-  color: white;
-}
-
-.etiquetaOferta {
   background-color: #d32f2f;
   color: white;
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
 }
 
 /* =====================================
@@ -108,10 +97,9 @@
 
 .preciosProducto {
   display: flex;
-  align-items: baseline;
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin: 12px 0;
 }
 
@@ -129,59 +117,10 @@
   margin: 0;
 }
 
-.descuentoProducto {
-  background-color: #d32f2f;
-  color: white;
-  padding: 4px 7px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: bold;
-  white-space: nowrap;
-  flex-shrink: 0;
-    align-self: flex-end;
-  margin-bottom: 0;
-  line-height: 16px;
-}
-
 .productoInfo .precio {
   font-size: 19px;
   font-weight: bold;
   margin: 12px 0;
-}
-.producto {
-  border: 1px solid #222;
-  border-radius: 4px;
-  padding: 10px;
-  box-sizing: border-box;
-  position: relative;
-  min-height: 430px;
-}
-
-.encabezadoCategoria {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
-}
-
-.encabezadoCategoria .tituloCategoria {
-  flex: 1;
-  margin-bottom: 0;
-}
-
-.encabezadoCategoria button {
-  background-color: #222;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 9px 14px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.encabezadoCategoria button:hover {
-  background-color: #444;
 }
 
 /* =====================================
