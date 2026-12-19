@@ -1,6 +1,6 @@
 
 import "./productos.css";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 function Productos({
   productos,
   categorias,
@@ -270,13 +270,11 @@ const renderizarCategoria = (grupo) => {
           ‹
         </button>
 
-     <div
-  className="carruselProductos"
-  ref={destacadosRef}
-  style={{
-    "--cantidad-total": Math.min(productosDestacados.length, 4)
-  }}
->
+       <div className="carruselProductos" ref={destacadosRef}>
+  {productosDestacados.map((producto) =>
+    renderizarProducto(producto)
+  )}
+</div>
 
         <button
           className="flechaCarrusel"
@@ -305,13 +303,11 @@ const renderizarCategoria = (grupo) => {
           ‹
         </button>
 
-      <div
-  className="carruselProductos"
-  ref={ofertasRef}
-  style={{
-    "--cantidad-total": Math.min(productosEnOferta.length, 4)
-  }}
->
+        <div className="carruselProductos" ref={ofertasRef}>
+          {productosEnOferta.map((producto) =>
+            renderizarProducto(producto)
+          )}
+        </div>
 
         <button
           className="flechaCarrusel"

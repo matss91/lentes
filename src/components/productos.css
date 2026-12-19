@@ -173,29 +173,62 @@
    CARRUSEL DE PRODUCTOS
 ================================= */
 
+.contenedorCarrusel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
 
-
-
+.carruselProductos {
+  display: flex;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 15px 2px;
+}
 
 .carruselProductos::-webkit-scrollbar {
   display: none;
 }
 
+/* PRODUCTOS */
+
 .carruselProductos .producto {
   flex: 0 0 calc((100% - 60px) / 4);
-  width: calc((100% - 60px) / 4);
   min-width: 0;
   scroll-snap-align: start;
   box-sizing: border-box;
 }
 
+/* FLECHAS */
 
+.flechaCarrusel {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #222;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .flechaCarrusel:hover {
   background: #555;
 }
 
 /* TABLET */
+
 @media (max-width: 900px) {
   .carruselProductos .producto {
     flex: 0 0 calc((100% - 20px) / 2);
@@ -203,6 +236,7 @@
 }
 
 /* CELULAR */
+
 @media (max-width: 550px) {
   .carruselProductos .producto {
     flex: 0 0 85%;
@@ -214,8 +248,10 @@
     font-size: 23px;
   }
 
+  .contenedorCarrusel {
+    gap: 6px;
+  }
 }
-
 /* =================================
    CARRUSEL DE PRODUCTOS
 ================================= */
