@@ -28,9 +28,20 @@ function crearSlug(texto) {
     .replace(/\s+/g, "-");
 }
 function App() {
-  const ruta = window.location.pathname;
+const [ruta, setRuta] = useState(window.location.pathname);
 
-  const [carrito, setCarrito] = useState([]);
+const [carrito, setCarrito] = useState(() => {
+  try {
+    const carritoGuardado = localStorage.getItem("carrito");
+
+    return carritoGuardado
+      ? JSON.parse(carritoGuardado)
+      : [];
+  } catch (error) {
+    console.error("Error recuperando el carrito:", error);
+    return [];
+  }
+});
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [mostrarCheckout, setMostrarCheckout] = useState(false);
   const [productos, setProductos] = useState([]);
@@ -73,7 +84,41 @@ function App() {
       setMostrarRestablecer(true);
     }
   }, []);
+// Guardar el carrito cada vez que cambia
+useEffect(() => {
+  localStorage.setItem("carrito", JSON.stringify(carrito));
+}, [carrito]);
+useEffect(() => {
+  function manejarNavegacion() {
+    // Actualizar la pantalla cuando se usa atrás o adelante
+    setProductoSeleccionado(null);
+    setMostrarCarrito(false);
+    setMostrarCheckout(false);
+    setMostrarOpcionesPago(false);
+  }
 
+  window.addEventListener("popstate", manejarNavegacion);
+
+  return () => {
+    window.removeEventListener("popstate", manejarNavegacion);
+  };
+}, []);
+useEffect(() => {
+  function manejarNavegacion() {
+    setRuta(window.location.pathname);
+
+    setProductoSeleccionado(null);
+    setMostrarCarrito(false);
+    setMostrarCheckout(false);
+    setMostrarOpcionesPago(false);
+  }
+
+  window.addEventListener("popstate", manejarNavegacion);
+
+  return () => {
+    window.removeEventListener("popstate", manejarNavegacion);
+  };
+}, []);
   // Agregar obra al carrito
   function agregarAlCarrito(producto) {
     setCarrito((carritoActual) => {
@@ -220,10 +265,21 @@ async function abrirLogin() {
 }
 function verCategoria(categoria) {
   const slug = crearSlug(categoria);
-  window.location.href = `/${slug}`;
+
+  window.history.pushState({}, "", `/${slug}`);
+
+  setRuta(`/${slug}`);
+
+  setProductoSeleccionado(null);
+  setMostrarCarrito(false);
+  setMostrarCheckout(false);
+  setMostrarOpcionesPago(false);
 }
 // Volver a la página principal sin cerrar sesión
 function volverAlInicio() {
+  window.history.pushState({}, "", "/");
+  setRuta("/");
+
   setMostrarAdmin(false);
   setMostrarLogin(false);
   setMostrarCambiarPassword(false);
@@ -455,11 +511,12 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   return (
     <div className="app">
 
-     <Header
+<Header
   cantidadTotal={cantidadTotal}
   onAbrirLogin={abrirLogin}
   onAbrirCarrito={abrirCarrito}
   categorias={categorias}
+  onVerCategoria={verCategoria}
 />
 
     <div className="contenidoPrincipal">

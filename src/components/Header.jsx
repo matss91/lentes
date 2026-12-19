@@ -15,31 +15,25 @@ function Header({
   onAbrirLogin,
   onAbrirCarrito,
   categorias = [],
+  onVerCategoria,
 }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
 
-  function irACategoria(categoria) {
-    window.location.href = `/${crearSlug(categoria)}`;
-  }
-
   function irAInicio() {
-    window.location.href = "/";
+    setMenuAbierto(false);
+    window.history.pushState({}, "", "/");
+    window.dispatchEvent(new PopStateEvent("popstate"));
   }
 
-  function navegarInicio() {
+  function irACategoria(categoria) {
     setMenuAbierto(false);
-    irAInicio();
-  }
-
-  function navegarCategoria(categoria) {
-    setMenuAbierto(false);
-    irACategoria(categoria);
+    onVerCategoria(categoria);
   }
 
   return (
     <header className="header">
 
-      {/* BOTÓN HAMBURGUESA - SOLO MÓVIL */}
+      {/* BOTÓN HAMBURGUESA */}
       <button
         className="botonMenu"
         type="button"
@@ -84,6 +78,7 @@ function Header({
       {cantidadTotal > 0 && (
         <button
           className="carrito"
+          type="button"
           onClick={onAbrirCarrito}
         >
           🛒
@@ -96,13 +91,12 @@ function Header({
 
       {/* MENÚ MÓVIL */}
       <div
-        className={`menuMovil ${menuAbierto ? "menuMovilAbierto" : ""}`}
+        className={`menuMovil ${
+          menuAbierto ? "menuMovilAbierto" : ""
+        }`}
       >
 
-        <button
-          type="button"
-          onClick={navegarInicio}
-        >
+        <button type="button" onClick={irAInicio}>
           Inicio
         </button>
 
@@ -110,7 +104,7 @@ function Header({
           <button
             key={categoria}
             type="button"
-            onClick={() => navegarCategoria(categoria)}
+            onClick={() => irACategoria(categoria)}
           >
             {categoria}
           </button>
@@ -131,3 +125,4 @@ function Header({
 }
 
 export default Header;
+
