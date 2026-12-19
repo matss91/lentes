@@ -249,8 +249,6 @@
   }
 }
 
-.detalleCaracteristica strong {
-  color: red;
-  font-size: 25px;
-  background: yellow;
+body {
+  background-color: red !important;
 }
