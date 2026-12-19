@@ -1,1199 +1,381 @@
 
-/* =====================================
+/* =========================================
    CONTENEDOR GENERAL
-===================================== */
+========================================= */
 
 .productoDetalle {
   width: 100%;
-  max-width: 1450px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 35px 35px 55px;
+  padding: 25px;
   box-sizing: border-box;
 }
 
-/* =====================================
-   DISTRIBUCIÓN DEL DETALLE
-===================================== */
+/* =========================================
+   BOTÓN VOLVER
+========================================= */
+
+.botonVolver {
+  margin-bottom: 25px;
+  padding: 10px 18px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+  color: #222;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* =========================================
+   CONTENIDO SUPERIOR
+   ESCRITORIO: IMÁGENES IZQUIERDA
+   INFORMACIÓN DERECHA
+========================================= */
 
 .detalleContenido {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 48px;
-  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 35px;
   align-items: start;
-  box-sizing: border-box;
 }
 
-.detalleImagen,
+/* =========================================
+   INFORMACIÓN
+========================================= */
+
 .detalleInfo {
-  width: 100%;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  grid-column: 2;
+  grid-row: 1;
 }
 
-/* =====================================
-   GALERÍA DE IMÁGENES
-===================================== */
-
-.detalleImagen {
-  width: 100%;
-  min-width: 0;
+.detalleTitulo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-/* FOTO PRINCIPAL */
+.detalleTitulo h1 {
+  margin: 0;
+  font-size: 30px;
+}
 
-.imagenPrincipal {
+.etiquetaDestacado {
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #222;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* =========================================
+   PRECIOS
+========================================= */
+
+.detallePrecios {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.detallePrecioAnterior {
+  color: #888;
+  text-decoration: line-through;
+  font-size: 18px;
+}
+
+.detallePrecioActual {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.detalleDescuento {
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #dff2df;
+  color: #237b32;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* =========================================
+   DESCRIPCIÓN CORTA
+========================================= */
+
+.detalleDescripcion {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   BOTONES
+========================================= */
+
+.detalleAcciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   width: 100%;
-  height: 560px;
+}
+
+.botonAgregarCarrito,
+.botonWhatsApp {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #fff;
-  border-radius: 12px;
-  overflow: hidden;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botonAgregarCarrito {
+  background: #222;
+  color: white;
+}
+
+.botonAgregarCarrito:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.botonWhatsApp {
+  background: #16834a;
+  color: white;
+}
+
+/* =========================================
+   GALERÍA DE IMÁGENES
+========================================= */
+
+.detalleImagen {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.imagenPrincipal {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .imagenPrincipal img {
   display: block;
   width: 100%;
-  height: 100%;
+  max-height: 600px;
   object-fit: contain;
+  border-radius: 10px;
 }
 
-/* MINIATURAS DEBAJO DE LA FOTO */
+/* =========================================
+   MINIATURAS HORIZONTALES
+========================================= */
 
 .miniaturas {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 15px;
+  flex-direction: row;
+  gap: 10px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 5px;
 }
 
 .miniatura {
-  flex: 0 0 95px;
-  width: 95px;
-  height: 95px;
-  padding: 4px;
+  flex: 0 0 75px;
+  width: 75px;
+  height: 75px;
+  padding: 0;
   border: 2px solid transparent;
-  border-radius: 8px;
-  background: #f7f7f7;
-  cursor: pointer;
+  border-radius: 7px;
+  background: none;
   overflow: hidden;
+  cursor: pointer;
 }
 
 .miniatura img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  border-radius: 5px;
+  object-fit: cover;
 }
 
 .miniatura.activa {
-  border-color: #6725a5;
+  border-color: #222;
 }
 
-.miniatura:hover {
-  transform: translateY(-2px);
-}
-
-/* CELULAR */
-
-@media (max-width: 700px) {
-  .imagenPrincipal {
-    height: auto;
-    aspect-ratio: 1 / 1;
-    max-height: 460px;
-  }
-
-  .miniaturas {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 10px;
-  }
-
-  .miniatura {
-    flex: 0 0 75px;
-    width: 75px;
-    height: 75px;
-  }
-}
-
-
-/* =====================================
-   TÍTULO
-===================================== */
-
-.detalleTitulo {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  width: 100%;
-  margin-bottom: 20px;
-}
-
-.detalleInfo .detalleNombre {
-  font-size: 40px;
-  line-height: 1.15;
-  font-weight: 700;
-  color: #171717;
-  margin: 0 !important;
-}
-
-.etiquetaDestacado {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 10px 17px;
-  background: #6725a5;
-  color: white;
-  border-radius: 25px;
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* =====================================
-   PRECIOS
-===================================== */
-
-.detallePrecios {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 18px;
-  margin: 0 0 22px;
-}
-
-.detallePrecios p {
-  margin: 0 !important;
-}
-
-.precioOriginal {
-  font-size: 27px;
-  color: #777;
-  text-decoration: line-through;
-}
-
-.detalleInfo .detallePrecio {
-  font-size: 42px;
-  font-weight: 800;
-  color: #6725a5;
-  line-height: 1.2;
-}
-
-.detalleDescuento {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 17px;
-  background: #6725a5;
-  color: white;
-  border-radius: 25px;
-  font-size: 16px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* =====================================
-   DESCRIPCIÓN BREVE
-===================================== */
-
-.detalleDescripcion {
-  font-size: 17px;
-  line-height: 1.65;
-  color: #555;
-  margin: 0 0 25px;
-}
-
-/* =====================================
-   BOTONES
-===================================== */
-
-.boton-accion {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 66px;
-  box-sizing: border-box;
-  padding: 12px 18px;
-  font-size: 19px;
-  border-radius: 35px;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  font-weight: 700;
-  transition: background-color 0.3s, transform 0.2s;
-}
-
-/* AGREGAR AL CARRITO */
-
-.detalleButton {
-  background-color: #111;
-  color: white;
-  border: none;
-  margin-bottom: 15px;
-}
-
-.detalleButton:hover {
-  background-color: #333;
-  transform: translateY(-2px);
-}
-
-.detalleButton:disabled {
-  background-color: #999;
-  color: white;
-  cursor: not-allowed;
-  opacity: 0.7;
-  transform: none;
-}
-
-/* WHATSAPP */
-
-.boton-whatsapp {
-  background-color: #25D366;
-  color: white;
-  border: none;
-  margin-bottom: 25px;
-}
-
-.boton-whatsapp:hover {
-  background-color: #1DA851;
-  transform: translateY(-2px);
-}
-
-/* =====================================
+/* =========================================
    DESCRIPCIÓN AMPLIADA
-===================================== */
+========================================= */
 
 .detalleDescripcionLarga {
   width: 100%;
   box-sizing: border-box;
-  margin-top: 25px;
-  padding: 22px;
-  background: #faf7fc;
-  border: 1px solid #e8d9f3;
-  border-radius: 12px;
+  margin-top: 35px;
+  padding: 25px;
+  border-radius: 10px;
+  background: #f7f7f7;
 }
 
 .detalleDescripcionLarga h3 {
-  margin: 0 0 15px;
-  padding-bottom: 13px;
-  border-bottom: 1px solid #e8d9f3;
+  margin-top: 0;
+  margin-bottom: 15px;
   font-size: 21px;
-  color: #6725a5;
 }
 
 .detalleDescripcionLarga p {
   margin: 0;
   font-size: 16px;
   line-height: 1.8;
-  color: #555;
   white-space: pre-line;
 }
 
-/* =====================================
+/* =========================================
    CARACTERÍSTICAS
-===================================== */
+========================================= */
 
 .detalleCaracteristicas {
   width: 100%;
   box-sizing: border-box;
-  margin-top: 15px;
-  margin-bottom: 20px;
-  padding: 0;
-  background: white;
-  border: 1px solid #e5e1eb;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.detalleCaracteristicas h3 {
-  margin: 0;
-  padding: 18px;
-  background: #f3edf8;
-  color: #24132f;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-
-
-
-
-.itemCaracteristica:last-child {
-  border-bottom: none;
-}
-
-
-
-
-
-/* =====================================
-   BOTÓN VOLVER
-===================================== */
-
-.volver {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  background: #222;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 13px 22px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-bottom: 25px;
-  transition: all 0.25s ease;
-}
-
-.volver:hover {
-  background: #444;
-  transform: translateX(-4px);
-}
-
-.volver:active {
-  transform: scale(0.97);
-}
-
-/* =====================================
-   TABLETS
-===================================== */
-
-@media (min-width: 701px) and (max-width: 1050px) {
-
-  .productoDetalle {
-    padding: 30px 22px;
-  }
-
-  .detalleContenido {
-    gap: 25px;
-  }
-
-  .imagenPrincipal {
-    height: 430px;
-  }
-
-  .miniatura {
-    height: 105px;
-  }
-
-  .detalleInfo .detalleNombre {
-    font-size: 32px;
-  }
-
-  .detalleInfo .detallePrecio {
-    font-size: 34px;
-  }
-
-  .precioOriginal {
-    font-size: 22px;
-  }
-
-  .etiquetaDestacado {
-    font-size: 11px;
-    padding: 8px 11px;
-  }
-}
-
-/* =====================================
-   MOBILE
-===================================== */
-
-@media (max-width: 700px) {
-
-  .productoDetalle {
-    padding: 20px 15px 35px;
-  }
-
-  /* DISTRIBUCIÓN */
-
-  .detalleContenido {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-
-  /* IMAGEN */
-
-  .imagenPrincipal {
-    height: auto;
-    aspect-ratio: 1 / 1;
-    max-height: 460px;
-  }
-
-  /* MINIATURAS */
-
-  .miniaturas {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding: 3px 2px 10px;
-    margin-top: 12px;
-  }
-
-  .miniatura {
-    flex: 0 0 82px;
-    width: 82px;
-    height: 82px;
-  }
-
-  /* INFORMACIÓN */
-
-  .detalleTitulo {
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 15px;
-  }
-
-  .detalleInfo .detalleNombre {
-    font-size: 28px;
-    line-height: 1.2;
-  }
-
-  .etiquetaDestacado {
-    padding: 7px 10px;
-    font-size: 10px;
-  }
-
-  /* PRECIOS */
-
-  .detallePrecios {
-    gap: 9px 12px;
-    margin-bottom: 15px;
-  }
-
-  .precioOriginal {
-    font-size: 19px;
-  }
-
-  .detalleInfo .detallePrecio {
-    font-size: 32px;
-  }
-
-  .detalleDescuento {
-    padding: 7px 11px;
-    font-size: 12px;
-  }
-
-  /* DESCRIPCIÓN */
-
-  .detalleDescripcion {
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 20px;
-  }
-
-  /* BOTONES */
-
-  .boton-accion {
-    min-height: 54px;
-    font-size: 16px;
-    border-radius: 30px;
-  }
-
-  .detalleButton {
-    margin-bottom: 12px;
-  }
-
-  .boton-whatsapp {
-    margin-bottom: 20px;
-  }
-
-  /* DESCRIPCIÓN LARGA */
-
-  .detalleDescripcionLarga {
-    margin-top: 20px;
-    padding: 17px;
-  }
-
-  .detalleDescripcionLarga h3 {
-    font-size: 18px;
-    margin-bottom: 12px;
-  }
-
-  .detalleDescripcionLarga p {
-    font-size: 14px;
-    line-height: 1.7;
-  }
-
-  /* CARACTERÍSTICAS */
-
-  .detalleCaracteristicas {
-    margin-top: 15px;
-  }
-
-  .detalleCaracteristicas h3 {
-    padding: 15px;
-    font-size: 17px;
-  }
-
- 
-
- 
-
-  .itemCaracteristica span,
-  .itemCaracteristica strong {
-    font-size: 14px;
-  }
-
-  /* VOLVER */
-
-  .volver {
-    padding: 11px 15px;
-    font-size: 14px;
-    margin-bottom: 18px;
-  }
-}
-
-/* =====================================
-   ADMINISTRACIÓN
-   ESTILOS CONSERVADOS
-===================================== */
-
-.adminFormulario {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 35px 20px;
-  box-sizing: border-box;
-}
-
-.adminVolverDetalle {
-  background: #222;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 13px 22px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-bottom: 25px;
-}
-
-.adminTituloFormulario {
-  font-size: 30px;
-  margin-bottom: 10px;
-}
-
-.adminSubtituloFormulario {
-  font-size: 24px;
-  margin-bottom: 30px;
-}
-
-.adminProductoContenido {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 30px;
-  align-items: start;
-}
-
-.adminProductoGaleria,
-.adminProductoInfo {
-  min-width: 0;
-  width: 100%;
-}
-
-.adminProductoGaleria h3,
-.adminProductoInfo h3 {
-  color: #6725a5;
-}
-
-.adminCampoDetalle {
-  margin-bottom: 23px;
-}
-
-.adminCampoDetalle label {
-  display: block;
-  font-weight: 700;
-  color: #70409a;
-  margin-bottom: 9px;
-  font-size: 16px;
-}
-
-.adminCampoDetalle input,
-.adminCampoDetalle textarea,
-.adminCampoDetalle select {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  border: 1px solid #dfc3f5;
-  border-radius: 8px;
-  background: #faf5ff;
-  font-size: 16px;
-  outline: none;
-}
-
-.adminCampoDetalle input:focus,
-.adminCampoDetalle textarea:focus,
-.adminCampoDetalle select:focus,
-.adminDescripcionAmpliada textarea:focus {
-  border-color: #9146c9;
-  box-shadow: 0 0 0 3px rgba(145, 70, 201, 0.12);
-}
-
-.adminCampoDetalle textarea {
-  min-height: 130px;
-  resize: vertical;
-  line-height: 1.6;
-}
-
-.adminImagenesActuales,
-.adminGaleriaNuevas {
-  margin-bottom: 22px;
-  padding: 20px;
-  background: #faf5ff;
-  border: 1px solid #dfc3f5;
-  border-radius: 14px;
-}
-
-.adminImagenesActuales h4,
-.adminGaleriaNuevas h4 {
-  color: #6725a5;
-  margin-top: 0;
-}
-
-.adminGaleriaImagenes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.adminImagenItem {
-  min-width: 0;
-  text-align: center;
-  padding: 10px;
-  border: 1px solid #eadcf5;
-  border-radius: 10px;
-  background: white;
-}
-
-.adminImagenItem img {
-  width: 100%;
-  height: 150px;
-  object-fit: contain;
-  display: block;
-  margin-bottom: 10px;
-}
-
-.adminImagenItem button,
-.adminQuitarImagen {
-  background: #dc3545;
-  color: white;
-  border: none;
-  padding: 8px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.adminNuevaImagen {
-  padding: 15px;
-  margin-top: 12px;
-  background: white;
-  border: 1px solid #eadcf5;
-  border-radius: 10px;
-}
-
-.adminNuevaImagen img {
-  width: 100%;
-  max-height: 250px;
-  object-fit: contain;
-  display: block;
-  margin-bottom: 12px;
-  border-radius: 8px;
-}
-
-.adminNuevaImagen input[type="file"] {
-  width: 100%;
-  max-width: 100%;
-  font-size: 14px;
-}
-
-.adminNuevaImagen span {
-  display: block;
-  margin: 8px 0;
-  overflow-wrap: anywhere;
-}
-
-.adminAgregarImagen,
-.adminAgregarCaracteristica {
-  margin-top: 15px;
-  padding: 11px 16px;
-  border: none;
-  border-radius: 7px;
-  background: #6725a5;
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.adminAyudaImagen {
-  color: #777;
-  font-size: 13px;
-}
-
-.adminDescripcionAmpliada {
-  grid-column: 1 / -1;
-  padding: 30px;
-  background: #faf5ff;
-  border: 1px solid #dfc3f5;
-  border-radius: 16px;
-  min-height: 220px;
-  box-sizing: border-box;
-}
-
-.adminDescripcionAmpliada h3,
-.adminCaracteristicas h3 {
-  color: #6725a5;
-  font-size: 22px;
-  margin: 0 0 20px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #dfc3f5;
-}
-
-.adminDescripcionAmpliada textarea {
-  width: 100%;
-  min-height: 170px;
-  box-sizing: border-box;
-  padding: 15px;
-  border: 1px solid #dfc3f5;
-  border-radius: 9px;
-  background: white;
-  font-size: 16px;
-  line-height: 1.8;
-  resize: vertical;
-}
-
-.adminCaracteristicas {
-  grid-column: 1 / -1;
-  padding: 25px;
-  background: #faf5ff;
-  border: 1px solid #dfc3f5;
-  border-radius: 14px;
-}
-
-.adminItemCaracteristica {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 12px;
-  padding: 13px 0;
-  border-bottom: 1px solid #eadcf5;
-}
-
-.adminItemCaracteristica input {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid #dfc3f5;
-  border-radius: 7px;
-  box-sizing: border-box;
-  font-size: 15px;
-}
-
-.adminItemCaracteristica button {
-  background: #dc3545;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-.adminGuardarObra {
   margin-top: 25px;
-  min-height: 52px;
-  font-size: 17px;
-}
-
-.adminMensajeFormulario {
-  margin-top: 18px;
-  padding: 14px;
-  background: #faf5ff;
-  border: 1px solid #dfc3f5;
-  border-radius: 8px;
-}
-
-/* =====================================
-   ADMINISTRACIÓN MOBILE
-===================================== */
-
-@media (max-width: 700px) {
-
-  .adminFormulario {
-    padding: 25px 15px;
-  }
-
-  .adminProductoContenido {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
-
-  .adminDescripcionAmpliada,
-  .adminCaracteristicas {
-    grid-column: 1;
-    padding: 20px;
-  }
-
-  .adminItemCaracteristica {
-    grid-template-columns: 1fr;
-  }
-
-  .adminGaleriaImagenes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .adminTituloFormulario {
-    font-size: 25px;
-  }
-
-  .adminSubtituloFormulario {
-    font-size: 21px;
-  }
-}
-
-/* =====================================
-   CORRECCIÓN BOTONES DETALLE
-===================================== */
-
-/* AGREGAR AL CARRITO */
-
-.productoDetalle .botonAgregarCarrito,
-.productoDetalle .detalleButton {
-  display: flex !important;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 66px;
-  padding: 12px 18px;
-  margin: 0 0 15px;
-  box-sizing: border-box;
-  background: #111 !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 35px;
-  font-size: 19px;
-  font-weight: 700;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.productoDetalle .botonAgregarCarrito:hover,
-.productoDetalle .detalleButton:hover {
-  background: #333 !important;
-  transform: translateY(-2px);
-}
-
-.productoDetalle .botonAgregarCarrito:disabled,
-.productoDetalle .detalleButton:disabled {
-  background: #999 !important;
-  color: white !important;
-  cursor: not-allowed;
-  opacity: 0.7;
-  transform: none;
-}
-
-/* CONSULTAR POR WHATSAPP */
-
-.productoDetalle .botonWhatsApp,
-.productoDetalle .boton-whatsapp {
-  display: flex !important;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 66px;
-  padding: 12px 18px;
-  margin: 0 0 25px;
-  box-sizing: border-box;
-  background: #25D366 !important;
-  color: white !important;
-  border: none !important;
-  border-radius: 35px;
-  font-size: 19px;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none !important;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.productoDetalle .botonWhatsApp:hover,
-.productoDetalle .boton-whatsapp:hover {
-  background: #1DA851 !important;
-  color: white !important;
-  transform: translateY(-2px);
-}
-
-/* VOLVER */
-
-.productoDetalle .botonVolver,
-.productoDetalle .volver {
-  display: inline-flex !important;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 22px;
-  margin-bottom: 25px;
-  background: #222 !important;
-  color: white !important;
-  border: none !important;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.productoDetalle .botonVolver:hover,
-.productoDetalle .volver:hover {
-  background: #444 !important;
-}
-
-/* BOTONES EN CELULAR */
-
-@media (max-width: 700px) {
-
-  .productoDetalle .botonAgregarCarrito,
-  .productoDetalle .detalleButton,
-  .productoDetalle .botonWhatsApp,
-  .productoDetalle .boton-whatsapp {
-    min-height: 54px;
-    font-size: 16px;
-  }
-
-}
-/* =====================================
-   CARACTERÍSTICAS
-===================================== */
-
-.detalleCaracteristicas {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 15px;
-  margin-bottom: 20px;
-  padding: 0;
-  background: white;
-  border: 1px solid #e5e1eb;
-  border-radius: 12px;
-  overflow: hidden;
 }
 
 .detalleCaracteristicas h3 {
-  margin: 0;
-  padding: 18px;
-  background: #f3edf8;
-  color: #24132f;
-  font-size: 20px;
-  font-weight: 700;
+  margin-bottom: 18px;
+  font-size: 21px;
 }
 
 .listaCaracteristicas {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 30px;
-  row-gap: 0;
-  padding: 10px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .itemCaracteristica {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: 48px;
-  padding: 10px 0;
-  border-bottom: 1px solid #e8e5ec;
-  box-sizing: border-box;
-}
-
-.itemCaracteristica:last-child {
-  border-bottom: none;
-}
-
-.itemCaracteristica span {
-  font-size: 16px;
-  font-weight: 700;
-  color: #292333;
-  overflow-wrap: anywhere;
-}
-
-.itemCaracteristica strong {
-  font-size: 16px;
-  font-weight: 400;
-  color: #444;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-
-/* CELULAR */
-
-@media (max-width: 600px) {
-  .listaCaracteristicas {
-    grid-template-columns: 1fr;
-  }
-}
-
-.detalleContenido {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  grid-template-areas: "imagen info";
-  gap: 48px;
-  width: 100%;
-  align-items: start;
-}
-
-.detalleImagen {
-  grid-area: imagen;
-}
-
-.detalleInfo {
-  grid-area: info;
-}
-@media (max-width: 700px) {
-  .detalleContenido {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "info"
-      "imagen";
-    gap: 22px;
-  }
-}
-
-
-/* =====================================
-   ENCABEZADO DEL DETALLE
-===================================== */
-
-.productoDetalle .detalleInfo {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* NOMBRE Y DESTACADO */
-
-.productoDetalle .detalleTitulo {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin: 0 0 18px;
+  gap: 15px;
+  padding: 14px 5px;
+  border-bottom: 1px solid #ddd;
 }
 
-.productoDetalle .detalleTitulo h1 {
-  flex: 1 1 200px;
-  min-width: 0;
-  margin: 0;
-  font-size: 36px;
-  line-height: 1.2;
-  font-weight: 750;
-  color: #171717;
-  overflow-wrap: anywhere;
-}
-
-.productoDetalle .etiquetaDestacado {
-  flex-shrink: 0;
-  padding: 7px 13px;
-  font-size: 11px;
-  letter-spacing: 0.4px;
-  background: #6725a5;
-  border-radius: 20px;
-}
-
-/* PRECIOS */
-
-.productoDetalle .detallePrecios {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0 0 18px;
-}
-
-.productoDetalle .detallePrecioAnterior {
-  color: #888;
-  font-size: 19px;
-  text-decoration: line-through;
-}
-
-.productoDetalle .detallePrecioActual {
-  color: #6725a5;
-  font-size: 36px;
-  line-height: 1.2;
-  font-weight: 800;
-}
-
-.productoDetalle .detalleDescuento {
-  padding: 7px 12px;
-  font-size: 13px;
-  border-radius: 20px;
-}
-
-/* DESCRIPCIÓN BREVE */
-
-.productoDetalle .detalleDescripcion {
-  margin: 0 0 22px;
+.caracteristicaNombre {
   color: #666;
-  font-size: 16px;
-  line-height: 1.65;
 }
 
-/* =====================================
-   MOBILE
-===================================== */
+.caracteristicaValor {
+  text-align: right;
+}
 
-@media (max-width: 700px) {
+/* =========================================
+   CELULARES
+========================================= */
 
-  .productoDetalle .detalleTitulo {
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 16px;
+@media (max-width: 768px) {
+
+  .productoDetalle {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 15px;
   }
 
-  .productoDetalle .detalleTitulo h1 {
-    flex: 1 1 100%;
-    font-size: 27px;
-    line-height: 1.2;
-    text-align: left;
+  /* Permite reorganizar los elementos
+     sin duplicar contenido */
+
+  .detalleContenido,
+  .detalleInfo {
+    display: contents;
   }
 
-  .productoDetalle .etiquetaDestacado {
-    padding: 7px 12px;
-    font-size: 10px;
-  }
-
-  .productoDetalle .detallePrecios {
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 16px;
-  }
-
-  .productoDetalle .detallePrecioAnterior {
-    font-size: 17px;
-  }
-
-  .productoDetalle .detallePrecioActual {
-    font-size: 32px;
-  }
-
-  .productoDetalle .detalleDescuento {
-    padding: 7px 11px;
-    font-size: 12px;
-  }
-
-  .productoDetalle .detalleDescripcion {
-    font-size: 15px;
-    line-height: 1.6;
+  .botonVolver {
+    order: 0;
+    align-self: flex-start;
     margin-bottom: 20px;
   }
-}
-.detalleContenido {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "imagen"
-    "info";
-  gap: 22px;
+
+  .detalleTitulo {
+    order: 1;
+    width: 100%;
+  }
+
+  .detalleTitulo h1 {
+    font-size: 25px;
+  }
+
+  .detallePrecios {
+    order: 2;
+    width: 100%;
+  }
+
+  .detalleDescripcion {
+    order: 3;
+    width: 100%;
+    font-size: 15px;
+  }
+
+  .detalleImagen {
+    order: 4;
+    width: 100%;
+    margin-top: 15px;
+  }
+
+  .imagenPrincipal img {
+    max-height: 450px;
+    width: 100%;
+    object-fit: contain;
+  }
+
+  .miniaturas {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .miniatura {
+    flex: 0 0 70px;
+    width: 70px;
+    height: 70px;
+  }
+
+  .detalleDescripcionLarga {
+    order: 5;
+    margin-top: 25px;
+    padding: 18px;
+  }
+
+  .detalleCaracteristicas {
+    order: 6;
+    margin-top: 25px;
+  }
+
+  .detalleAcciones {
+    order: 7;
+    width: 100%;
+    margin-top: 25px;
+    gap: 12px;
+  }
+
+  .botonAgregarCarrito,
+  .botonWhatsApp {
+    min-height: 50px;
+    font-size: 15px;
+  }
+
 }

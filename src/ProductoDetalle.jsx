@@ -1,5 +1,4 @@
 
-
 import { useState } from "react";
 import "./detalle.css";
 
@@ -48,8 +47,7 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
   const porcentajeDescuento = tieneOferta
     ? Math.round(
         ((Number(producto.precio) - precioActual) /
-          Number(producto.precio)) *
-          100
+          Number(producto.precio)) * 100
       )
     : 0;
 
@@ -94,19 +92,15 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
         ← Volver a los productos
       </button>
 
-      {/* =====================================
-          CONTENIDO SUPERIOR
-          ESCRITORIO: DOS COLUMNAS
-          MOBILE: INFORMACIÓN PRIMERO
-      ===================================== */}
+      {/* CONTENIDO SUPERIOR */}
 
       <div className="detalleContenido">
 
-        {/* INFORMACIÓN DEL PRODUCTO */}
+        {/* INFORMACIÓN */}
 
         <div className="detalleInfo">
 
-          {/* NOMBRE Y DESTACADO */}
+          {/* NOMBRE */}
 
           <div className="detalleTitulo">
 
@@ -150,37 +144,39 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
             </p>
           )}
 
-          {/* AGREGAR AL CARRITO */}
+          {/* BOTONES */}
 
-          <button
-            className="botonAgregarCarrito"
-            onClick={agregarProducto}
-            disabled={
-              producto.estado === "vendido" ||
-              producto.estado === "reservado"
-            }
-          >
-            {producto.estado === "vendido"
-              ? "Obra vendida"
-              : producto.estado === "reservado"
-                ? "Obra reservada"
-                : "Agregar al carrito"}
-          </button>
+          <div className="detalleAcciones">
 
-          {/* WHATSAPP */}
+            <button
+              className="botonAgregarCarrito"
+              onClick={agregarProducto}
+              disabled={
+                producto.estado === "vendido" ||
+                producto.estado === "reservado"
+              }
+            >
+              {producto.estado === "vendido"
+                ? "Obra vendida"
+                : producto.estado === "reservado"
+                  ? "Obra reservada"
+                  : "Agregar al carrito"}
+            </button>
 
-          <a
-            className="botonWhatsApp"
-            href={linkWhatsApp}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Consultar por WhatsApp
-          </a>
+            <a
+              className="botonWhatsApp"
+              href={linkWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Consultar por WhatsApp
+            </a>
+
+          </div>
 
         </div>
 
-        {/* GALERÍA DE IMÁGENES */}
+        {/* GALERÍA */}
 
         <div className="detalleImagen">
 
@@ -192,6 +188,8 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
               />
             </div>
           )}
+
+          {/* MINIATURAS */}
 
           {imagenes.length > 1 && (
             <div className="miniaturas">
@@ -220,11 +218,7 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
 
       </div>
 
-      {/* =====================================
-          DESCRIPCIÓN AMPLIADA
-          FUERA DE detalleContenido
-          OCUPA EL 100%
-      ===================================== */}
+      {/* DESCRIPCIÓN AMPLIADA */}
 
       {producto.descripcionLarga?.trim() && (
         <div className="detalleDescripcionLarga">
@@ -236,11 +230,7 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
         </div>
       )}
 
-      {/* =====================================
-          CARACTERÍSTICAS
-          FUERA DE detalleContenido
-          OCUPA EL 100%
-      ===================================== */}
+      {/* CARACTERÍSTICAS */}
 
       {producto.caracteristicas?.length > 0 && (
         <div className="detalleCaracteristicas">
