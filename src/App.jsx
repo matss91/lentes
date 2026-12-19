@@ -3,6 +3,8 @@
 
 
 import { useState, useEffect } from "react";
+import useCarrito from "./hooks/useCarrito";
+import useProductos from "./hooks/useProductos";
 import "./App.css";
 
 import Header from "./components/Header";
@@ -29,22 +31,18 @@ function crearSlug(texto) {
 }
 function App() {
 const [ruta, setRuta] = useState(window.location.pathname);
+const {
+  carrito,
+  agregarAlCarrito,
+  quitarDelCarrito,
+  eliminarDelCarrito,
+  cantidadTotal,
+  total,
+} = useCarrito();
 
-const [carrito, setCarrito] = useState(() => {
-  try {
-    const carritoGuardado = localStorage.getItem("carrito");
-
-    return carritoGuardado
-      ? JSON.parse(carritoGuardado)
-      : [];
-  } catch (error) {
-    console.error("Error recuperando el carrito:", error);
-    return [];
-  }
-});
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [mostrarCheckout, setMostrarCheckout] = useState(false);
-  const [productos, setProductos] = useState([]);
+ const { productos, setProductos } = useProductos();
   const [mostrarOpcionesPago, setMostrarOpcionesPago] = useState(false);
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const [mostrarAdmin, setMostrarAdmin] = useState(false);
@@ -54,27 +52,8 @@ const [carrito, setCarrito] = useState(() => {
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [volverAAdmin, setVolverAAdmin] = useState(false);
 
-  // Cargar obras desde MongoDB
-  useEffect(() => {
-    fetch(`${API_URL}/api/obras`)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("No se pudieron cargar las obras");
-        }
+ 
 
-        return res.json();
-      })
-      .then((data) => {
-        if (!data.ok || !Array.isArray(data.obras)) {
-          throw new Error("La respuesta de MongoDB no es válida");
-        }
-
-        setProductos(data.obras);
-      })
-      .catch((error) => {
-        console.error("Error cargando obras:", error);
-      });
-  }, []);
 
   // Detectar recuperación de contraseña
   useEffect(() => {
@@ -85,9 +64,7 @@ const [carrito, setCarrito] = useState(() => {
     }
   }, []);
 // Guardar el carrito cada vez que cambia
-useEffect(() => {
-  localStorage.setItem("carrito", JSON.stringify(carrito));
-}, [carrito]);
+
 useEffect(() => {
   function manejarNavegacion() {
     // Actualizar la pantalla cuando se usa atrás o adelante
@@ -119,55 +96,10 @@ useEffect(() => {
     window.removeEventListener("popstate", manejarNavegacion);
   };
 }, []);
-  // Agregar obra al carrito
-  function agregarAlCarrito(producto) {
-    setCarrito((carritoActual) => {
-      const productoExistente = carritoActual.some(
-        (item) => item.id === producto.id
-      );
 
-      if (productoExistente) {
-        alert("Esta obra ya está en el carrito.");
-        return carritoActual;
-      }
+  
 
-      return [
-        ...carritoActual,
-        {
-          ...producto,
-          cantidad: 1,
-        },
-      ];
-    });
-  }
-
-  // Quitar una unidad
-  function quitarDelCarrito(id) {
-    setCarrito((carritoActual) =>
-      carritoActual
-        .map((item) =>
-          item.id === id
-            ? {
-                ...item,
-                cantidad: item.cantidad - 1,
-              }
-            : item
-        )
-        .filter((item) => item.cantidad > 0)
-    );
-  }
-
-  // Eliminar obra del carrito
-  function eliminarDelCarrito(id) {
-    setCarrito((carritoActual) =>
-      carritoActual.filter((item) => item.id !== id)
-    );
-  }
-
-  const cantidadTotal = carrito.reduce(
-    (cantidad, producto) => cantidad + producto.cantidad,
-    0
-  );
+ 
 // Obtener categorías automáticamente desde las obras
 const categorias = [
   ...new Set(
@@ -188,11 +120,7 @@ const categoriaFiltro =
   ruta === "/" ? null : categoriaActual || null;
 
 
-  const total = carrito.reduce(
-    (totalCarrito, producto) =>
-      totalCarrito + producto.precio * producto.cantidad,
-    0
-  );
+
 
   // Abrir carrito desde cualquier pantalla
   function abrirCarrito() {
