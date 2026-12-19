@@ -1060,3 +1060,133 @@
     gap: 22px;
   }
 }
+
+
+/* =====================================
+   ENCABEZADO DEL DETALLE
+===================================== */
+
+.productoDetalle .detalleInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* NOMBRE Y DESTACADO */
+
+.productoDetalle .detalleTitulo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.productoDetalle .detalleTitulo h1 {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.2;
+  font-weight: 750;
+  color: #171717;
+  overflow-wrap: anywhere;
+}
+
+.productoDetalle .etiquetaDestacado {
+  flex-shrink: 0;
+  padding: 7px 13px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  background: #6725a5;
+  border-radius: 20px;
+}
+
+/* PRECIOS */
+
+.productoDetalle .detallePrecios {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.productoDetalle .detallePrecioAnterior {
+  color: #888;
+  font-size: 19px;
+  text-decoration: line-through;
+}
+
+.productoDetalle .detallePrecioActual {
+  color: #6725a5;
+  font-size: 36px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.productoDetalle .detalleDescuento {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 20px;
+}
+
+/* DESCRIPCIÓN BREVE */
+
+.productoDetalle .detalleDescripcion {
+  margin: 0 0 22px;
+  color: #666;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 700px) {
+
+  .productoDetalle .detalleTitulo {
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+
+  .productoDetalle .detalleTitulo h1 {
+    flex: 1 1 100%;
+    font-size: 27px;
+    line-height: 1.2;
+    text-align: left;
+  }
+
+  .productoDetalle .etiquetaDestacado {
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+
+  .productoDetalle .detallePrecios {
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+
+  .productoDetalle .detallePrecioAnterior {
+    font-size: 17px;
+  }
+
+  .productoDetalle .detallePrecioActual {
+    font-size: 32px;
+  }
+
+  .productoDetalle .detalleDescuento {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .productoDetalle .detalleDescripcion {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+}
