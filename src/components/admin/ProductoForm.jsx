@@ -1,7 +1,7 @@
 
 
 import { useState } from "react";
-import "../../admin.css";
+import "./ProductoForm.css";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function ProductoForm({

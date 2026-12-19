@@ -1,0 +1,438 @@
+
+/* =========================================
+   FORMULARIO DE ADMINISTRACIÓN
+========================================= */
+
+.adminFormulario {
+  width: 100%;
+  max-width: 1150px;
+  margin: 35px auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+/* VOLVER */
+
+.adminVolverDetalle {
+  padding: 10px 18px;
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.adminVolverDetalle:hover {
+  background: #555;
+}
+
+/* TÍTULOS */
+
+.adminTituloFormulario {
+  text-align: center;
+  font-size: 30px;
+  color: #292929;
+  margin: 25px 0 8px;
+}
+
+.adminSubtituloFormulario {
+  text-align: center;
+  color: #287a50;
+  font-size: 23px;
+  margin-bottom: 30px;
+}
+
+.adminFormulario h3 {
+  color: #292929;
+  font-size: 19px;
+  margin: 0 0 20px;
+}
+
+.adminFormulario h4 {
+  color: #444;
+  margin: 15px 0;
+}
+
+/* =========================================
+   DISTRIBUCIÓN PRINCIPAL
+========================================= */
+
+.adminProductoContenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 25px;
+  align-items: start;
+}
+
+/* GALERÍA E INFORMACIÓN */
+
+.adminProductoGaleria,
+.adminProductoInfo,
+.adminDescripcionAmpliada,
+.adminCaracteristicas {
+  min-width: 0;
+  padding: 22px;
+  background: #f8f9fa;
+  border: 1px solid #e2e5e8;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   INFORMACIÓN DE LA OBRA
+========================================= */
+
+.adminCampoDetalle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.adminCampoDetalle label {
+  font-weight: 600;
+  color: #333;
+}
+
+.adminCampoDetalle input,
+.adminCampoDetalle select,
+.adminCampoDetalle textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 15px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.adminCampoDetalle input:focus,
+.adminCampoDetalle select:focus,
+.adminCampoDetalle textarea:focus {
+  outline: none;
+  border-color: #287a50;
+  box-shadow: 0 0 0 2px rgba(40, 122, 80, 0.12);
+}
+
+/* DESCRIPCIÓN CORTA */
+
+.adminCampoDetalle textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* =========================================
+   PROMOCIONES Y DESTACADOS
+========================================= */
+
+.adminSeccionComercial {
+  padding: 18px;
+  margin-bottom: 22px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+}
+
+.adminOpcionCheckbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+}
+
+.adminOpcionCheckbox input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.adminDescuentoPreview {
+  color: #287a50;
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+/* =========================================
+   GALERÍA DE IMÁGENES
+========================================= */
+
+.adminGaleriaImagenes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.adminImagenItem {
+  padding: 10px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.adminImagenItem img {
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.adminImagenItem button {
+  padding: 8px 12px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.adminGaleriaNuevas {
+  margin-top: 25px;
+}
+
+.adminNuevaImagen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+  background: white;
+  border: 1px dashed #bbb;
+  border-radius: 9px;
+}
+
+.adminNuevaImagen img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.adminNuevaImagen input[type="file"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.adminNuevaImagen span {
+  font-size: 13px;
+  color: #555;
+  overflow-wrap: anywhere;
+}
+
+.adminQuitarImagen {
+  align-self: flex-start;
+  padding: 8px 12px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.adminAgregarImagen,
+.adminAgregarCaracteristica {
+  padding: 11px 16px;
+  background: #287a50;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.adminAgregarImagen:hover,
+.adminAgregarCaracteristica:hover {
+  background: #1d5e3c;
+}
+
+.adminAyudaImagen {
+  color: #777;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+/* =========================================
+   DESCRIPCIÓN AMPLIADA
+========================================= */
+
+.adminDescripcionAmpliada,
+.adminCaracteristicas {
+  grid-column: 1 / -1;
+}
+
+.adminDescripcionAmpliada textarea {
+  width: 100%;
+  min-height: 190px;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.adminDescripcionAmpliada textarea:focus {
+  outline: none;
+  border-color: #287a50;
+}
+
+/* =========================================
+   CARACTERÍSTICAS
+========================================= */
+
+.adminListaCaracteristicas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adminItemCaracteristica {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.adminItemCaracteristica input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.adminItemCaracteristica button {
+  padding: 9px 12px;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.adminAgregarCaracteristica {
+  margin-top: 18px;
+}
+
+/* =========================================
+   GUARDAR
+========================================= */
+
+.botonGuardarCambios {
+  width: 100%;
+  padding: 15px 20px;
+  background: #287a50;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  margin-top: 20px;
+}
+
+.botonGuardarCambios:hover {
+  background: #1d5e3c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.botonGuardarCambios:disabled,
+.adminFormulario button:disabled {
+  background-color: #999;
+  cursor: not-allowed;
+  transform: none;
+  opacity: 0.7;
+}
+
+.adminMensajeFormulario {
+  padding: 12px;
+  margin-top: 18px;
+  background: #e8f5ed;
+  color: #287a50;
+  border-radius: 7px;
+  text-align: center;
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 800px) {
+  .adminFormulario {
+    padding: 20px;
+  }
+
+  .adminProductoContenido {
+    grid-template-columns: 1fr;
+  }
+
+  .adminDescripcionAmpliada,
+  .adminCaracteristicas {
+    grid-column: auto;
+  }
+}
+
+/* =========================================
+   CELULARES
+========================================= */
+
+@media (max-width: 550px) {
+  .adminFormulario {
+    margin: 15px auto;
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .adminTituloFormulario {
+    font-size: 24px;
+  }
+
+  .adminSubtituloFormulario {
+    font-size: 20px;
+  }
+
+  .adminProductoGaleria,
+  .adminProductoInfo,
+  .adminDescripcionAmpliada,
+  .adminCaracteristicas {
+    padding: 15px;
+  }
+
+  .adminGaleriaImagenes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .adminImagenItem img {
+    height: 120px;
+  }
+
+  .adminItemCaracteristica {
+    grid-template-columns: 1fr;
+  }
+
+  .adminItemCaracteristica button {
+    justify-self: start;
+  }
+
+  .adminFormulario button {
+    max-width: 100%;
+  }
+}
