@@ -289,16 +289,12 @@
 ========================================= */
 
 @media (max-width: 768px) {
+@media (max-width: 768px) {
 
   .productoDetalle {
     display: flex;
     flex-direction: column;
-    gap: 0;
-    padding: 15px;
   }
-
-  /* Permite reorganizar los elementos
-     sin duplicar contenido */
 
   .detalleContenido,
   .detalleInfo {
@@ -307,75 +303,39 @@
 
   .botonVolver {
     order: 0;
-    align-self: flex-start;
-    margin-bottom: 20px;
   }
 
   .detalleTitulo {
     order: 1;
-    width: 100%;
-  }
-
-  .detalleTitulo h1 {
-    font-size: 25px;
   }
 
   .detallePrecios {
     order: 2;
-    width: 100%;
   }
 
   .detalleDescripcion {
     order: 3;
-    width: 100%;
-    font-size: 15px;
   }
 
   .detalleImagen {
     order: 4;
     width: 100%;
-    margin-top: 15px;
-  }
-
-  .imagenPrincipal img {
-    max-height: 450px;
-    width: 100%;
-    object-fit: contain;
-  }
-
-  .miniaturas {
-    justify-content: flex-start;
-    gap: 10px;
-  }
-
-  .miniatura {
-    flex: 0 0 70px;
-    width: 70px;
-    height: 70px;
-  }
-
-  .detalleDescripcionLarga {
-    order: 5;
-    margin-top: 25px;
-    padding: 18px;
-  }
-
-  .detalleCaracteristicas {
-    order: 6;
-    margin-top: 25px;
   }
 
   .detalleAcciones {
-    order: 7;
+    order: 5;
     width: 100%;
-    margin-top: 25px;
-    gap: 12px;
+    margin-top: 20px;
   }
 
-  .botonAgregarCarrito,
-  .botonWhatsApp {
-    min-height: 50px;
-    font-size: 15px;
+  .detalleDescripcionLarga {
+    order: 6;
   }
+
+  .detalleCaracteristicas {
+    order: 7;
+  }
+
+}
 
 }
