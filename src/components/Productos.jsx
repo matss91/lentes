@@ -15,10 +15,18 @@ const ofertasRef = useRef(null);
 const desplazarCarrusel = (ref, direccion) => {
   if (!ref.current) return;
 
-  const ancho = ref.current.clientWidth;
+  const carrusel = ref.current;
+  const producto = carrusel.querySelector(".producto");
 
-  ref.current.scrollBy({
-    left: direccion * ancho,
+  if (!producto) return;
+
+  const estilos = window.getComputedStyle(carrusel);
+  const gap = parseFloat(estilos.columnGap) || 0;
+
+  const anchoProducto = producto.getBoundingClientRect().width;
+
+  carrusel.scrollBy({
+    left: direccion * (anchoProducto + gap),
     behavior: "smooth",
   });
 };

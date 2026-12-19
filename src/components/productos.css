@@ -197,6 +197,7 @@
 
 .carruselProductos .producto {
   flex: 0 0 calc((100% - 60px) / 4);
+  width: calc((100% - 60px) / 4);
   min-width: 0;
   scroll-snap-align: start;
   box-sizing: border-box;
