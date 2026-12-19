@@ -9,26 +9,33 @@ function Productos({
   onAgregar,
   onVerCategoria,
 }) {
-  const destacadosRef = useRef(null);
+const destacadosRef = useRef(null);
 const ofertasRef = useRef(null);
 
 const desplazarCarrusel = (ref, direccion) => {
-  if (!ref.current) return;
-
   const carrusel = ref.current;
-  const producto = carrusel.querySelector(".producto");
+  if (!carrusel) return;
 
-  if (!producto) return;
+  const tarjeta = carrusel.querySelector(".producto");
+  if (!tarjeta) return;
 
-  const estilos = window.getComputedStyle(carrusel);
-  const gap = parseFloat(estilos.columnGap) || 0;
+  const gap = parseFloat(
+    window.getComputedStyle(carrusel).gap
+  ) || 0;
 
-  const anchoProducto = producto.getBoundingClientRect().width;
+  const paso = tarjeta.getBoundingClientRect().width + gap;
+  const maximo = carrusel.scrollWidth - carrusel.clientWidth;
 
-  carrusel.scrollBy({
-    left: direccion * (anchoProducto + gap),
-    behavior: "smooth",
-  });
+  if (direccion > 0 && carrusel.scrollLeft >= maximo - 3) {
+    carrusel.scrollTo({ left: 0, behavior: "smooth" });
+  } else if (direccion < 0 && carrusel.scrollLeft <= 3) {
+    carrusel.scrollTo({ left: maximo, behavior: "smooth" });
+  } else {
+    carrusel.scrollBy({
+      left: direccion * paso,
+      behavior: "smooth",
+    });
+  }
 };
   // Validar oferta
   const tieneOferta = (producto) =>
@@ -49,7 +56,27 @@ const desplazarCarrusel = (ref, direccion) => {
       producto.estado === "disponible" &&
       tieneOferta(producto)
   );
+// DESPLAZAMIENTO AUTOMÁTICO DESTACADOS
+useEffect(() => {
+  if (productosDestacados.length <= 1) return;
 
+  const intervalo = setInterval(() => {
+    desplazarCarrusel(destacadosRef, 1);
+  }, 4000);
+
+  return () => clearInterval(intervalo);
+}, [productosDestacados.length]);
+
+// DESPLAZAMIENTO AUTOMÁTICO OFERTAS
+useEffect(() => {
+  if (productosEnOferta.length <= 1) return;
+
+  const intervalo = setInterval(() => {
+    desplazarCarrusel(ofertasRef, 1);
+  }, 4000);
+
+  return () => clearInterval(intervalo);
+}, [productosEnOferta.length]);
   // Categorías visibles
   const categoriasVisibles = categoriaFiltro
     ? categorias.filter(
@@ -243,11 +270,13 @@ const renderizarCategoria = (grupo) => {
           ‹
         </button>
 
-        <div className="carruselProductos" ref={destacadosRef}>
-          {productosDestacados.map((producto) =>
-            renderizarProducto(producto)
-          )}
-        </div>
+     <div
+  className="carruselProductos"
+  ref={destacadosRef}
+  style={{
+    "--cantidad-total": Math.min(productosDestacados.length, 4)
+  }}
+>
 
         <button
           className="flechaCarrusel"
@@ -276,11 +305,13 @@ const renderizarCategoria = (grupo) => {
           ‹
         </button>
 
-        <div className="carruselProductos" ref={ofertasRef}>
-          {productosEnOferta.map((producto) =>
-            renderizarProducto(producto)
-          )}
-        </div>
+      <div
+  className="carruselProductos"
+  ref={ofertasRef}
+  style={{
+    "--cantidad-total": Math.min(productosEnOferta.length, 4)
+  }}
+>
 
         <button
           className="flechaCarrusel"

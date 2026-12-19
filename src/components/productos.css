@@ -173,23 +173,9 @@
    CARRUSEL DE PRODUCTOS
 ================================= */
 
-.contenedorCarrusel {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-}
 
-.carruselProductos {
-  display: flex;
-  gap: 20px;
-  width: 100%;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding: 15px 2px;
-}
+
+
 
 .carruselProductos::-webkit-scrollbar {
   display: none;
@@ -203,21 +189,7 @@
   box-sizing: border-box;
 }
 
-.flechaCarrusel {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 50%;
-  background: #222;
-  color: white;
-  font-size: 28px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-}
+
 
 .flechaCarrusel:hover {
   background: #555;
@@ -234,6 +206,91 @@
 @media (max-width: 550px) {
   .carruselProductos .producto {
     flex: 0 0 85%;
+  }
+
+  .flechaCarrusel {
+    width: 32px;
+    height: 32px;
+    font-size: 23px;
+  }
+
+}
+
+/* =================================
+   CARRUSEL DE PRODUCTOS
+================================= */
+
+.contenedorCarrusel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.carruselProductos {
+  --cantidad-visible: min(var(--cantidad-total), 4);
+
+  display: flex;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 15px 2px;
+}
+
+.carruselProductos::-webkit-scrollbar {
+  display: none;
+}
+
+.carruselProductos .producto {
+  flex: 0 0 calc(
+    (100% - (var(--cantidad-visible) - 1) * 20px)
+    / var(--cantidad-visible)
+  );
+
+  min-width: 0;
+  scroll-snap-align: start;
+  box-sizing: border-box;
+}
+
+/* FLECHAS */
+
+.flechaCarrusel {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #222;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flechaCarrusel:hover {
+  background: #555;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .carruselProductos {
+    --cantidad-visible: min(var(--cantidad-total), 2);
+  }
+}
+
+/* CELULAR */
+
+@media (max-width: 550px) {
+  .carruselProductos {
+    --cantidad-visible: 1;
   }
 
   .flechaCarrusel {
