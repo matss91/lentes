@@ -262,18 +262,13 @@
 }
 
 .listaCaracteristicas {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 30px;
 }
 
 .itemCaracteristica {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  padding: 14px 5px;
-  border-bottom: 1px solid #ddd;
+  width: 100%;
 }
 
 .caracteristicaNombre {
@@ -288,7 +283,7 @@
    CELULARES
 ========================================= */
 
-@media (max-width: 768px) {
+
 @media (max-width: 768px) {
 
   .productoDetalle {
@@ -335,18 +330,9 @@
   .detalleCaracteristicas {
     order: 7;
   }
-
+.listaCaracteristicas {
+  grid-template-columns: 1fr;
+}
 }
 
-}
-.detalleCaracteristicas {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px 30px;
-}
 
-@media (max-width: 768px) {
-  .detalleCaracteristicas {
-    grid-template-columns: 1fr;
-  }
-}
