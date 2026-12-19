@@ -198,13 +198,15 @@
 }
 
 /* PRODUCTOS */
-
 .carruselProductos .producto {
-  flex: 0 0 calc((100% - 60px) / 4);
+  flex: 0 0 calc((100% - 20px) / 2);
+  width: calc((100% - 20px) / 2);
+  max-width: calc((100% - 20px) / 2);
   min-width: 0;
   scroll-snap-align: start;
   box-sizing: border-box;
 }
+
 
 /* FLECHAS */
 
@@ -230,8 +232,10 @@
 /* TABLET */
 
 @media (max-width: 900px) {
-  .carruselProductos .producto {
+ .carruselProductos .producto {
     flex: 0 0 calc((100% - 20px) / 2);
+    width: calc((100% - 20px) / 2);
+    max-width: calc((100% - 20px) / 2);
   }
 }
 
@@ -239,7 +243,9 @@
 
 @media (max-width: 550px) {
   .carruselProductos .producto {
-    flex: 0 0 85%;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
   }
 
   .flechaCarrusel {
@@ -282,16 +288,7 @@
   display: none;
 }
 
-.carruselProductos .producto {
-  flex: 0 0 calc(
-    (100% - (var(--cantidad-visible) - 1) * 20px)
-    / var(--cantidad-visible)
-  );
 
-  min-width: 0;
-  scroll-snap-align: start;
-  box-sizing: border-box;
-}
 
 /* FLECHAS */
 
