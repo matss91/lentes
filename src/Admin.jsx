@@ -31,32 +31,9 @@ function Admin({
 const [oferta, setOferta] = useState(false);
 const [precioOferta, setPrecioOferta] = useState("");
 const [destacado, setDestacado] = useState(false);
-  useEffect(() => {
-    cargarProductos();
-  }, []);
+ 
 
-  async function cargarProductos() {
-    try {
-      const respuesta = await fetch(`${API_URL}/api/obras`, {
-        cache: "no-store",
-      });
 
-      const data = await respuesta.json();
-
-      if (!respuesta.ok || !data.ok) {
-        throw new Error(
-          data.mensaje || "No se pudieron cargar las obras."
-        );
-      }
-
-      setProductos(
-        Array.isArray(data.obras) ? data.obras : []
-      );
-    } catch (error) {
-      console.error("Error cargando obras:", error);
-      setMensaje(error.message);
-    }
-  }
 
   const categoriasExistentes = [
     ...new Map(
