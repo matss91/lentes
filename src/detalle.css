@@ -1190,3 +1190,10 @@
     margin-bottom: 20px;
   }
 }
+.detalleContenido {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "imagen"
+    "info";
+  gap: 22px;
+}
