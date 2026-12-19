@@ -1034,3 +1034,29 @@
     grid-template-columns: 1fr;
   }
 }
+
+.detalleContenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas: "imagen info";
+  gap: 48px;
+  width: 100%;
+  align-items: start;
+}
+
+.detalleImagen {
+  grid-area: imagen;
+}
+
+.detalleInfo {
+  grid-area: info;
+}
+@media (max-width: 700px) {
+  .detalleContenido {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "info"
+      "imagen";
+    gap: 22px;
+  }
+}
