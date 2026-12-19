@@ -1,6 +1,6 @@
 
 import "./productos.css";
-
+import { useRef } from "react";
 function Productos({
   productos,
   categorias,
@@ -9,6 +9,19 @@ function Productos({
   onAgregar,
   onVerCategoria,
 }) {
+  const destacadosRef = useRef(null);
+const ofertasRef = useRef(null);
+
+const desplazarCarrusel = (ref, direccion) => {
+  if (!ref.current) return;
+
+  const ancho = ref.current.clientWidth;
+
+  ref.current.scrollBy({
+    left: direccion * ancho,
+    behavior: "smooth",
+  });
+};
   // Validar oferta
   const tieneOferta = (producto) =>
     producto.oferta === true &&
@@ -206,36 +219,71 @@ const renderizarCategoria = (grupo) => {
       </h2>
 
       {/* OBRAS DESTACADAS */}
-      {!categoriaFiltro &&
-        productosDestacados.length > 0 && (
-          <section className="seccionDestacados">
-            <h2 className="tituloCategoria">
-              Destacados
-            </h2>
+    
+    {/* OBRAS DESTACADAS */}
+{!categoriaFiltro &&
+  productosDestacados.length > 0 && (
+    <section className="seccionDestacados">
+      <h2 className="tituloCategoria">Destacados</h2>
 
-            <div className="productos">
-              {productosDestacados.map((producto) =>
-                renderizarProducto(producto)
-              )}
-            </div>
-          </section>
-        )}
+      <div className="contenedorCarrusel">
+        <button
+          className="flechaCarrusel"
+          onClick={() => desplazarCarrusel(destacadosRef, -1)}
+          aria-label="Productos anteriores"
+        >
+          ‹
+        </button>
+
+        <div className="carruselProductos" ref={destacadosRef}>
+          {productosDestacados.map((producto) =>
+            renderizarProducto(producto)
+          )}
+        </div>
+
+        <button
+          className="flechaCarrusel"
+          onClick={() => desplazarCarrusel(destacadosRef, 1)}
+          aria-label="Productos siguientes"
+        >
+          ›
+        </button>
+      </div>
+    </section>
+)}
 
       {/* OFERTAS */}
-      {!categoriaFiltro &&
-        productosEnOferta.length > 0 && (
-          <section className="seccionOfertas">
-            <h2 className="tituloCategoria">
-              Ofertas
-            </h2>
+      {/* OFERTAS */}
+{!categoriaFiltro &&
+  productosEnOferta.length > 0 && (
+    <section className="seccionOfertas">
+      <h2 className="tituloCategoria">Ofertas</h2>
 
-            <div className="productos">
-              {productosEnOferta.map((producto) =>
-                renderizarProducto(producto)
-              )}
-            </div>
-          </section>
-        )}
+      <div className="contenedorCarrusel">
+        <button
+          className="flechaCarrusel"
+          onClick={() => desplazarCarrusel(ofertasRef, -1)}
+          aria-label="Ofertas anteriores"
+        >
+          ‹
+        </button>
+
+        <div className="carruselProductos" ref={ofertasRef}>
+          {productosEnOferta.map((producto) =>
+            renderizarProducto(producto)
+          )}
+        </div>
+
+        <button
+          className="flechaCarrusel"
+          onClick={() => desplazarCarrusel(ofertasRef, 1)}
+          aria-label="Ofertas siguientes"
+        >
+          ›
+        </button>
+      </div>
+    </section>
+)}
 
     {/* CATEGORÍAS */}
 
