@@ -1,5 +1,4 @@
 
-
 import "./productos.css";
 
 function Productos({
@@ -10,7 +9,7 @@ function Productos({
   onAgregar,
   onVerCategoria,
 }) {
-  // Validar que la oferta tenga un precio promocional correcto
+  // Validar oferta
   const tieneOferta = (producto) =>
     producto.oferta === true &&
     Number(producto.precioOferta) > 0 &&
@@ -30,32 +29,36 @@ function Productos({
       tieneOferta(producto)
   );
 
-  // Mostrar todas las categorías o solamente la seleccionada
+  // Categorías visibles
   const categoriasVisibles = categoriaFiltro
     ? categorias.filter(
         (categoria) => categoria === categoriaFiltro
       )
     : categorias;
 
-  // Agrupar productos por categoría y ocultar categorías vacías
-const productosPorCategoria = categoriasVisibles
-  .map((categoria) => {
-    const productosCategoria = productos.filter(
-      (producto) =>
-        producto.categoria?.trim() === categoria
-    );
+  // Agrupar productos por categoría
+  const productosPorCategoria = categoriasVisibles
+    .map((categoria) => {
+      const productosCategoria = productos.filter(
+        (producto) =>
+          producto.categoria?.trim() === categoria
+      );
 
-    return {
-      nombre: categoria,
-      productos: categoriaFiltro
-        ? productosCategoria
-        : productosCategoria.slice(0, 1),
-    };
-  })
-  .filter((grupo) => grupo.productos.length > 0);
+      return {
+        nombre: categoria,
+        productos: categoriaFiltro
+          ? productosCategoria
+          : productosCategoria.slice(0, 1),
+      };
+    })
+    .filter((grupo) => grupo.productos.length > 0);
 
-  // Generar cada tarjeta de producto
-  const renderizarProducto = (producto) => {
+  // Generar tarjetas de productos
+  const renderizarProducto = (
+    producto,
+    esCategoriaInicio = false,
+    categoria = null
+  ) => {
     const ofertaValida = tieneOferta(producto);
 
     const descuento = ofertaValida
@@ -152,9 +155,15 @@ const productosPorCategoria = categoriasVisibles
 
           <button
             type="button"
-            onClick={() => onVerDetalle(producto)}
+            onClick={() =>
+              esCategoriaInicio
+                ? onVerCategoria(categoria)
+                : onVerDetalle(producto)
+            }
           >
-            Ver detalle
+            {esCategoriaInicio
+              ? "Ir a categoría"
+              : "Ver detalle"}
           </button>
         </div>
       </div>
@@ -172,11 +181,13 @@ const productosPorCategoria = categoriasVisibles
         productosDestacados.length > 0 && (
           <section className="seccionDestacados">
             <h2 className="tituloCategoria">
-              Obras destacadas
+              Destacados
             </h2>
 
             <div className="productos">
-              {productosDestacados.map(renderizarProducto)}
+              {productosDestacados.map((producto) =>
+                renderizarProducto(producto)
+              )}
             </div>
           </section>
         )}
@@ -190,7 +201,9 @@ const productosPorCategoria = categoriasVisibles
             </h2>
 
             <div className="productos">
-              {productosEnOferta.map(renderizarProducto)}
+              {productosEnOferta.map((producto) =>
+                renderizarProducto(producto)
+              )}
             </div>
           </section>
         )}
@@ -204,23 +217,20 @@ const productosPorCategoria = categoriasVisibles
             .replace(/\s+/g, "-")}`}
           className="seccionCategoria"
         >
-  {!categoriaFiltro && (
-  <div className="encabezadoCategoria">
-    <h2 className="tituloCategoria">
-      {grupo.nombre}
-    </h2>
-
-    <button
-      type="button"
-      onClick={() => onVerCategoria(grupo.nombre)}
-    >
-      Ver sección →
-    </button>
-  </div>
-)}
+          <div className="encabezadoCategoria">
+            <h2 className="tituloCategoria">
+              {grupo.nombre}
+            </h2>
+          </div>
 
           <div className="productos">
-            {grupo.productos.map(renderizarProducto)}
+            {grupo.productos.map((producto) =>
+              renderizarProducto(
+                producto,
+                !categoriaFiltro,
+                grupo.nombre
+              )
+            )}
           </div>
         </section>
       ))}
@@ -229,3 +239,4 @@ const productosPorCategoria = categoriasVisibles
 }
 
 export default Productos;
+
