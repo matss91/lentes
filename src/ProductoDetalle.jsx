@@ -1,4 +1,5 @@
 
+
 import { useState } from "react";
 import "./detalle.css";
 
@@ -94,48 +95,12 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
       </button>
 
       {/* =====================================
-          CONTENIDO SUPERIOR: DOS COLUMNAS
+          CONTENIDO SUPERIOR
+          ESCRITORIO: DOS COLUMNAS
+          MOBILE: INFORMACIÓN PRIMERO
       ===================================== */}
 
       <div className="detalleContenido">
-
-       {/* GALERÍA DE IMÁGENES */}
-
-<div className="detalleImagen">
-
-  {imagenPrincipal && (
-    <div className="imagenPrincipal">
-      <img
-        src={obtenerUrlImagen(imagenPrincipal)}
-        alt={producto.nombre}
-      />
-    </div>
-  )}
-
-  {imagenes.length > 1 && (
-    <div className="miniaturas">
-
-      {imagenes.map((imagen, index) => (
-        <button
-          type="button"
-          key={index}
-          className={`miniatura ${
-            fotoSeleccionada === index ? "activa" : ""
-          }`}
-          onClick={() => setFotoSeleccionada(index)}
-          aria-label={`Ver imagen ${index + 1}`}
-        >
-          <img
-            src={obtenerUrlImagen(imagen)}
-            alt={`${producto.nombre} - imagen ${index + 1}`}
-          />
-        </button>
-      ))}
-
-    </div>
-  )}
-
-</div>
 
         {/* INFORMACIÓN DEL PRODUCTO */}
 
@@ -185,7 +150,7 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
             </p>
           )}
 
-          {/* BOTÓN AGREGAR AL CARRITO */}
+          {/* AGREGAR AL CARRITO */}
 
           <button
             className="botonAgregarCarrito"
@@ -202,7 +167,7 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
                 : "Agregar al carrito"}
           </button>
 
-          {/* BOTÓN WHATSAPP */}
+          {/* WHATSAPP */}
 
           <a
             className="botonWhatsApp"
@@ -215,11 +180,50 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
 
         </div>
 
+        {/* GALERÍA DE IMÁGENES */}
+
+        <div className="detalleImagen">
+
+          {imagenPrincipal && (
+            <div className="imagenPrincipal">
+              <img
+                src={obtenerUrlImagen(imagenPrincipal)}
+                alt={producto.nombre}
+              />
+            </div>
+          )}
+
+          {imagenes.length > 1 && (
+            <div className="miniaturas">
+
+              {imagenes.map((imagen, index) => (
+                <button
+                  type="button"
+                  key={index}
+                  className={`miniatura ${
+                    fotoSeleccionada === index ? "activa" : ""
+                  }`}
+                  onClick={() => setFotoSeleccionada(index)}
+                  aria-label={`Ver imagen ${index + 1}`}
+                >
+                  <img
+                    src={obtenerUrlImagen(imagen)}
+                    alt={`${producto.nombre} - imagen ${index + 1}`}
+                  />
+                </button>
+              ))}
+
+            </div>
+          )}
+
+        </div>
+
       </div>
 
       {/* =====================================
           DESCRIPCIÓN AMPLIADA
           FUERA DE detalleContenido
+          OCUPA EL 100%
       ===================================== */}
 
       {producto.descripcionLarga?.trim() && (
@@ -232,35 +236,37 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
         </div>
       )}
 
- {/* =====================================
-    CARACTERÍSTICAS
-===================================== */}
+      {/* =====================================
+          CARACTERÍSTICAS
+          FUERA DE detalleContenido
+          OCUPA EL 100%
+      ===================================== */}
 
-{producto.caracteristicas?.length > 0 && (
-  <div className="detalleCaracteristicas">
+      {producto.caracteristicas?.length > 0 && (
+        <div className="detalleCaracteristicas">
 
-    <h3>Características de la obra</h3>
+          <h3>Características de la obra</h3>
 
-    <div className="listaCaracteristicas">
+          <div className="listaCaracteristicas">
 
-      {producto.caracteristicas.map((item, index) => (
-        <div className="itemCaracteristica" key={index}>
+            {producto.caracteristicas.map((item, index) => (
+              <div className="itemCaracteristica" key={index}>
 
-          <span className="caracteristicaNombre">
-            {item.nombre}
-          </span>
+                <span className="caracteristicaNombre">
+                  {item.nombre}
+                </span>
 
-          <strong className="caracteristicaValor">
-            {item.valor}
-          </strong>
+                <strong className="caracteristicaValor">
+                  {item.valor}
+                </strong>
+
+              </div>
+            ))}
+
+          </div>
 
         </div>
-      ))}
-
-    </div>
-
-  </div>
-)}
+      )}
 
     </section>
   );
