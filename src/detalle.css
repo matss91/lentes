@@ -372,3 +372,20 @@
     grid-template-columns: 1fr;
   }
 }
+/* CENTRAR NOMBRE Y PRECIOS */
+
+.detalleTitulo {
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+}
+
+.detalleTitulo h1 {
+  width: 100%;
+  text-align: center;
+}
+
+.detallePrecios {
+  justify-content: center;
+  width: 100%;
+}
