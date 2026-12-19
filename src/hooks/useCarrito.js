@@ -18,9 +18,13 @@ function useCarrito() {
   });
 
   // Guardar carrito cada vez que cambia
-  useEffect(() => {
+useEffect(() => {
+  try {
     localStorage.setItem("carrito", JSON.stringify(carrito));
-  }, [carrito]);
+  } catch (error) {
+    console.error("Error guardando el carrito:", error);
+  }
+}, [carrito]);
 
   // Agregar obra
   function agregarAlCarrito(producto) {
