@@ -183,3 +183,50 @@
 .encabezadoCategoria button:hover {
   background-color: #444;
 }
+
+/* =====================================
+   TARJETAS DE CATEGORÍAS
+===================================== */
+
+.tarjetaCategoria {
+  min-height: auto;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.tarjetaCategoria .imagenObra {
+  height: 220px;
+  object-fit: cover;
+}
+
+.tarjetaCategoria .productoInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.tarjetaCategoria .productoInfo h3 {
+  height: auto;
+  min-height: auto;
+  max-height: none;
+  text-align: center;
+}
+
+.tarjetaCategoria .productoInfo button {
+  width: 100%;
+  margin-top: auto;
+  padding: 12px;
+  background-color: #222;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.tarjetaCategoria .productoInfo button:hover {
+  background-color: #444;
+}
