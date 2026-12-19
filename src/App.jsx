@@ -43,7 +43,10 @@ const {
 
 
 
- const { productos} = useProductos();
+ const {
+  productos,
+  cargarProductos
+} = useProductos();
 
 const {
   ruta,
@@ -297,15 +300,17 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   // Panel de administrador
   } else if (mostrarAdmin) {
   contenido = (
-    <Admin
-      onCambiarPassword={() => {
-        setVolverAAdmin(true);
-        setMostrarAdmin(false);
-        setMostrarCambiarPassword(true);
-      }}
-      onVolverInicio={volverAlInicio}
-      onCerrarSesion={cerrarSesionAdmin}
-    />
+  <Admin
+  productos={productos}
+  cargarProductos={cargarProductos}
+  onCambiarPassword={() => {
+    setVolverAAdmin(true);
+    setMostrarAdmin(false);
+    setMostrarCambiarPassword(true);
+  }}
+  onVolverInicio={volverAlInicio}
+  onCerrarSesion={cerrarSesionAdmin}
+/>
   );
 
   // Recuperar contraseña

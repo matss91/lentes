@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./admin.css";
 import AdminMenu from "./components/admin/AdminMenu";
 import ProductoForm from "./components/admin/ProductoForm";
@@ -8,6 +8,8 @@ import CategoriasAdmin from "./components/admin/CategoriasAdmin";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Admin({
+  productos,
+  cargarProductos,
   onCambiarPassword,
   onVolverInicio,
   onCerrarSesion,
@@ -18,7 +20,7 @@ function Admin({
   const [descripcionLarga, setDescripcionLarga] = useState("");
   const [imagenes, setImagenes] = useState([null]);
   const [imagenesExistentes, setImagenesExistentes] = useState([]);
-  const [productos, setProductos] = useState([]);
+
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
