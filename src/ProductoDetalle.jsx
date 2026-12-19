@@ -116,25 +116,25 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
 
           {/* PRECIOS */}
 
-          <div className="detallePrecios">
+     <div className="detallePrecios">
 
-            {tieneOferta && (
-              <span className="detallePrecioAnterior">
-                ${formatearPrecio(producto.precio)}
-              </span>
-            )}
+  {tieneOferta && (
+    <span className="detallePrecioAnterior">
+      ${formatearPrecio(producto.precio)}
+    </span>
+  )}
 
-            <span className="detallePrecioActual">
-              ${formatearPrecio(precioActual)}
-            </span>
+  <span className="detallePrecioActual">
+    ${formatearPrecio(precioActual)}
+  </span>
 
-            {tieneOferta && (
-              <span className="detalleDescuento">
-                {porcentajeDescuento}% OFF
-              </span>
-            )}
+  {tieneOferta && (
+    <span className="detalleDescuento">
+      -{porcentajeDescuento}%
+    </span>
+  )}
 
-          </div>
+</div>
 
           {/* DESCRIPCIÓN CORTA */}
 

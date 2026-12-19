@@ -52,11 +52,15 @@
   grid-row: 1;
 }
 
+/* TITULO Y DESTACADO */
+
 .detalleTitulo {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
+  width: 100%;
 }
 
 .detalleTitulo h1 {
@@ -65,17 +69,16 @@
 }
 
 .etiquetaDestacado {
-  padding: 6px 10px;
-  border-radius: 5px;
-  background: #222;
+  padding: 5px 9px;
+  background: #292929;
   color: white;
-  font-size: 11px;
-  font-weight: bold;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
 }
 
-/* =========================================
-   PRECIOS
-========================================= */
+/* PRECIOS */
 
 .detallePrecios {
   display: flex;
@@ -85,24 +88,29 @@
 }
 
 .detallePrecioAnterior {
-  color: #888;
+  color: #999;
   text-decoration: line-through;
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .detallePrecioActual {
   font-size: 28px;
-  font-weight: bold;
+  font-weight: 700;
+  color: #292929;
 }
 
 .detalleDescuento {
-  padding: 5px 9px;
-  border-radius: 5px;
-  background: #dff2df;
-  color: #237b32;
-  font-size: 14px;
-  font-weight: bold;
+  padding: 4px 8px;
+  background: #f1e7d9;
+  color: #a45138;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 700;
 }
+
+
+
+
 
 /* =========================================
    DESCRIPCIÓN CORTA
@@ -363,11 +371,4 @@
   .listaCaracteristicas {
     grid-template-columns: 1fr;
   }
-}
-.detalleTitulo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
 }
