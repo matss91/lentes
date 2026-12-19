@@ -345,7 +345,6 @@
   gap: 12px 30px;
 }
 
-/* Celulares */
 @media (max-width: 768px) {
   .detalleCaracteristicas {
     grid-template-columns: 1fr;
