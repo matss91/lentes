@@ -339,3 +339,15 @@
 }
 
 }
+.detalleCaracteristicas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 30px;
+}
+
+/* Celulares */
+@media (max-width: 768px) {
+  .detalleCaracteristicas {
+    grid-template-columns: 1fr;
+  }
+}
