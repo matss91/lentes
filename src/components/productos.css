@@ -355,3 +355,15 @@
 .productoInfo > button {
   margin-top: auto;
 }
+
+/* IGUALAR ALTURA DEL BLOQUE DE PRECIOS */
+
+.productoInfo .preciosProducto,
+.productoInfo > .precio {
+  height: 55px;
+  min-height: 55px;
+  margin: 12px 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
