@@ -207,7 +207,7 @@ const renderizarCategoria = (grupo) => {
               ? "DISPONIBLE"
               : producto.estado === "reservado"
                 ? "RESERVADA"
-                : "VENDIDA"}
+                : "No disponible"}
           </p>
 
           {ofertaValida ? (
@@ -240,7 +240,7 @@ const renderizarCategoria = (grupo) => {
           >
             {esCategoriaInicio
               ? "Ir a categoría"
-              : "Ver detalle"}
+              : "consultar o reservar"}
           </button>
         </div>
       </div>
