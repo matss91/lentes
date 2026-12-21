@@ -336,3 +336,21 @@
     gap: 6px;
   }
 }
+
+.producto {
+  border: 1px solid #222;
+  border-radius: 4px;
+  padding: 10px;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 430px;
+
+  /* NUEVO */
+  display: flex;
+  flex-direction: column;
+}
+
+/* BOTONES ALINEADOS ABAJO */
+.producto button {
+  margin-top: auto;
+}
