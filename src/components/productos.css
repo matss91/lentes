@@ -108,6 +108,9 @@
   flex-wrap: wrap;
   gap: 10px;
   margin: 12px 0;
+
+  min-height: 45px;
+  box-sizing: border-box;
 }
 
 .precioOriginal {
@@ -124,27 +127,14 @@
   margin: 0;
 }
 
-/* Reservar el mismo espacio para todos los precios */
-.productoInfo .precio,
-.productoInfo .preciosProducto {
-  min-height: 45px;
-  box-sizing: border-box;
-}
-
 .productoInfo .precio {
   font-size: 19px;
   font-weight: bold;
   margin: 12px 0;
+  min-height: 45px;
   display: flex;
   align-items: center;
-}
-
-.productoInfo .preciosProducto {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 12px 0;
+  box-sizing: border-box;
 }
 
 /* =====================================

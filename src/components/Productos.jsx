@@ -210,25 +210,29 @@ const renderizarCategoria = (grupo) => {
                 : "No disponible"}
           </p>
 
-          {ofertaValida ? (
-            <div className="preciosProducto">
-              <p className="precioOriginal">
-                ${Number(producto.precio).toLocaleString("es-AR")}
-              </p>
+        
+<div className="preciosProducto">
+  {ofertaValida ? (
+    <>
+      <p className="precioOriginal">
+        ${Number(producto.precio).toLocaleString("es-AR")}
+      </p>
 
-              <p className="precioOferta">
-                ${Number(producto.precioOferta).toLocaleString("es-AR")}
-              </p>
+      <p className="precioOferta">
+        ${Number(producto.precioOferta).toLocaleString("es-AR")}
+      </p>
 
-              <span className="descuentoProducto">
-                {descuento}% OFF
-              </span>
-            </div>
-          ) : (
-            <p className="precio">
-              ${Number(producto.precio).toLocaleString("es-AR")}
-            </p>
-          )}
+      <span className="descuentoProducto">
+        {descuento}% OFF
+      </span>
+    </>
+  ) : (
+    <p className="precio">
+      ${Number(producto.precio).toLocaleString("es-AR")}
+    </p>
+  )}
+</div>
+
 
           <button
             type="button"
