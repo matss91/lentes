@@ -368,8 +368,13 @@
   align-items: center;
 }
 
-.productoInfo > .precio {
-  justify-content: center;
+/* CENTRAR PRECIO DE PRODUCTOS SIN OFERTA */
+
+.productoInfo .preciosProducto .precio {
   width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   text-align: center;
+  margin: 0;
 }
