@@ -8,6 +8,7 @@ function Productos({
   onVerDetalle,
   onAgregar,
   onVerCategoria,
+  onVolverAlInicio,
 }) {
 const destacadosRef = useRef(null);
 const ofertasRef = useRef(null);
@@ -253,9 +254,19 @@ const renderizarCategoria = (grupo) => {
 
   return (
     <main id="productos">
-      <h2>
-        {categoriaFiltro || "Nuestras obras"}
-      </h2>
+     {!categoriaFiltro && (
+  <h2>Nuestras obras</h2>
+)}
+
+{categoriaFiltro && (
+  <button
+    type="button"
+    className="botonVolverInicio"
+    onClick={onVolverAlInicio}
+  >
+    ← Volver a la página principal
+  </button>
+)}
 
       {/* OBRAS DESTACADAS */}
     

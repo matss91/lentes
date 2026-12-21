@@ -427,6 +427,7 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   onVerDetalle={setProductoSeleccionado}
   onAgregar={agregarAlCarrito}
   onVerCategoria={verCategoria}
+  onVolverAlInicio={volverAlInicio}
 />
     );
   }
