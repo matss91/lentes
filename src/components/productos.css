@@ -367,3 +367,9 @@
   display: flex;
   align-items: center;
 }
+
+.productoInfo > .precio {
+  justify-content: center;
+  width: 100%;
+  text-align: center;
+}
