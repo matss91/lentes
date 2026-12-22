@@ -399,3 +399,10 @@
 .botonVolverInicio:hover {
   background: #444;
 }
+
+/* CELULAR: una tarjeta por fila en categorías */
+@media (max-width: 550px) {
+  .seccionCategoria > .productos {
+    grid-template-columns: 1fr;
+  }
+}
