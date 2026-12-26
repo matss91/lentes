@@ -5,6 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 function useProductos() {
   const [productos, setProductos] = useState([]);
+  const [ordenCategorias, setOrdenCategorias] = useState([]);
 
   const cargarProductos = useCallback(async () => {
     try {
@@ -24,6 +25,12 @@ function useProductos() {
 
       setProductos(data.obras);
 
+      setOrdenCategorias(
+        Array.isArray(data.ordenCategorias)
+          ? data.ordenCategorias
+          : []
+      );
+
     } catch (error) {
       console.error("Error cargando obras:", error);
     }
@@ -35,6 +42,7 @@ function useProductos() {
 
   return {
     productos,
+    ordenCategorias,
     cargarProductos,
   };
 }

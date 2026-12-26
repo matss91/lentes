@@ -43,8 +43,9 @@ const {
 
 
 
- const {
+const {
   productos,
+  ordenCategorias,
   cargarProductos
 } = useProductos();
 
@@ -97,12 +98,35 @@ const {
   
 
  
-// Obtener categorías automáticamente desde las obras
-const categorias = [
-  ...new Set(
+// Obtener categorías desde las obras
+const categoriasDetectadas = [
+  ...new Map(
     productos
       .map((producto) => producto.categoria?.trim())
       .filter(Boolean)
+      .map((cat) => [
+        cat.toLocaleLowerCase("es"),
+        cat,
+      ])
+  ).values(),
+];
+
+// Aplicar el orden guardado en MongoDB
+const categorias = [
+  ...ordenCategorias.filter((cat) =>
+    categoriasDetectadas.some(
+      (real) =>
+        real.toLocaleLowerCase("es") ===
+        cat.toLocaleLowerCase("es")
+    )
+  ),
+  ...categoriasDetectadas.filter(
+    (cat) =>
+      !ordenCategorias.some(
+        (ordenada) =>
+          ordenada.toLocaleLowerCase("es") ===
+          cat.toLocaleLowerCase("es")
+      )
   ),
 ];
 // Detectar la categoría correspondiente a la URL
@@ -302,6 +326,7 @@ TOTAL: $${datos.total.toLocaleString("es-AR")}
   contenido = (
   <Admin
   productos={productos}
+  ordenCategorias={ordenCategorias}
   cargarProductos={cargarProductos}
   onCambiarPassword={() => {
     setVolverAAdmin(true);

@@ -9,6 +9,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 function Admin({
   productos,
+  ordenCategorias = [],
   cargarProductos,
   onCambiarPassword,
   onVolverInicio,
@@ -35,17 +36,35 @@ const [destacado, setDestacado] = useState(false);
 
 
 
-  const categoriasExistentes = [
-    ...new Map(
-      productos
-        .map((producto) => producto.categoria?.trim())
-        .filter(Boolean)
-        .map((cat) => [
-          cat.toLocaleLowerCase("es"),
-          cat,
-        ])
-    ).values(),
-  ];
+  const categoriasDetectadas = [
+  ...new Map(
+    productos
+      .map((producto) => producto.categoria?.trim())
+      .filter(Boolean)
+      .map((cat) => [
+        cat.toLocaleLowerCase("es"),
+        cat,
+      ])
+  ).values(),
+];
+
+const categoriasExistentes = [
+  ...ordenCategorias.filter((cat) =>
+    categoriasDetectadas.some(
+      (real) =>
+        real.toLocaleLowerCase("es") ===
+        cat.toLocaleLowerCase("es")
+    )
+  ),
+  ...categoriasDetectadas.filter(
+    (cat) =>
+      !ordenCategorias.some(
+        (ordenada) =>
+          ordenada.toLocaleLowerCase("es") ===
+          cat.toLocaleLowerCase("es")
+      )
+  ),
+];
 
 
 
@@ -605,7 +624,70 @@ if (oferta) {
       setCargando(false);
     }
   }
+async function moverCategoria(cat, direccion) {
+  if (cargando) return;
 
+  const indice = categoriasExistentes.indexOf(cat);
+
+  if (indice === -1) return;
+
+  const nuevoIndice = indice + direccion;
+
+  if (
+    nuevoIndice < 0 ||
+    nuevoIndice >= categoriasExistentes.length
+  ) {
+    return;
+  }
+
+  const nuevoOrden = [...categoriasExistentes];
+
+  [nuevoOrden[indice], nuevoOrden[nuevoIndice]] = [
+    nuevoOrden[nuevoIndice],
+    nuevoOrden[indice],
+  ];
+
+  const token = sessionStorage.getItem("adminToken");
+
+  if (!token) {
+    setMensaje("No hay sesión de administrador.");
+    return;
+  }
+
+  setCargando(true);
+  setMensaje("Guardando nuevo orden...");
+
+  try {
+    const respuesta = await fetch(`${API_URL}/api/obras`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        accion: "guardarOrdenCategorias",
+        categorias: nuevoOrden,
+      }),
+    });
+
+    const data = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(
+        data.mensaje || "No se pudo guardar el orden."
+      );
+    }
+
+    await cargarProductos();
+
+    setMensaje("Orden de las secciones actualizado correctamente.");
+  } catch (error) {
+    console.error("Error cambiando orden:", error);
+    setMensaje(error.message);
+  } finally {
+    setCargando(false);
+  }
+}
   async function eliminarCategoria(cat) {
     if (cargando) return;
 
@@ -816,14 +898,16 @@ setDestacado={setDestacado}
 {/* ADMINISTRAR SECCIONES */}
 
 {vista === "categorias" && (
-  <CategoriasAdmin
-    categoriasExistentes={categoriasExistentes}
-    cargando={cargando}
-    mensaje={mensaje}
-    onVolverAlMenu={volverAlMenu}
-    onRenombrar={renombrarCategoria}
-    onEliminar={eliminarCategoria}
-  />
+ <CategoriasAdmin
+  categoriasExistentes={categoriasExistentes}
+  cargando={cargando}
+  mensaje={mensaje}
+  onVolverAlMenu={volverAlMenu}
+  onRenombrar={renombrarCategoria}
+  onEliminar={eliminarCategoria}
+  onSubir={(cat) => moverCategoria(cat, -1)}
+  onBajar={(cat) => moverCategoria(cat, 1)}
+/>
 )}
     </div>
   );

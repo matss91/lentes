@@ -6,10 +6,11 @@ function CategoriasAdmin({
   onVolverAlMenu,
   onRenombrar,
   onEliminar,
+  onSubir,
+  onBajar,
 }) {
   return (
     <div className="adminProductos">
-
       <button
         type="button"
         onClick={onVolverAlMenu}
@@ -21,8 +22,8 @@ function CategoriasAdmin({
       <h1>Administrar secciones</h1>
 
       <p>
-        Desde acá podés cambiar el nombre o eliminar
-        las secciones existentes.
+        Podés cambiar el nombre, eliminar o modificar
+        el orden de las secciones.
       </p>
 
       {mensaje && <p>{mensaje}</p>}
@@ -30,7 +31,7 @@ function CategoriasAdmin({
       {categoriasExistentes.length === 0 ? (
         <p>No hay secciones creadas.</p>
       ) : (
-        categoriasExistentes.map((cat) => (
+        categoriasExistentes.map((cat, indice) => (
           <div
             key={cat}
             style={{
@@ -45,7 +46,9 @@ function CategoriasAdmin({
               borderRadius: "8px",
             }}
           >
-            <strong>{cat}</strong>
+            <strong>
+              {indice + 1}. {cat}
+            </strong>
 
             <div
               style={{
@@ -54,6 +57,25 @@ function CategoriasAdmin({
                 flexWrap: "wrap",
               }}
             >
+              <button
+                type="button"
+                onClick={() => onSubir(cat)}
+                disabled={cargando || indice === 0}
+              >
+                ↑ Subir
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onBajar(cat)}
+                disabled={
+                  cargando ||
+                  indice === categoriasExistentes.length - 1
+                }
+              >
+                ↓ Bajar
+              </button>
+
               <button
                 type="button"
                 onClick={() => onRenombrar(cat)}
@@ -89,7 +111,6 @@ function CategoriasAdmin({
           </div>
         ))
       )}
-
     </div>
   );
 }

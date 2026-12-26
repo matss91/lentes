@@ -223,26 +223,164 @@ export default async function handler(req, res) {
 
     const coleccion = db.collection("obras");
     const contadores = db.collection("contadores");
+const configuracion = db.collection("configuracion");
+    // GET: CARGAR OBRAS Y ORDEN DE CATEGORÍAS
+if (req.method === "GET") {
+  const obras = await coleccion
+    .find({})
+    .sort({ id: 1 })
+    .toArray();
 
-    // GET: CARGAR OBRAS
-    if (req.method === "GET") {
-      const obras = await coleccion
-        .find({})
-        .sort({ id: 1 })
-        .toArray();
+  // Obtener categorías en el orden actual de las obras
+  const categoriasReales = [
+    ...new Map(
+      obras
+        .map((obra) => obra.categoria?.trim())
+        .filter(Boolean)
+        .map((cat) => [
+          normalizarCategoria(cat),
+          cat,
+        ])
+    ).values(),
+  ];
 
-      return res.status(200).json({
-        ok: true,
-        total: obras.length,
-        obras,
-      });
+  // Leer el orden guardado
+  const configOrden = await configuracion.findOne({
+    _id: "orden_categorias",
+  });
+
+  const ordenGuardado = Array.isArray(configOrden?.categorias)
+    ? configOrden.categorias
+    : [];
+
+  // Mantener primero las categorías guardadas
+  const ordenCategorias = [];
+
+  for (const categoriaGuardada of ordenGuardado) {
+    const categoriaReal = categoriasReales.find(
+      (cat) =>
+        normalizarCategoria(cat) ===
+        normalizarCategoria(categoriaGuardada)
+    );
+
+    if (
+      categoriaReal &&
+      !ordenCategorias.includes(categoriaReal)
+    ) {
+      ordenCategorias.push(categoriaReal);
     }
+  }
+
+  // Las categorías nuevas se agregan al final
+  for (const cat of categoriasReales) {
+    if (!ordenCategorias.includes(cat)) {
+      ordenCategorias.push(cat);
+    }
+  }
+
+  return res.status(200).json({
+    ok: true,
+    total: obras.length,
+    obras,
+    ordenCategorias,
+  });
+}
+  
 
     // AUTENTICACIÓN PARA MODIFICACIONES
 const usuario = verificarAdmin(req, res);
 
 if (!usuario) return;
+// POST: GUARDAR ORDEN DE CATEGORÍAS
+if (req.body?.accion === "guardarOrdenCategorias") {
+  const { categorias } = req.body;
 
+  if (
+    !Array.isArray(categorias) ||
+    !categorias.every(
+      (cat) =>
+        typeof cat === "string" &&
+        cat.trim().length > 0 &&
+        cat.trim().length <= 60
+    )
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "El orden de las secciones no es válido.",
+    });
+  }
+
+  const categoriasReales = [
+    ...new Map(
+      (await coleccion.distinct("categoria"))
+        .filter(
+          (cat) =>
+            typeof cat === "string" &&
+            cat.trim()
+        )
+        .map((cat) => [
+          normalizarCategoria(cat),
+          cat.trim(),
+        ])
+    ).values(),
+  ];
+
+  const ordenNormalizado = categorias.map(
+    (cat) => normalizarCategoria(cat)
+  );
+
+  // No permitir categorías repetidas
+  if (
+    new Set(ordenNormalizado).size !==
+    ordenNormalizado.length
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "Hay secciones repetidas en el orden.",
+    });
+  }
+
+  // Deben estar todas las categorías existentes
+  if (
+    categorias.length !== categoriasReales.length ||
+    categoriasReales.some(
+      (cat) =>
+        !ordenNormalizado.includes(
+          normalizarCategoria(cat)
+        )
+    )
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "La lista de secciones cambió. Actualizá la página.",
+    });
+  }
+
+  const ordenCanonico = categorias.map((cat) => {
+    return categoriasReales.find(
+      (real) =>
+        normalizarCategoria(real) ===
+        normalizarCategoria(cat)
+    );
+  });
+
+  await configuracion.updateOne(
+    { _id: "orden_categorias" },
+    {
+      $set: {
+        categorias: ordenCanonico,
+        actualizado: new Date(),
+      },
+    },
+    { upsert: true }
+  );
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Orden de las secciones guardado correctamente.",
+    ordenCategorias: ordenCanonico,
+  });
+}
     // POST: AGREGAR OBRA
     if (req.method === "POST") {
             // POST: CAMBIAR PRODUCTO DESTACADO
@@ -318,7 +456,28 @@ const resultado = await coleccion.updateMany(
     },
   }
 );
+// Quitar también la categoría del orden guardado
+const configOrden = await configuracion.findOne({
+  _id: "orden_categorias",
+});
 
+if (Array.isArray(configOrden?.categorias)) {
+  const nuevoOrden = configOrden.categorias.filter(
+    (cat) =>
+      normalizarCategoria(cat) !==
+      normalizarCategoria(nombreCategoria)
+  );
+
+  await configuracion.updateOne(
+    { _id: "orden_categorias" },
+    {
+      $set: {
+        categorias: nuevoOrden,
+        actualizado: new Date(),
+      },
+    }
+  );
+}
   return res.status(200).json({
     ok: true,
     mensaje: "Categoría eliminada correctamente",
@@ -395,7 +554,31 @@ if (req.body?.accion === "renombrarCategoria") {
       },
     }
   );
+// Actualizar el nombre en el orden guardado,
+// conservando su posición
+const configOrden = await configuracion.findOne({
+  _id: "orden_categorias",
+});
 
+if (Array.isArray(configOrden?.categorias)) {
+  const nuevoOrden = configOrden.categorias.map(
+    (cat) =>
+      normalizarCategoria(cat) ===
+      normalizarCategoria(nombreAnterior)
+        ? nombreNuevo
+        : cat
+  );
+
+  await configuracion.updateOne(
+    { _id: "orden_categorias" },
+    {
+      $set: {
+        categorias: nuevoOrden,
+        actualizado: new Date(),
+      },
+    }
+  );
+}
   return res.status(200).json({
     ok: true,
     mensaje: "Sección renombrada correctamente.",
