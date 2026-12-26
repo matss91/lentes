@@ -325,6 +325,85 @@ const resultado = await coleccion.updateMany(
     productosActualizados: resultado.modifiedCount,
   });
 }
+
+// POST: RENOMBRAR CATEGORÍA
+if (req.body?.accion === "renombrarCategoria") {
+  const { categoriaAnterior, categoriaNueva } = req.body;
+
+  if (
+    !validarCategoria(categoriaAnterior) ||
+    !validarCategoria(categoriaNueva)
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "Los nombres de las categorías no son válidos.",
+    });
+  }
+
+  const nombreAnterior = categoriaAnterior.trim();
+  const nombreNuevo = categoriaNueva.trim().replace(/\s+/g, " ");
+
+  if (
+    normalizarCategoria(nombreAnterior) ===
+    normalizarCategoria(nombreNuevo)
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "El nuevo nombre es igual al anterior.",
+    });
+  }
+
+  const categoriasRegistradas = await coleccion.distinct("categoria");
+
+  const categoriaCoincidente = categoriasRegistradas.find(
+    (item) =>
+      typeof item === "string" &&
+      normalizarCategoria(item) ===
+        normalizarCategoria(nombreNuevo)
+  );
+
+  if (categoriaCoincidente) {
+    return res.status(409).json({
+      ok: false,
+      mensaje: "Ya existe una sección con ese nombre.",
+    });
+  }
+
+  const categoriasCoincidentes = categoriasRegistradas.filter(
+    (item) =>
+      typeof item === "string" &&
+      normalizarCategoria(item) ===
+        normalizarCategoria(nombreAnterior)
+  );
+
+  if (categoriasCoincidentes.length === 0) {
+    return res.status(404).json({
+      ok: false,
+      mensaje: "No se encontró la sección.",
+    });
+  }
+
+  const resultado = await coleccion.updateMany(
+    {
+      categoria: {
+        $in: categoriasCoincidentes,
+      },
+    },
+    {
+      $set: {
+        categoria: nombreNuevo,
+      },
+    }
+  );
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Sección renombrada correctamente.",
+    productosActualizados: resultado.modifiedCount,
+  });
+}
+
+
 const {
   nombre,
   precio,
