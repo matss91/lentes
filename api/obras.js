@@ -31,6 +31,14 @@ function validarPrecio(precio) {
     precio <= 1000000000
   );
 }
+// VALIDAR STOCK
+function validarStock(stock) {
+  return (
+    Number.isSafeInteger(stock) &&
+    stock >= 0 &&
+    stock <= 1000000
+  );
+}
 // VALIDAR OFERTA
 function validarOferta(oferta, precioOferta, precioOriginal) {
   if (typeof oferta !== "boolean") return false;
@@ -278,12 +286,19 @@ if (req.method === "GET") {
     }
   }
 
-  return res.status(200).json({
-    ok: true,
-    total: obras.length,
-    obras,
-    ordenCategorias,
-  });
+// Aplicar valores predeterminados sin modificar MongoDB
+const obrasConStock = obras.map((obra) => ({
+  ...obra,
+  stock: obra.stock ?? 1,
+  stockReservado: obra.stockReservado ?? 0,
+}));
+
+return res.status(200).json({
+  ok: true,
+  total: obrasConStock.length,
+  obras: obrasConStock,
+  ordenCategorias,
+});
 }
   
 
@@ -292,7 +307,10 @@ const usuario = verificarAdmin(req, res);
 
 if (!usuario) return;
 // POST: GUARDAR ORDEN DE CATEGORÍAS
-if (req.body?.accion === "guardarOrdenCategorias") {
+if (
+  req.method === "POST" &&
+  req.body?.accion === "guardarOrdenCategorias"
+) {
   const { categorias } = req.body;
 
   if (
@@ -422,6 +440,135 @@ if (req.body?.accion === "cambiarDestacado") {
     destacado,
   });
 }
+
+// POST: AGREGAR STOCK A UNA OBRA
+
+// POST: AGREGAR STOCK A UNA OBRA
+
+if (req.body?.accion === "agregarStock") {
+  const { id, cantidad } = req.body;
+
+  if (
+    !validarId(id) ||
+    !Number.isSafeInteger(cantidad) ||
+    cantidad < 1 ||
+    cantidad > 1000000
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "El ID o la cantidad de stock no son válidos.",
+    });
+  }
+
+  const obraId = Number(id);
+
+  const obraActual = await coleccion.findOne({
+    id: obraId,
+  });
+
+  if (!obraActual) {
+    return res.status(404).json({
+      ok: false,
+      mensaje: "No se encontró la obra.",
+    });
+  }
+
+  // Compatibilidad con obras antiguas
+  const stockActual = obraActual.stock ?? 1;
+  const stockReservado = obraActual.stockReservado ?? 0;
+
+  if (
+    !validarStock(stockActual) ||
+    !validarStock(stockReservado) ||
+    stockReservado > stockActual ||
+    stockActual + cantidad > 1000000
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "El stock resultante no es válido.",
+    });
+  }
+
+  // Evitar modificaciones simultáneas
+const filtroStock = {
+  id: obraId,
+  estado: obraActual.estado,
+
+  stock:
+    obraActual.stock === undefined
+      ? { $exists: false }
+      : obraActual.stock,
+
+  stockReservado:
+    obraActual.stockReservado === undefined
+      ? { $exists: false }
+      : obraActual.stockReservado,
+};
+if (obraActual.estado === "reservado") {
+  return res.status(409).json({
+    ok: false,
+    mensaje: "No se puede agregar stock mientras la obra está reservada.",
+  });
+}
+  // Agregar stock y actualizar estado
+  const resultado = await coleccion.updateOne(
+    filtroStock,
+    [
+      {
+        $set: {
+          stock: {
+            $add: [
+              { $ifNull: ["$stock", 1] },
+              cantidad,
+            ],
+          },
+          stockReservado: {
+            $ifNull: ["$stockReservado", 0],
+          },
+        },
+      },
+      {
+        $set: {
+          estado: {
+            $cond: [
+              { $gt: ["$stock", 0] },
+              "disponible",
+              "vendido",
+            ],
+          },
+        },
+      },
+    ]
+  );
+
+  if (resultado.modifiedCount !== 1) {
+    return res.status(409).json({
+      ok: false,
+      mensaje: "El stock cambió. Volvé a consultar la obra.",
+    });
+  }
+
+  const obraActualizada = await coleccion.findOne({
+    id: obraId,
+  });
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Stock agregado correctamente.",
+    stockAnterior: stockActual,
+    cantidadAgregada: cantidad,
+    stockNuevo: obraActualizada.stock,
+    stockReservado: obraActualizada.stockReservado,
+    estado: obraActualizada.estado,
+    producto: obraActualizada,
+  });
+}
+
+
+
+
+
+
       // POST: ELIMINAR CATEGORÍA
 if (req.body?.accion === "eliminarCategoria") {
   const { categoria } = req.body;
@@ -590,6 +737,7 @@ if (Array.isArray(configOrden?.categorias)) {
 const {
   nombre,
   precio,
+   stock = 1,
   categoria,
   descripcion,
   descripcionLarga = "",
@@ -606,6 +754,7 @@ const {
   !nombre.trim() ||
   nombre.trim().length > 150 ||
   !validarPrecio(precio) ||
+  !validarStock(stock) ||
   !validarOferta(oferta, precioOferta, precio) ||
 typeof destacado !== "boolean" ||
   !validarCategoria(categoria) ||
@@ -634,6 +783,8 @@ const nuevaObra = {
   id: nuevoId,
   nombre: nombre.trim(),
   precio,
+  stock,
+  stockReservado: 0,
  categoria: categoriaFinal,
   descripcion: descripcion.trim(),
   descripcionLarga: descripcionLarga.trim(),
@@ -661,173 +812,255 @@ destacado,
 
     // PUT: EDITAR OBRA
  
-    // PUT: EDITAR OBRA
-    if (req.method === "PUT") {
- const {
-  id,
-  nombre,
-  precio,
-  categoria,
-  descripcion,
-  descripcionLarga = "",
-  imagenes,
-  caracteristicas = [],
-  oferta = false,
-  precioOferta = null,
-  destacado = false,
-} = req.body || {};
+   
+if (req.method === "PUT") {
+  const {
+    id,
+    nombre,
+    precio,
+    stock,
+    categoria,
+    descripcion,
+    descripcionLarga = "",
+    imagenes,
+    caracteristicas = [],
+    oferta = false,
+    precioOferta = null,
+    destacado = false,
+  } = req.body || {};
 
-      if (
-        !validarCaracteristicas(caracteristicas) ||
-        !validarId(id) ||
-        typeof nombre !== "string" ||
-        !nombre.trim() ||
-        nombre.trim().length > 150 ||
-        !validarPrecio(precio) ||
-        !validarOferta(oferta, precioOferta, precio) ||
-typeof destacado !== "boolean" ||
-        !validarCategoria(categoria) ||
-        typeof descripcion !== "string" ||
-        !descripcion.trim() ||
-        descripcion.length > 5000 ||
-        typeof descripcionLarga !== "string" ||
-descripcionLarga.length > 10000 ||
-        !validarImagenes(imagenes, true)
-      ) {
-        return res.status(400).json({
-          ok: false,
-          mensaje: "Los datos de la obra no son válidos",
-        });
-      }
+  if (
+    !validarCaracteristicas(caracteristicas) ||
+    !validarId(id) ||
+    typeof nombre !== "string" ||
+    !nombre.trim() ||
+    nombre.trim().length > 150 ||
+    !validarPrecio(precio) ||
+    !validarStock(stock) ||
+    !validarOferta(oferta, precioOferta, precio) ||
+    typeof destacado !== "boolean" ||
+    !validarCategoria(categoria) ||
+    typeof descripcion !== "string" ||
+    !descripcion.trim() ||
+    descripcion.length > 5000 ||
+    typeof descripcionLarga !== "string" ||
+    descripcionLarga.length > 10000 ||
+    !validarImagenes(imagenes)
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "Los datos de la obra no son válidos",
+    });
+  }
 
-      const obraId = Number(id);
-const categoriaFinal = await obtenerCategoriaCanonica(
-  coleccion,
-  categoria
-);
-      // 1. Intentar editar una obra disponible
-      const resultadoDisponible = await coleccion.updateOne(
+  const obraId = Number(id);
+
+  const categoriaFinal = await obtenerCategoriaCanonica(
+    coleccion,
+    categoria
+  );
+
+  const obraActual = await coleccion.findOne({
+    id: obraId,
+  });
+
+  if (!obraActual) {
+    return res.status(404).json({
+      ok: false,
+      mensaje: "Obra no encontrada",
+    });
+  }
+
+  const stockActual = obraActual.stock ?? 1;
+  const stockReservadoActual =
+    obraActual.stockReservado ?? 0;
+
+  if (
+    !validarStock(stockActual) ||
+    !validarStock(stockReservadoActual) ||
+    stock < stockReservadoActual
+  ) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: `No podés establecer un stock inferior a las ${stockReservadoActual} unidades reservadas.`,
+    });
+  }
+
+  // 1. Editar obra disponible.
+  // La condición de stock reservado se comprueba
+  // directamente en MongoDB para evitar cambios simultáneos.
+
+const resultadoDisponible = await coleccion.updateOne(
+  {
+    id: obraId,
+    estado: "disponible",
+    $expr: {
+      $lte: [
         {
-          id: obraId,
-          estado: "disponible",
+          $ifNull: ["$stockReservado", 0]
         },
-        {
-          $set: {
-            nombre: nombre.trim(),
-            precio,
-            descripcion: descripcion.trim(),
-            imagenes: imagenes.map((url) => url.trim()),
-            descripcionLarga: descripcionLarga.trim(),
-            categoria: categoriaFinal,
-            oferta,
-precioOferta: oferta ? precioOferta : null,
-destacado,
+        stock
+      ]
+    }
+  },
+  [
+    {
+      $set: {
+        nombre: nombre.trim(),
+        precio,
+        stock,
+        descripcion: descripcion.trim(),
+        imagenes: imagenes.map(url => url.trim()),
+        descripcionLarga: descripcionLarga.trim(),
+        categoria: categoriaFinal,
+        oferta,
+        precioOferta: oferta ? precioOferta : null,
+        destacado,
+        caracteristicas: caracteristicas.map(item => ({
+          nombre: item.nombre.trim(),
+          valor: item.valor.trim(),
+        })),
+      },
+    },
+    {
+      $set: {
+        estado: {
+          $cond: [
+            { $gt: ["$stock", 0] },
+            "disponible",
+            "vendido",
+          ],
+        },
+      },
+    },
+  ]
+);
 
-caracteristicas: caracteristicas.map((item) => ({
-  nombre: item.nombre.trim(),
-  valor: item.valor.trim(),
-})),
-          },
-        }
-      );
+  if (!resultadoDisponible.matchedCount) {
 
-      // 2. Si no está disponible, permitir solo datos descriptivos
-      if (!resultadoDisponible.matchedCount) {
-        const resultadoProtegido = await coleccion.updateOne(
-          {
-            id: obraId,
-            estado: {
-              $in: ["reservado", "vendido"],
-            },
-          },
-          {
-            $set: {
-              nombre: nombre.trim(),
-              descripcion: descripcion.trim(),
-descripcionLarga: descripcionLarga.trim(),
-imagenes: imagenes.map((url) => url.trim()),
-categoria: categoriaFinal,
-caracteristicas: caracteristicas.map((item) => ({
-  nombre: item.nombre.trim(),
-  valor: item.valor.trim(),
-})),
-            },
-          }
-        );
+    const obraVerificada = await coleccion.findOne({
+      id: obraId,
+    });
 
-        if (!resultadoProtegido.matchedCount) {
-          const existe = await coleccion.findOne({
-            id: obraId,
-          });
-
-          if (!existe) {
-            return res.status(404).json({
-              ok: false,
-              mensaje: "Obra no encontrada",
-            });
-          }
-
-          return res.status(409).json({
-            ok: false,
-            mensaje: "No se puede modificar esta obra por su estado actual",
-          });
-        }
-      }
-
-      const obraActualizada = await coleccion.findOne({
-        id: obraId,
-      });
-
-      return res.status(200).json({
-        ok: true,
-        mensaje: "Obra actualizada correctamente",
-        producto: obraActualizada,
+    if (!obraVerificada) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: "Obra no encontrada",
       });
     }
+
+    // Si sigue disponible, pero cambió el stock reservado,
+    // no aplicar una edición parcial.
+
+    if (obraVerificada.estado === "disponible") {
+      return res.status(409).json({
+        ok: false,
+        mensaje: "El stock reservado cambió. Volvé a consultar la obra.",
+      });
+    }
+
+    // 2. En obras reservadas o vendidas,
+    // permitir únicamente cambios descriptivos.
+
+    const resultadoProtegido = await coleccion.updateOne(
+      {
+        id: obraId,
+        estado: {
+          $in: ["reservado", "vendido"],
+        },
+      },
+      {
+        $set: {
+          nombre: nombre.trim(),
+          descripcion: descripcion.trim(),
+          descripcionLarga: descripcionLarga.trim(),
+          imagenes: imagenes.map(url => url.trim()),
+          categoria: categoriaFinal,
+          caracteristicas: caracteristicas.map(item => ({
+            nombre: item.nombre.trim(),
+            valor: item.valor.trim(),
+          })),
+        },
+      }
+    );
+
+    if (!resultadoProtegido.matchedCount) {
+      return res.status(409).json({
+        ok: false,
+        mensaje: "No se puede modificar esta obra por su estado actual",
+      });
+    }
+  }
+
+  const obraActualizada = await coleccion.findOne({
+    id: obraId,
+  });
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Obra actualizada correctamente",
+    producto: obraActualizada,
+  });
+}
+
+   
 
 
     // DELETE: ELIMINAR OBRA
-    if (req.method === "DELETE") {
-      const { id } = req.body || {};
+  
 
-      if (!validarId(id)) {
-        return res.status(400).json({
-          ok: false,
-          mensaje: "ID inválido",
-        });
-      }
+ // DELETE: ELIMINAR OBRA
 
-      // Eliminar únicamente si no está reservada ni vendida
-      const resultado = await coleccion.deleteOne({
-        id: Number(id),
-        estado: {
-          $nin: ["reservado", "vendido"],
-        },
-      });
+if (req.method === "DELETE") {
+  const { id } = req.body || {};
 
-      if (!resultado.deletedCount) {
-        const existe = await coleccion.findOne({
-          id: Number(id),
-        });
+  if (!validarId(id)) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "ID inválido",
+    });
+  }
 
-        if (!existe) {
-          return res.status(404).json({
-            ok: false,
-            mensaje: "Obra no encontrada",
-          });
-        }
+  const obraId = Number(id);
 
-        return res.status(409).json({
-          ok: false,
-          mensaje: "No se puede eliminar una obra reservada o vendida",
-        });
-      }
+const resultado = await coleccion.deleteOne({
+  id: obraId,
+  estado: {
+    $nin: ["reservado", "vendido"]
+  },
+  $expr: {
+    $eq: [
+      { $ifNull: ["$stockReservado", 0] },
+      0,
+    ],
+  },
+});
 
-      return res.status(200).json({
-        ok: true,
-        mensaje: "Obra eliminada correctamente",
+  if (!resultado.deletedCount) {
+    const existe = await coleccion.findOne({
+      id: obraId,
+    });
+
+    if (!existe) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: "Obra no encontrada",
       });
     }
+
+    return res.status(409).json({
+      ok: false,
+      mensaje: "No se puede eliminar una obra que tiene unidades reservadas.",
+    });
+  }
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Obra eliminada correctamente",
+  });
+}
+
+
 
   } catch (error) {
     console.error("ERROR EN API OBRAS:", error);
