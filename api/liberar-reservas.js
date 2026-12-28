@@ -127,28 +127,39 @@ export default async function handler(req, res) {
 
           // 6. Liberar las unidades reservadas
           for (const item of itemsValidados) {
-            const resultado = await obras.updateOne(
-              {
-                id: item.id,
-                $expr: {
-                  $gte: [
-                    {
-                      $ifNull: [
-                        "$stockReservado",
-                        0
-                      ]
-                    },
-                    item.cantidad
-                  ]
-                }
-              },
-              {
-                $inc: {
-                  stockReservado: -item.cantidad
-                }
-              },
-              { session }
-            );
+          const resultado = await obras.updateOne(
+  {
+    id: item.id,
+    stock: {
+      $type: "number"
+    },
+    stockReservado: {
+      $type: "number"
+    },
+    $expr: {
+      $and: [
+        {
+          $gte: [
+            "$stockReservado",
+            item.cantidad
+          ]
+        },
+        {
+          $lte: [
+            "$stockReservado",
+            "$stock"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    $inc: {
+      stockReservado: -item.cantidad
+    }
+  },
+  { session }
+);
 
             if (resultado.modifiedCount !== 1) {
               throw new Error(

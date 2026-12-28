@@ -254,7 +254,7 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
 
     // 10. Procesar todo dentro de una transacción
     await session.withTransaction(async () => {
-
+resultadoFinal = "sin_procesar";
       const reserva = await reservas.findOne(
         { reservaId },
         { session }
@@ -444,12 +444,24 @@ for (const item of reserva.items) {
   const cantidad = Number(item.cantidad);
 
   const actualizacionStock = await obras.updateOne(
-    {
-      id,
-      estado: "disponible",
-      stock: { $type: "number", $gte: cantidad },
-      stockReservado: { $type: "number", $gte: cantidad }
-    },
+ {
+  id,
+  estado: "disponible",
+  stock: {
+    $type: "number",
+    $gte: cantidad
+  },
+  stockReservado: {
+    $type: "number",
+    $gte: cantidad
+  },
+  $expr: {
+    $lte: [
+      "$stockReservado",
+      "$stock"
+    ]
+  }
+},
     [
       {
         $set: {
@@ -719,11 +731,7 @@ app.post("/api/crear-preferencia", async (req, res) => {
           }
 
           // Verificar estado
-        if (
-  obra.estado !== undefined &&
-  obra.estado !== null &&
-  obra.estado !== "disponible"
-) {
+ if (obra.estado !== "disponible") {
   throw new Error(
     `La obra "${obra.nombre}" no está disponible`
   );
@@ -765,7 +773,7 @@ const stockReservado = obra.stockReservado ?? 0;
 const resultado = await obras.updateOne(
   {
     id,
-    estado: { $in: ["disponible", null] },
+    estado: "disponible",
     stock: { $type: "number" },
     $expr: {
       $and: [
