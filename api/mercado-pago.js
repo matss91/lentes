@@ -265,60 +265,87 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
         return;
       }
 // Verificar que el pago corresponda a la preferencia
+
+// Verificar que el pago corresponda a la preferencia
+
+// Si todavía no se guardó el ID, puede ser una
+// notificación que llegó antes de terminar crear-preferencia.
+if (!reserva.preferenciaId) {
+  resultadoFinal = "preferencia_pendiente";
+  return;
+}
+
+// Si el ID existe, verificar que coincida.
 if (
-  !reserva.preferenciaId ||
   !pago.preference_id ||
   String(reserva.preferenciaId) !== String(pago.preference_id)
 ) {
   resultadoFinal = "preferencia_incorrecta";
   return;
 }
-      // 11. Evitar descuentos duplicados
-      // 11. Evitar descuentos duplicados
-      if (reserva.estado === "vendido") {
 
-       if (
-  String(reserva.pagoId) === String(pago.id) ||
-  (reserva.pagosAdicionalesIds || []).includes(String(pago.id))
-) {
-  resultadoFinal = "ya_procesado";
+      // 11. Evitar descuentos duplicados
+      // 11. Evitar descuentos duplicados
+  
+if (reserva.estado === "vendido") {
+
+  // Si es el mismo pago que confirmó la venta,
+  // no volver a procesarlo.
+  if (String(reserva.pagoId) === String(pago.id)) {
+    resultadoFinal = "ya_procesado";
+    return;
+  }
+
+  // Si ya fue registrado como pago adicional,
+  // tampoco volver a registrarlo.
+  if (
+    (reserva.pagosAdicionalesIds || []).includes(String(pago.id))
+  ) {
+    resultadoFinal = "ya_procesado";
+    return;
+  }
+
+  // Es otro pago aprobado para la misma reserva.
+  const actualizacionPago = await reservas.updateOne(
+    {
+      reservaId,
+      estado: "vendido",
+      pagoId: { $ne: String(pago.id) },
+      pagosAdicionalesIds: { $ne: String(pago.id) }
+    },
+    {
+      $addToSet: {
+        pagosAdicionalesIds: String(pago.id)
+      },
+      $set: {
+        fechaSegundoPago: ahora,
+        motivoRevision: "segundo_pago_aprobado"
+      }
+    },
+    { session }
+  );
+
+  if (actualizacionPago.modifiedCount !== 1) {
+    throw new Error("No se pudo registrar el pago adicional");
+  }
+
+  resultadoFinal = "segundo_pago_revision";
   return;
 }
-
-        const actualizacionPago = await reservas.updateOne(
-          {
-            reservaId,
-            estado: "vendido"
-          },
-          {
-            $addToSet: {
-              pagosAdicionalesIds: String(pago.id)
-            },
-            $set: {
-              fechaSegundoPago: ahora,
-              motivoRevision: "segundo_pago_aprobado"
-            }
-          },
-          { session }
-        );
-
-        if (actualizacionPago.matchedCount !== 1) {
-          throw new Error("No se pudo registrar el pago adicional");
-        }
-
-        resultadoFinal = "segundo_pago_revision";
-        return;
-      }
-
 // 12. Si ya requiere revisión
 
 // Si la reserva ya requiere revisión
 
 if (reserva.estado === "pago_aprobado_revision") {
 
-  // Evitar procesar nuevamente el mismo pago
+  // El pago principal ya está registrado.
+  if (String(reserva.pagoId) === String(pago.id)) {
+    resultadoFinal = "pago_en_revision";
+    return;
+  }
+
+  // Evitar registrar dos veces un pago adicional.
   if (
-    String(reserva.pagoId) === String(pago.id) ||
     (reserva.pagosAdicionalesIds || []).includes(String(pago.id))
   ) {
     resultadoFinal = "pago_en_revision";
@@ -329,6 +356,7 @@ if (reserva.estado === "pago_aprobado_revision") {
     {
       reservaId,
       estado: "pago_aprobado_revision",
+      pagoId: { $ne: String(pago.id) },
       pagosAdicionalesIds: { $ne: String(pago.id) }
     },
     {
@@ -343,7 +371,7 @@ if (reserva.estado === "pago_aprobado_revision") {
     { session }
   );
 
-  if (actualizacionPago.matchedCount !== 1) {
+  if (actualizacionPago.modifiedCount !== 1) {
     throw new Error(
       "No se pudo registrar el pago adicional para revisión"
     );
@@ -360,10 +388,20 @@ if (reserva.estado === "pago_aprobado_revision") {
 // Si el cron ya liberó esta reserva
 if (reserva.estado === "vencida") {
 
+  // Si el pago ya estaba registrado, no duplicarlo.
+  if (
+    String(reserva.pagoId) === String(pago.id) ||
+    (reserva.pagosAdicionalesIds || []).includes(String(pago.id))
+  ) {
+    resultadoFinal = "pago_en_revision";
+    return;
+  }
+
   const actualizacionRevision = await reservas.updateOne(
     {
       reservaId,
-      estado: "vencida"
+      estado: "vencida",
+      pagosAdicionalesIds: { $ne: String(pago.id) }
     },
     {
       $set: {
@@ -377,7 +415,7 @@ if (reserva.estado === "vencida") {
     { session }
   );
 
-  if (actualizacionRevision.matchedCount !== 1) {
+  if (actualizacionRevision.modifiedCount !== 1) {
     throw new Error(
       "No se pudo registrar el pago de una reserva vencida"
     );
@@ -479,65 +517,38 @@ for (const item of reserva.items) {
   const liberacion = await obras.updateOne(
     {
       id,
-      stock: {
-        $type: "number"
-      },
-      stockReservado: {
-        $type: "number"
-      },
-      $expr: {
-        $and: [
-          {
-            $gte: ["$stock", 0]
-          },
-          {
-            $gte: ["$stockReservado", 0]
-          },
-          {
-            $gte: ["$stockReservado", cantidad]
-          },
-          {
-            $lte: ["$stockReservado", "$stock"]
-          }
-        ]
+      stock: { $type: "number" },
+      stockReservado: { $type: "number" },
+
+$expr: {
+  $and: [
+    { $gte: ["$stock", 0] },
+    { $lte: ["$stock", 1000000] },
+    { $gte: ["$stockReservado", cantidad] },
+    { $gte: ["$stockReservado", 0] },
+    { $lte: ["$stockReservado", 1000000] },
+    { $lte: ["$stockReservado", "$stock"] },
+    {
+      $eq: [
+        "$stock",
+        { $trunc: "$stock" }
+      ]
+    },
+    {
+      $eq: [
+        "$stockReservado",
+        { $trunc: "$stockReservado" }
+      ]
+    }
+  ]
+}
+
+    },
+    {
+      $inc: {
+        stockReservado: -cantidad
       }
     },
-    [
-      {
-        $set: {
-          stockReservado: {
-            $subtract: [
-              "$stockReservado",
-              cantidad
-            ]
-          }
-        }
-      },
-      {
-        $set: {
-          estado: {
-            $cond: [
-              {
-                $eq: ["$stock", 0]
-              },
-              "vendido",
-              {
-                $cond: [
-                  {
-                    $gte: [
-                      "$stockReservado",
-                      "$stock"
-                    ]
-                  },
-                  "reservado",
-                  "disponible"
-                ]
-              }
-            ]
-          }
-        }
-      }
-    ],
     { session }
   );
 
@@ -547,7 +558,6 @@ for (const item of reserva.items) {
     );
   }
 }
-
 
 
         const actualizacionRevision = await reservas.updateOne(
@@ -580,11 +590,64 @@ for (const item of reserva.items) {
       const importeEsperado = Number(reserva.total);
       const importePagado = Number(pago.transaction_amount);
 
-    if (
+  
+if (
   !Number.isFinite(importeEsperado) ||
   !Number.isFinite(importePagado) ||
   Math.abs(importeEsperado - importePagado) > 0.001
 ) {
+
+  // Liberar stock reservado sin descontar stock físico
+  for (const item of reserva.items) {
+    const id = Number(item.id);
+    const cantidad = Number(item.cantidad);
+
+    const liberacion = await obras.updateOne(
+      {
+        id,
+        stock: { $type: "number" },
+        stockReservado: { $type: "number" },
+        
+$expr: {
+  $and: [
+    { $gte: ["$stock", 0] },
+    { $lte: ["$stock", 1000000] },
+    { $gte: ["$stockReservado", cantidad] },
+    { $gte: ["$stockReservado", 0] },
+    { $lte: ["$stockReservado", 1000000] },
+    { $lte: ["$stockReservado", "$stock"] },
+    {
+      $eq: [
+        "$stock",
+        { $trunc: "$stock" }
+      ]
+    },
+    {
+      $eq: [
+        "$stockReservado",
+        { $trunc: "$stockReservado" }
+      ]
+    }
+  ]
+}
+
+      },
+      {
+        $inc: {
+          stockReservado: -cantidad
+        }
+      },
+      { session }
+    );
+
+    if (liberacion.modifiedCount !== 1) {
+      throw new Error(
+        `No se pudo liberar stock de la obra ${id}`
+      );
+    }
+  }
+
+  // Marcar reserva para revisión manual
   const actualizacionInconsistente = await reservas.updateOne(
     {
       reservaId,
@@ -603,7 +666,7 @@ for (const item of reserva.items) {
     { session }
   );
 
-  if (actualizacionInconsistente.matchedCount !== 1) {
+  if (actualizacionInconsistente.modifiedCount !== 1) {
     throw new Error(
       "No se pudo registrar el pago inconsistente"
     );
@@ -614,9 +677,11 @@ for (const item of reserva.items) {
 }
 
 
+
       // 15. Descontar stock y liberar stock reservado
   
-// 15. Descontar stock y liberar stock reservado
+
+// 15. Descontar stock físico y liberar stock reservado
 
 for (const item of reserva.items) {
   const id = Number(item.id);
@@ -625,69 +690,38 @@ for (const item of reserva.items) {
   const actualizacionStock = await obras.updateOne(
     {
       id,
-      estado: { $in: ["disponible", "reservado"] },
-      stock: {
-        $type: "number"
-      },
-      stockReservado: {
-        $type: "number"
-      },
+      stock: { $type: "number" },
+      stockReservado: { $type: "number" },
       $expr: {
         $and: [
+          { $gte: ["$stock", cantidad] },
+          { $gte: ["$stockReservado", cantidad] },
+          { $gte: ["$stockReservado", 0] },
+          { $lte: ["$stockReservado", "$stock"] },
+          { $eq: ["$stock", { $trunc: "$stock" }] },
+          { $lte: ["$stock", 1000000] },
+{ $lte: ["$stockReservado", 1000000] },
           {
-            $gte: ["$stock", cantidad]
-          },
-          {
-            $gte: ["$stockReservado", cantidad]
-          },
-          {
-            $gte: ["$stockReservado", 0]
-          },
-          {
-            $lte: ["$stockReservado", "$stock"]
+            $eq: [
+              "$stockReservado",
+              { $trunc: "$stockReservado" }
+            ]
           }
         ]
       }
     },
-    [
-      {
-        $set: {
-          stock: {
-            $subtract: ["$stock", cantidad]
-          },
-          stockReservado: {
-            $subtract: ["$stockReservado", cantidad]
-          }
-        }
-      },
-      {
-        $set: {
-          estado: {
-            $switch: {
-              branches: [
-                {
-                  case: { $lte: ["$stock", 0] },
-                  then: "vendido"
-                },
-                {
-                  case: {
-                    $gte: ["$stockReservado", "$stock"]
-                  },
-                  then: "reservado"
-                }
-              ],
-              default: "disponible"
-            }
-          }
-        }
+    {
+      $inc: {
+        stock: -cantidad,
+        stockReservado: -cantidad
       }
-    ],
+    },
     { session }
   );
 
   if (actualizacionStock.modifiedCount !== 1) {
     throw new Error(
-      `No se pudo descontar el stock del producto ${id}`
+      `No se pudo descontar el stock de la obra ${id}`
     );
   }
 }
@@ -738,8 +772,8 @@ for (const item of reserva.items) {
 
     if (resultadoFinal === "importe_incorrecto") {
       return res.status(200).json({
-        ok: false,
-        mensaje: "Importe incorrecto. Requiere revisión"
+        ok:true,
+        mensaje: "Pago recibido con importe incorrecto. Requiere revisión manual"
       });
     }
 
@@ -784,12 +818,23 @@ if (resultadoFinal === "pago_inconsistente") {
     mensaje: "El pago ya está registrado y requiere revisión manual"
   });
 }
+if (resultadoFinal === "preferencia_pendiente") {
+  console.warn(
+    "La notificación llegó antes de guardar preferenciaId:",
+    reservaId
+  );
 
+  return res.status(500).json({
+    ok: false,
+    mensaje: "Preferencia todavía no registrada. Se necesita reintentar."
+  });
+}
 return res.status(200).json({
   ok: false,
   mensaje: "No se pudo procesar la reserva",
   motivo: resultadoFinal
 });
+
 
   } catch (error) {
     console.error("ERROR EN WEBHOOK:", error);
@@ -949,12 +994,7 @@ app.post("/api/crear-preferencia", async (req, res) => {
             throw new Error(`No existe la obra ${id}`);
           }
 
-          // Verificar estado
- if (obra.estado !== "disponible") {
-  throw new Error(
-    `La obra "${obra.nombre}" no está disponible`
-  );
-}
+
 
           // Calcular precio efectivo
           const precioOriginal = Number(obra.precio);
@@ -990,61 +1030,56 @@ const stockReservado = obra.stockReservado;
           // Reservar únicamente si hay stock disponible
        
 
+// Reservar unidades sin modificar el stock físico
 const resultado = await obras.updateOne(
   {
     id,
-    estado: "disponible",
     stock: { $type: "number" },
     stockReservado: { $type: "number" },
-    $expr: {
-      $and: [
-        {
-          $gte: [
-            { $subtract: ["$stock", "$stockReservado"] },
-            cantidad
-          ]
-        },
-        {
-          $gte: ["$stockReservado", 0]
-        },
-        {
-          $lte: ["$stockReservado", "$stock"]
-        }
-      ]
-    }
-  },
-  [
+   $expr: {
+  $and: [
     {
-      $set: {
-        stockReservado: {
-          $add: ["$stockReservado", cantidad]
-        }
-      }
+      $gte: [
+        { $subtract: ["$stock", "$stockReservado"] },
+        cantidad
+      ]
+    },
+    { $gte: ["$stock", 0] },
+    { $lte: ["$stock", 1000000] },
+    { $gte: ["$stockReservado", 0] },
+    { $lte: ["$stockReservado", "$stock"] },
+    {
+      $eq: [
+        "$stock",
+        { $trunc: "$stock" }
+      ]
     },
     {
-      $set: {
-        estado: {
-          $cond: [
-            {
-              $gte: ["$stockReservado", "$stock"]
-            },
-            "reservado",
-            "disponible"
-          ]
-        }
-      }
+      $eq: [
+        "$stockReservado",
+        { $trunc: "$stockReservado" }
+      ]
     }
-  ],
+  ]
+}
+  },
+  {
+    $inc: {
+      stockReservado: cantidad
+    }
+  },
   { session }
 );
 
+if (resultado.modifiedCount !== 1) {
+  throw new Error(
+    `Stock insuficiente para la obra "${obra.nombre}"`
+  );
+}
 
 
-          if (resultado.modifiedCount !== 1) {
-            throw new Error(
-              `Stock insuficiente o producto no disponible: "${obra.nombre}"`
-            );
-          }
+
+         
 
           subtotal += precio * cantidad;
 
@@ -1166,11 +1201,7 @@ if (actualizacion.modifiedCount !== 1) {
   );
 }
 
-    if (actualizacion.modifiedCount !== 1) {
-      throw new Error(
-        "No se pudo guardar el ID de la preferencia"
-      );
-    }
+   
 
     // 12. Responder al frontend
     return res.json({

@@ -1,4 +1,3 @@
-
 import clientPromise from "./mongodb.js";
 
 export default async function handler(req, res) {
@@ -121,69 +120,57 @@ export default async function handler(req, res) {
             { session }
           );
 
-          if (actualizacionReserva.modifiedCount !== 1) {
-            return;
-          }
-
-          // 6. Liberar las unidades reservadas
-          for (const item of itemsValidados) {
-
-const resultado = await obras.updateOne(
-  {
-    id: item.id,
-    stock: { $type: "number" },
-    stockReservado: { $type: "number" },
-    $expr: {
-      $and: [
-        { $gte: ["$stock", 0] },
-        { $gte: ["$stockReservado", item.cantidad] },
-        { $lte: ["$stockReservado", "$stock"] }
-      ]
-    }
-  },
-  [
-    {
-      $set: {
-        stockReservado: {
-          $subtract: [
-            "$stockReservado",
-            item.cantidad
-          ]
-        }
-      }
-    },
-    {
-      $set: {
-        estado: {
-          $cond: [
-            { $eq: ["$stock", 0] },
-            "vendido",
-            {
-              $cond: [
-                {
-                  $gte: [
-                    "$stockReservado",
-                    "$stock"
-                  ]
-                },
-                "reservado",
-                "disponible"
-              ]
-            }
-          ]
-        }
-      }
-    }
-  ],
-  { session }
-);
-
-if (resultado.modifiedCount !== 1) {
+         if (actualizacionReserva.modifiedCount !== 1) {
   throw new Error(
-    `No se pudo liberar stock de la obra ${item.id}`
+    "No se pudo cambiar el estado de la reserva"
   );
 }
 
+          // 6. Liberar unidades reservadas
+          // No se modifica el stock físico ni el estado de la obra.
+          for (const item of itemsValidados) {
+            const resultado = await obras.updateOne(
+              {
+                id: item.id,
+                stock: {
+                  $type: "number"
+                },
+                stockReservado: {
+                  $type: "number"
+                },
+               $expr: {
+  $and: [
+    { $gte: ["$stock", 0] },
+    { $lte: ["$stock", 1000000] },
+
+    { $gte: ["$stockReservado", item.cantidad] },
+    { $gte: ["$stockReservado", 0] },
+    { $lte: ["$stockReservado", 1000000] },
+
+    { $lte: ["$stockReservado", "$stock"] },
+
+    {
+      $eq: [
+        "$stock",
+        { $trunc: "$stock" }
+      ]
+    },
+    {
+      $eq: [
+        "$stockReservado",
+        { $trunc: "$stockReservado" }
+      ]
+    }
+  ]
+}
+              },
+              {
+                $inc: {
+                  stockReservado: -item.cantidad
+                }
+              },
+              { session }
+            );
 
             if (resultado.modifiedCount !== 1) {
               throw new Error(
@@ -197,7 +184,7 @@ if (resultado.modifiedCount !== 1) {
           liberada = true;
         });
 
-        // 7. Contabilizar únicamente si se confirmó
+        // 7. Contabilizar únicamente si se confirmó la transacción
         if (liberada) {
           reservasLiberadas++;
           unidadesLiberadas += cantidadUnidades;

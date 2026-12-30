@@ -39,6 +39,13 @@ function validarStock(stock) {
     stock <= 1000000
   );
 }
+function validarStockReservado(stockReservado, stock) {
+  return (
+    Number.isSafeInteger(stockReservado) &&
+    stockReservado >= 0 &&
+    stockReservado <= stock
+  );
+}
 // VALIDAR OFERTA
 function validarOferta(oferta, precioOferta, precioOriginal) {
   if (typeof oferta !== "boolean") return false;
@@ -287,17 +294,27 @@ if (req.method === "GET") {
   }
 
 // Aplicar valores predeterminados sin modificar MongoDB
-const obrasConStock = obras.map((obra) => ({
-  ...obra,
-  stock: obra.stock ?? 1,
-  stockReservado: obra.stockReservado ?? 0,
-}));
+const obrasConStock = obras.map((obra) => {
+  const stock = obra.stock;
+  const stockReservado = obra.stockReservado;
+
+  return {
+    ...obra,
+    stock,
+    stockReservado,
+    stockDisponible:
+      Number.isInteger(stock) &&
+      Number.isInteger(stockReservado)
+        ? stock - stockReservado
+        : null
+  };
+});
 
 return res.status(200).json({
   ok: true,
   total: obrasConStock.length,
   obras: obrasConStock,
-  ordenCategorias,
+  ordenCategorias
 });
 }
   
@@ -414,20 +431,21 @@ if (req.body?.accion === "cambiarDestacado") {
   }
 const resultado = await coleccion.updateOne(
   {
-    id: Number(id),
-    estado: "disponible",
+    id: Number(id)
   },
   {
-    $set: { destacado },
+    $set: { destacado }
   }
 );
 
-  if (resultado.matchedCount === 0) {
-    return res.status(404).json({
-      ok: false,
-      mensaje: "No se encontró una obra disponible con ese ID.",
-    });
-  }
+if (resultado.matchedCount === 0) {
+  return res.status(404).json({
+    ok: false,
+    mensaje: "No se encontró la obra con ese ID."
+  });
+}
+
+ 
 
   return res.status(200).json({
     ok: true,
@@ -441,7 +459,6 @@ const resultado = await coleccion.updateOne(
 // POST: AGREGAR STOCK A UNA OBRA
 
 // POST: AGREGAR STOCK A UNA OBRA
-
 if (req.body?.accion === "agregarStock") {
   const { id, cantidad } = req.body;
 
@@ -453,123 +470,87 @@ if (req.body?.accion === "agregarStock") {
   ) {
     return res.status(400).json({
       ok: false,
-      mensaje: "El ID o la cantidad de stock no son válidos.",
+      mensaje: "El ID o la cantidad de stock no son válidos."
     });
   }
 
   const obraId = Number(id);
 
-  const obraActual = await coleccion.findOne({
+ 
+const resultado = await coleccion.updateOne(
+  {
     id: obraId,
-  });
+    stock: { $type: "number" },
+    stockReservado: { $type: "number" },
+    $expr: {
+      $and: [
+        // El stock físico debe ser válido
+        { $gte: ["$stock", 0] },
+        { $lte: ["$stock", 1000000] },
 
-  if (!obraActual) {
-    return res.status(404).json({
-      ok: false,
-      mensaje: "No se encontró la obra.",
-    });
-  }
+        // El stock reservado debe ser válido
+        { $gte: ["$stockReservado", 0] },
+        { $lte: ["$stockReservado", 1000000] },
+        { $lte: ["$stockReservado", "$stock"] },
 
-  // Compatibilidad con obras antiguas
-  const stockActual = obraActual.stock ?? 1;
-  const stockReservado = obraActual.stockReservado ?? 0;
-
-  if (
-    !validarStock(stockActual) ||
-    !validarStock(stockReservado) ||
-    stockReservado > stockActual ||
-    stockActual + cantidad > 1000000
-  ) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: "El stock resultante no es válido.",
-    });
-  }
-
-  // Evitar modificaciones simultáneas
-const filtroStock = {
-  id: obraId,
-  estado: obraActual.estado,
-
-  stock:
-    obraActual.stock === undefined
-      ? { $exists: false }
-      : obraActual.stock,
-
-  stockReservado:
-    obraActual.stockReservado === undefined
-      ? { $exists: false }
-      : obraActual.stockReservado,
-};
-if (obraActual.estado === "reservado") {
-  return res.status(409).json({
-    ok: false,
-    mensaje: "No se puede agregar stock mientras la obra está reservada.",
-  });
-}
-  // Agregar stock y actualizar estado
-  const resultado = await coleccion.updateOne(
-    filtroStock,
-    [
-      {
-        $set: {
-          stock: {
-            $add: [
-              { $ifNull: ["$stock", 1] },
-              cantidad,
-            ],
-          },
-          stockReservado: {
-            $ifNull: ["$stockReservado", 0],
-          },
+        // Ambos valores deben ser números enteros
+        {
+          $eq: [
+            "$stock",
+            { $trunc: "$stock" }
+          ]
         },
-      },
-{
-  $set: {
-    estado: {
-      $switch: {
-        branches: [
-          {
-            case: {
-              $eq: ["$stock", 0],
-            },
-            then: "vendido",
-          },
-          {
-            case: {
-              $gte: ["$stockReservado", "$stock"],
-            },
-            then: "reservado",
-          },
-        ],
-        default: "disponible",
-      },
-    },
-  },
-},
-    ]
-  );
+        {
+          $eq: [
+            "$stockReservado",
+            { $trunc: "$stockReservado" }
+          ]
+        },
 
-  if (resultado.modifiedCount !== 1) {
+        // El nuevo stock no puede superar un millón
+        {
+          $lte: [
+            { $add: ["$stock", cantidad] },
+            1000000
+          ]
+        }
+      ]
+    }
+  },
+  {
+    $inc: {
+      stock: cantidad
+    }
+  }
+);
+
+
+  if (resultado.matchedCount !== 1) {
+    const obra = await coleccion.findOne({ id: obraId });
+
+    if (!obra) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: "No se encontró la obra."
+      });
+    }
+
     return res.status(409).json({
       ok: false,
-      mensaje: "El stock cambió. Volvé a consultar la obra.",
+      mensaje: "No se pudo agregar stock. Verificá los valores actuales."
     });
   }
 
   const obraActualizada = await coleccion.findOne({
-    id: obraId,
+    id: obraId
   });
 
   return res.status(200).json({
     ok: true,
     mensaje: "Stock agregado correctamente.",
-    stockAnterior: stockActual,
-    cantidadAgregada: cantidad,
     stockNuevo: obraActualizada.stock,
     stockReservado: obraActualizada.stockReservado,
-    estado: obraActualizada.estado,
-    producto: obraActualizada,
+    producto: obraActualizada
   });
 }
 
@@ -806,7 +787,7 @@ destacado,
     valor: item.valor.trim(),
   })),
 
-  estado: "disponible",
+ 
   fechaCreacion: new Date(),
 };
 
@@ -820,9 +801,7 @@ destacado,
     }
 
     // PUT: EDITAR OBRA
- 
-   
-if (req.method === "PUT") {
+ if (req.method === "PUT") {
   const {
     id,
     nombre,
@@ -835,7 +814,7 @@ if (req.method === "PUT") {
     caracteristicas = [],
     oferta = false,
     precioOferta = null,
-    destacado = false,
+    destacado = false
   } = req.body || {};
 
   if (
@@ -858,7 +837,7 @@ if (req.method === "PUT") {
   ) {
     return res.status(400).json({
       ok: false,
-      mensaje: "Los datos de la obra no son válidos",
+      mensaje: "Los datos de la obra no son válidos"
     });
   }
 
@@ -869,163 +848,92 @@ if (req.method === "PUT") {
     categoria
   );
 
-  const obraActual = await coleccion.findOne({
-    id: obraId,
-  });
-
-  if (!obraActual) {
-    return res.status(404).json({
-      ok: false,
-      mensaje: "Obra no encontrada",
-    });
-  }
-
-  const stockActual = obraActual.stock ?? 1;
-  const stockReservadoActual =
-    obraActual.stockReservado ?? 0;
-
-  if (
-    !validarStock(stockActual) ||
-    !validarStock(stockReservadoActual) ||
-    stock < stockReservadoActual
-  ) {
-    return res.status(400).json({
-      ok: false,
-      mensaje: `No podés establecer un stock inferior a las ${stockReservadoActual} unidades reservadas.`,
-    });
-  }
-
-  // 1. Editar obra disponible.
-  // La condición de stock reservado se comprueba
-  // directamente en MongoDB para evitar cambios simultáneos.
-
-const resultadoDisponible = await coleccion.updateOne(
+const resultado = await coleccion.updateOne(
   {
     id: obraId,
-    estado: "disponible",
+    stock: { $type: "number" },
+    stockReservado: { $type: "number" },
     $expr: {
-      $lte: [
+      $and: [
+        { $gte: ["$stock", 0] },
+        { $gte: ["$stockReservado", 0] },
+        { $lte: ["$stockReservado", stock] },
+        { $lte: ["$stockReservado", "$stock"] },
+        { $eq: ["$stock", { $trunc: "$stock" }] },
+        { $lte: ["$stock", 1000000] },
+{ $lte: ["$stockReservado", 1000000] },
         {
-          $ifNull: ["$stockReservado", 0]
-        },
-        stock
+          $eq: [
+            "$stockReservado",
+            { $trunc: "$stockReservado" }
+          ]
+        }
       ]
     }
   },
-  [
-    {
-      $set: {
-        nombre: nombre.trim(),
-        precio,
-        stock,
-        descripcion: descripcion.trim(),
-        imagenes: imagenes.map(url => url.trim()),
-        descripcionLarga: descripcionLarga.trim(),
-        categoria: categoriaFinal,
-        oferta,
-        precioOferta: oferta ? precioOferta : null,
-        destacado,
-        caracteristicas: caracteristicas.map(item => ({
-          nombre: item.nombre.trim(),
-          valor: item.valor.trim(),
-        })),
-      },
-    },
-   {
-  $set: {
-    estado: {
-      $switch: {
-        branches: [
-          {
-            case: {
-              $eq: ["$stock", 0],
-            },
-            then: "vendido",
-          },
-          {
-            case: {
-              $gte: [
-                "$stockReservado",
-                "$stock",
-              ],
-            },
-            then: "reservado",
-          },
-        ],
-        default: "disponible",
-      },
-    },
-  },
-},
-  ]
+  {
+    $set: {
+      nombre: nombre.trim(),
+      precio,
+      stock,
+      descripcion: descripcion.trim(),
+      descripcionLarga: descripcionLarga.trim(),
+      imagenes: imagenes.map(url => url.trim()),
+      categoria: categoriaFinal,
+      oferta,
+      precioOferta: oferta ? precioOferta : null,
+      destacado,
+      caracteristicas: caracteristicas.map(item => ({
+        nombre: item.nombre.trim(),
+        valor: item.valor.trim()
+      }))
+    }
+  }
 );
 
-  if (!resultadoDisponible.matchedCount) {
-
-    const obraVerificada = await coleccion.findOne({
-      id: obraId,
+  if (resultado.matchedCount !== 1) {
+    const obraExistente = await coleccion.findOne({
+      id: obraId
     });
 
-    if (!obraVerificada) {
+    if (!obraExistente) {
       return res.status(404).json({
         ok: false,
-        mensaje: "Obra no encontrada",
+        mensaje: "Obra no encontrada"
       });
     }
 
-    // Si sigue disponible, pero cambió el stock reservado,
-    // no aplicar una edición parcial.
+    const reservadas = obraExistente.stockReservado;
 
-    if (obraVerificada.estado === "disponible") {
+    if (
+      Number.isSafeInteger(reservadas) &&
+      stock < reservadas
+    ) {
       return res.status(409).json({
         ok: false,
-        mensaje: "El stock reservado cambió. Volvé a consultar la obra.",
+        mensaje:
+          `No podés establecer un stock inferior a las ${reservadas} unidades reservadas.`
       });
     }
 
-    // 2. En obras reservadas o vendidas,
-    // permitir únicamente cambios descriptivos.
-
-    const resultadoProtegido = await coleccion.updateOne(
-      {
-        id: obraId,
-        estado: {
-          $in: ["reservado", "vendido"],
-        },
-      },
-      {
-        $set: {
-          nombre: nombre.trim(),
-          descripcion: descripcion.trim(),
-          descripcionLarga: descripcionLarga.trim(),
-          imagenes: imagenes.map(url => url.trim()),
-          categoria: categoriaFinal,
-          caracteristicas: caracteristicas.map(item => ({
-            nombre: item.nombre.trim(),
-            valor: item.valor.trim(),
-          })),
-        },
-      }
-    );
-
-    if (!resultadoProtegido.matchedCount) {
-      return res.status(409).json({
-        ok: false,
-        mensaje: "No se puede modificar esta obra por su estado actual",
-      });
-    }
+    return res.status(409).json({
+      ok: false,
+      mensaje:
+        "El stock cambió o los datos de inventario no son válidos. Volvé a consultar la obra."
+    });
   }
 
   const obraActualizada = await coleccion.findOne({
-    id: obraId,
+    id: obraId
   });
 
   return res.status(200).json({
     ok: true,
     mensaje: "Obra actualizada correctamente",
-    producto: obraActualizada,
+    producto: obraActualizada
   });
 }
+
 
    
 
@@ -1041,46 +949,40 @@ if (req.method === "DELETE") {
   if (!validarId(id)) {
     return res.status(400).json({
       ok: false,
-      mensaje: "ID inválido",
+      mensaje: "ID inválido"
     });
   }
 
   const obraId = Number(id);
 
-const resultado = await coleccion.deleteOne({
+ const resultado = await coleccion.deleteOne({
   id: obraId,
-  estado: {
-    $nin: ["reservado", "vendido"]
-  },
-  $expr: {
-    $eq: [
-      { $ifNull: ["$stockReservado", 0] },
-      0,
-    ],
-  },
-});
+  stockReservado: 0,
+  stock: { $type: "number" }
+})
 
-  if (!resultado.deletedCount) {
+  if (resultado.deletedCount !== 1) {
     const existe = await coleccion.findOne({
-      id: obraId,
+      id: obraId
     });
 
     if (!existe) {
       return res.status(404).json({
         ok: false,
-        mensaje: "Obra no encontrada",
+        mensaje: "Obra no encontrada"
       });
     }
 
     return res.status(409).json({
       ok: false,
-      mensaje: "No se puede eliminar una obra que tiene unidades reservadas.",
+      mensaje:
+        "No se puede eliminar una obra que tiene unidades reservadas."
     });
   }
 
   return res.status(200).json({
     ok: true,
-    mensaje: "Obra eliminada correctamente",
+    mensaje: "Obra eliminada correctamente"
   });
 }
 
