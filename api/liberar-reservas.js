@@ -127,39 +127,63 @@ export default async function handler(req, res) {
 
           // 6. Liberar las unidades reservadas
           for (const item of itemsValidados) {
-          const resultado = await obras.updateOne(
+
+const resultado = await obras.updateOne(
   {
     id: item.id,
-    stock: {
-      $type: "number"
-    },
-    stockReservado: {
-      $type: "number"
-    },
+    stock: { $type: "number" },
+    stockReservado: { $type: "number" },
     $expr: {
       $and: [
-        {
-          $gte: [
-            "$stockReservado",
-            item.cantidad
-          ]
-        },
-        {
-          $lte: [
-            "$stockReservado",
-            "$stock"
-          ]
-        }
+        { $gte: ["$stock", 0] },
+        { $gte: ["$stockReservado", item.cantidad] },
+        { $lte: ["$stockReservado", "$stock"] }
       ]
     }
   },
-  {
-    $inc: {
-      stockReservado: -item.cantidad
+  [
+    {
+      $set: {
+        stockReservado: {
+          $subtract: [
+            "$stockReservado",
+            item.cantidad
+          ]
+        }
+      }
+    },
+    {
+      $set: {
+        estado: {
+          $cond: [
+            { $eq: ["$stock", 0] },
+            "vendido",
+            {
+              $cond: [
+                {
+                  $gte: [
+                    "$stockReservado",
+                    "$stock"
+                  ]
+                },
+                "reservado",
+                "disponible"
+              ]
+            }
+          ]
+        }
+      }
     }
-  },
+  ],
   { session }
 );
+
+if (resultado.modifiedCount !== 1) {
+  throw new Error(
+    `No se pudo liberar stock de la obra ${item.id}`
+  );
+}
+
 
             if (resultado.modifiedCount !== 1) {
               throw new Error(

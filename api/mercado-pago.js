@@ -254,7 +254,7 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
 
     // 10. Procesar todo dentro de una transacción
     await session.withTransaction(async () => {
-resultadoFinal = "sin_procesar";
+      resultadoFinal = "sin_procesar";
       const reserva = await reservas.findOne(
         { reservaId },
         { session }
@@ -264,26 +264,103 @@ resultadoFinal = "sin_procesar";
         resultadoFinal = "reserva_inexistente";
         return;
       }
-
+// Verificar que el pago corresponda a la preferencia
+if (
+  !reserva.preferenciaId ||
+  !pago.preference_id ||
+  String(reserva.preferenciaId) !== String(pago.preference_id)
+) {
+  resultadoFinal = "preferencia_incorrecta";
+  return;
+}
+      // 11. Evitar descuentos duplicados
       // 11. Evitar descuentos duplicados
       if (reserva.estado === "vendido") {
-        resultadoFinal =
-          String(reserva.pagoId) === String(pago.id)
-            ? "ya_procesado"
-            : "reserva_ya_pagada";
 
+       if (
+  String(reserva.pagoId) === String(pago.id) ||
+  (reserva.pagosAdicionalesIds || []).includes(String(pago.id))
+) {
+  resultadoFinal = "ya_procesado";
+  return;
+}
+
+        const actualizacionPago = await reservas.updateOne(
+          {
+            reservaId,
+            estado: "vendido"
+          },
+          {
+            $addToSet: {
+              pagosAdicionalesIds: String(pago.id)
+            },
+            $set: {
+              fechaSegundoPago: ahora,
+              motivoRevision: "segundo_pago_aprobado"
+            }
+          },
+          { session }
+        );
+
+        if (actualizacionPago.matchedCount !== 1) {
+          throw new Error("No se pudo registrar el pago adicional");
+        }
+
+        resultadoFinal = "segundo_pago_revision";
         return;
       }
 
-      // Si ya requiere revisión, no volver a procesar
-      if (reserva.estado === "pago_aprobado_revision") {
-        resultadoFinal = "pago_en_revision";
-        return;
+// 12. Si ya requiere revisión
+
+// Si la reserva ya requiere revisión
+
+if (reserva.estado === "pago_aprobado_revision") {
+
+  // Evitar procesar nuevamente el mismo pago
+  if (
+    String(reserva.pagoId) === String(pago.id) ||
+    (reserva.pagosAdicionalesIds || []).includes(String(pago.id))
+  ) {
+    resultadoFinal = "pago_en_revision";
+    return;
+  }
+
+  const actualizacionPago = await reservas.updateOne(
+    {
+      reservaId,
+      estado: "pago_aprobado_revision",
+      pagosAdicionalesIds: { $ne: String(pago.id) }
+    },
+    {
+      $addToSet: {
+        pagosAdicionalesIds: String(pago.id)
+      },
+      $set: {
+        fechaSegundoPago: ahora,
+        motivoRevision: "pago_adicional_aprobado"
       }
+    },
+    { session }
+  );
+
+  if (actualizacionPago.matchedCount !== 1) {
+    throw new Error(
+      "No se pudo registrar el pago adicional para revisión"
+    );
+  }
+
+  resultadoFinal = "segundo_pago_revision";
+  return;
+}
+
+
       // Si el cron ya liberó esta reserva
+// Si el cron ya liberó esta reserva
+
+// Si el cron ya liberó esta reserva
 if (reserva.estado === "vencida") {
 
-  await reservas.updateOne(
+  const actualizacionRevision = await reservas.updateOne(
     {
       reservaId,
       estado: "vencida"
@@ -292,16 +369,61 @@ if (reserva.estado === "vencida") {
       $set: {
         estado: "pago_aprobado_revision",
         pagoId: String(pago.id),
-        fechaRevision: ahora
+        fechaRevision: ahora,
+        motivoRevision: "reserva_vencida",
+        importePagado: Number(pago.transaction_amount)
       }
     },
     { session }
   );
 
+  if (actualizacionRevision.matchedCount !== 1) {
+    throw new Error(
+      "No se pudo registrar el pago de una reserva vencida"
+    );
+  }
+
   resultadoFinal = "reserva_vencida";
   return;
 }
 
+if (reserva.estado === "pago_inconsistente") {
+
+  if (
+    String(reserva.pagoId) === String(pago.id) ||
+    (reserva.pagosAdicionalesIds || []).includes(String(pago.id))
+  ) {
+    resultadoFinal = "pago_inconsistente";
+    return;
+  }
+
+  const actualizacionPago = await reservas.updateOne(
+    {
+      reservaId,
+      estado: "pago_inconsistente",
+      pagosAdicionalesIds: { $ne: String(pago.id) }
+    },
+    {
+      $addToSet: {
+        pagosAdicionalesIds: String(pago.id)
+      },
+      $set: {
+        fechaSegundoPago: ahora,
+        motivoRevision: "pago_adicional_con_importe_incorrecto"
+      }
+    },
+    { session }
+  );
+
+  if (actualizacionPago.matchedCount !== 1) {
+    throw new Error(
+      "No se pudo registrar el pago adicional"
+    );
+  }
+
+  resultadoFinal = "segundo_pago_revision";
+  return;
+}
       if (reserva.estado !== "pendiente") {
         resultadoFinal = "reserva_no_pendiente";
         return;
@@ -348,34 +470,85 @@ if (reserva.estado === "vencida") {
         fechaVencimiento <= ahora
       ) {
         // Liberar unidades reservadas sin descontar stock físico
-        for (const item of reserva.items) {
-          const id = Number(item.id);
-          const cantidad = Number(item.cantidad);
+       // Liberar unidades reservadas sin descontar stock físico
 
-          const liberacion = await obras.updateOne(
-            {
-              id,
-              $expr: {
-                $gte: [
-                  { $ifNull: ["$stockReservado", 0] },
-                  cantidad
-                ]
-              }
-            },
-            {
-              $inc: {
-                stockReservado: -cantidad
-              }
-            },
-            { session }
-          );
+for (const item of reserva.items) {
+  const id = Number(item.id);
+  const cantidad = Number(item.cantidad);
 
-          if (liberacion.modifiedCount !== 1) {
-            throw new Error(
-              `No se pudo liberar el stock reservado de la obra ${id}`
-            );
+  const liberacion = await obras.updateOne(
+    {
+      id,
+      stock: {
+        $type: "number"
+      },
+      stockReservado: {
+        $type: "number"
+      },
+      $expr: {
+        $and: [
+          {
+            $gte: ["$stock", 0]
+          },
+          {
+            $gte: ["$stockReservado", 0]
+          },
+          {
+            $gte: ["$stockReservado", cantidad]
+          },
+          {
+            $lte: ["$stockReservado", "$stock"]
+          }
+        ]
+      }
+    },
+    [
+      {
+        $set: {
+          stockReservado: {
+            $subtract: [
+              "$stockReservado",
+              cantidad
+            ]
           }
         }
+      },
+      {
+        $set: {
+          estado: {
+            $cond: [
+              {
+                $eq: ["$stock", 0]
+              },
+              "vendido",
+              {
+                $cond: [
+                  {
+                    $gte: [
+                      "$stockReservado",
+                      "$stock"
+                    ]
+                  },
+                  "reservado",
+                  "disponible"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    { session }
+  );
+
+  if (liberacion.modifiedCount !== 1) {
+    throw new Error(
+      `No se pudo liberar el stock reservado de la obra ${id}`
+    );
+  }
+}
+
+
 
         const actualizacionRevision = await reservas.updateOne(
           {
@@ -407,32 +580,38 @@ if (reserva.estado === "vencida") {
       const importeEsperado = Number(reserva.total);
       const importePagado = Number(pago.transaction_amount);
 
-      if (
-        !Number.isFinite(importeEsperado) ||
-        !Number.isFinite(importePagado) ||
-        Math.abs(importeEsperado - importePagado) > 0.001
-      ) {
-        await reservas.updateOne(
-          {
-            reservaId,
-            estado: "pendiente"
-          },
-          {
-            $set: {
-              estado: "pago_inconsistente",
-              pagoId: String(pago.id),
-              fechaRevision: ahora,
-              motivoRevision: "importe_incorrecto",
-              importeEsperado,
-              importePagado
-            }
-          },
-          { session }
-        );
-
-        resultadoFinal = "importe_incorrecto";
-        return;
+    if (
+  !Number.isFinite(importeEsperado) ||
+  !Number.isFinite(importePagado) ||
+  Math.abs(importeEsperado - importePagado) > 0.001
+) {
+  const actualizacionInconsistente = await reservas.updateOne(
+    {
+      reservaId,
+      estado: "pendiente"
+    },
+    {
+      $set: {
+        estado: "pago_inconsistente",
+        pagoId: String(pago.id),
+        fechaRevision: ahora,
+        motivoRevision: "importe_incorrecto",
+        importeEsperado,
+        importePagado
       }
+    },
+    { session }
+  );
+
+  if (actualizacionInconsistente.matchedCount !== 1) {
+    throw new Error(
+      "No se pudo registrar el pago inconsistente"
+    );
+  }
+
+  resultadoFinal = "importe_incorrecto";
+  return;
+}
 
 
       // 15. Descontar stock y liberar stock reservado
@@ -444,24 +623,32 @@ for (const item of reserva.items) {
   const cantidad = Number(item.cantidad);
 
   const actualizacionStock = await obras.updateOne(
- {
-  id,
-  estado: "disponible",
-  stock: {
-    $type: "number",
-    $gte: cantidad
-  },
-  stockReservado: {
-    $type: "number",
-    $gte: cantidad
-  },
-  $expr: {
-    $lte: [
-      "$stockReservado",
-      "$stock"
-    ]
-  }
-},
+    {
+      id,
+      estado: { $in: ["disponible", "reservado"] },
+      stock: {
+        $type: "number"
+      },
+      stockReservado: {
+        $type: "number"
+      },
+      $expr: {
+        $and: [
+          {
+            $gte: ["$stock", cantidad]
+          },
+          {
+            $gte: ["$stockReservado", cantidad]
+          },
+          {
+            $gte: ["$stockReservado", 0]
+          },
+          {
+            $lte: ["$stockReservado", "$stock"]
+          }
+        ]
+      }
+    },
     [
       {
         $set: {
@@ -476,11 +663,21 @@ for (const item of reserva.items) {
       {
         $set: {
           estado: {
-            $cond: [
-              { $lte: ["$stock", 0] },
-              "vendido",
-              "disponible"
-            ]
+            $switch: {
+              branches: [
+                {
+                  case: { $lte: ["$stock", 0] },
+                  then: "vendido"
+                },
+                {
+                  case: {
+                    $gte: ["$stockReservado", "$stock"]
+                  },
+                  then: "reservado"
+                }
+              ],
+              default: "disponible"
+            }
           }
         }
       }
@@ -494,6 +691,7 @@ for (const item of reserva.items) {
     );
   }
 }
+
 
 
       // 16. Marcar reserva como vendida
@@ -522,7 +720,7 @@ for (const item of reserva.items) {
     });
 
     // 17. Responder según el resultado
-    if (resultadoFinal === "venta_completada") {
+        if (resultadoFinal === "venta_completada") {
       console.log("Venta confirmada:", reservaId);
 
       return res.status(200).json({
@@ -566,11 +764,32 @@ for (const item of reserva.items) {
       });
     }
 
-    return res.status(200).json({
-      ok: false,
-      mensaje: "No se pudo procesar la reserva",
-      motivo: resultadoFinal
-    });
+    if (resultadoFinal === "preferencia_incorrecta") {
+      return res.status(200).json({
+        ok: false,
+        mensaje: "El pago no corresponde a la preferencia de la reserva"
+      });
+    }
+
+if (resultadoFinal === "segundo_pago_revision") {
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Pago adicional detectado. Requiere revisión manual"
+  });
+}
+
+if (resultadoFinal === "pago_inconsistente") {
+  return res.status(200).json({
+    ok: false,
+    mensaje: "El pago ya está registrado y requiere revisión manual"
+  });
+}
+
+return res.status(200).json({
+  ok: false,
+  mensaje: "No se pudo procesar la reserva",
+  motivo: resultadoFinal
+});
 
   } catch (error) {
     console.error("ERROR EN WEBHOOK:", error);
@@ -751,8 +970,8 @@ app.post("/api/crear-preferencia", async (req, res) => {
             ? precioOferta
             : precioOriginal;
 
- const stock = obra.stock;
-const stockReservado = obra.stockReservado ?? 0;
+const stock = obra.stock;
+const stockReservado = obra.stockReservado;
 
           if (
             !Number.isSafeInteger(precio) ||
@@ -770,35 +989,26 @@ const stockReservado = obra.stockReservado ?? 0;
 
           // Reservar únicamente si hay stock disponible
        
+
 const resultado = await obras.updateOne(
   {
     id,
     estado: "disponible",
     stock: { $type: "number" },
+    stockReservado: { $type: "number" },
     $expr: {
       $and: [
         {
           $gte: [
-            {
-              $subtract: [
-                "$stock",
-                { $ifNull: ["$stockReservado", 0] }
-              ]
-            },
+            { $subtract: ["$stock", "$stockReservado"] },
             cantidad
           ]
         },
         {
-          $gte: [
-            { $ifNull: ["$stockReservado", 0] },
-            0
-          ]
+          $gte: ["$stockReservado", 0]
         },
         {
-          $lte: [
-            { $ifNull: ["$stockReservado", 0] },
-            "$stock"
-          ]
+          $lte: ["$stockReservado", "$stock"]
         }
       ]
     }
@@ -807,9 +1017,19 @@ const resultado = await obras.updateOne(
     {
       $set: {
         stockReservado: {
-          $add: [
-            { $ifNull: ["$stockReservado", 0] },
-            cantidad
+          $add: ["$stockReservado", cantidad]
+        }
+      }
+    },
+    {
+      $set: {
+        estado: {
+          $cond: [
+            {
+              $gte: ["$stockReservado", "$stock"]
+            },
+            "reservado",
+            "disponible"
           ]
         }
       }
@@ -817,6 +1037,7 @@ const resultado = await obras.updateOne(
   ],
   { session }
 );
+
 
 
           if (resultado.modifiedCount !== 1) {
@@ -924,16 +1145,26 @@ const resultado = await obras.updateOne(
     });
 
     // 11. Guardar ID de preferencia
-  const actualizacion = await reservas.updateOne(
+const actualizacion = await reservas.updateOne(
   {
-    reservaId
+    reservaId,
+    estado: "pendiente",
+    reservaHasta: {
+      $gt: new Date()
+    }
   },
-      {
-        $set: {
-          preferenciaId: String(resultado.id)
-        }
-      }
-    );
+  {
+    $set: {
+      preferenciaId: String(resultado.id)
+    }
+  }
+);
+
+if (actualizacion.modifiedCount !== 1) {
+  throw new Error(
+    "La reserva venció o dejó de estar pendiente antes de guardar la preferencia"
+  );
+}
 
     if (actualizacion.modifiedCount !== 1) {
       throw new Error(
@@ -982,7 +1213,7 @@ const resultado = await obras.updateOne(
       }
     }
 
-    return res.status(400).json({
+    return res.status(500).json({
       ok: false,
       mensaje:
         "No se pudo confirmar la creación del pago. La reserva quedará protegida temporalmente."

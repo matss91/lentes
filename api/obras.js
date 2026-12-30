@@ -412,18 +412,15 @@ if (req.body?.accion === "cambiarDestacado") {
       mensaje: "Los datos para cambiar el destacado no son válidos.",
     });
   }
-
-  const resultado = await coleccion.updateOne(
-    {
-      id: Number(id),
-      estado: "disponible",
-    },
-    {
-      $set: {
-        destacado,
-      },
-    }
-  );
+const resultado = await coleccion.updateOne(
+  {
+    id: Number(id),
+    estado: "disponible",
+  },
+  {
+    $set: { destacado },
+  }
+);
 
   if (resultado.matchedCount === 0) {
     return res.status(404).json({
@@ -527,17 +524,29 @@ if (obraActual.estado === "reservado") {
           },
         },
       },
-      {
-        $set: {
-          estado: {
-            $cond: [
-              { $gt: ["$stock", 0] },
-              "disponible",
-              "vendido",
-            ],
+{
+  $set: {
+    estado: {
+      $switch: {
+        branches: [
+          {
+            case: {
+              $eq: ["$stock", 0],
+            },
+            then: "vendido",
           },
-        },
+          {
+            case: {
+              $gte: ["$stockReservado", "$stock"],
+            },
+            then: "reservado",
+          },
+        ],
+        default: "disponible",
       },
+    },
+  },
+},
     ]
   );
 
@@ -922,17 +931,32 @@ const resultadoDisponible = await coleccion.updateOne(
         })),
       },
     },
-    {
-      $set: {
-        estado: {
-          $cond: [
-            { $gt: ["$stock", 0] },
-            "disponible",
-            "vendido",
-          ],
-        },
+   {
+  $set: {
+    estado: {
+      $switch: {
+        branches: [
+          {
+            case: {
+              $eq: ["$stock", 0],
+            },
+            then: "vendido",
+          },
+          {
+            case: {
+              $gte: [
+                "$stockReservado",
+                "$stock",
+              ],
+            },
+            then: "reservado",
+          },
+        ],
+        default: "disponible",
       },
     },
+  },
+},
   ]
 );
 
