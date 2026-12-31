@@ -9,6 +9,8 @@ function ProductoForm({
   setNombre,
   precio,
   setPrecio,
+    stock,
+  setStock,
   descripcion,
   setDescripcion,
   descripcionLarga,
@@ -291,7 +293,24 @@ function ProductoForm({
                 disabled={cargando}
               />
             </div>
+<div className="adminCampoDetalle">
+  <label>Stock disponible</label>
 
+  <input
+    type="number"
+    value={stock}
+    onChange={(e) => setStock(e.target.value)}
+    placeholder="Ej: 5"
+    min="0"
+    step="1"
+    required
+    disabled={cargando}
+  />
+
+  <small>
+    Cantidad total de unidades físicas de esta obra.
+  </small>
+</div>
 <div className="adminSeccionComercial">
 
   <h3>Promoción y destacados</h3>

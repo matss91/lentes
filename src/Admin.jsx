@@ -21,7 +21,7 @@ function Admin({
   const [descripcionLarga, setDescripcionLarga] = useState("");
   const [imagenes, setImagenes] = useState([null]);
   const [imagenesExistentes, setImagenesExistentes] = useState([]);
-
+const [stock, setStock] = useState("1");
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
@@ -143,6 +143,7 @@ const categoriasExistentes = [
     setOferta(false);
 setPrecioOferta("");
 setDestacado(false);
+setStock("1");
   }
 
   function abrirNuevoProducto() {
@@ -161,6 +162,7 @@ setDestacado(false);
     setEditandoId(producto.id);
     setNombre(producto.nombre);
     setPrecio(producto.precio);
+    setStock(String(producto.stock ?? 0));
     setOferta(producto.oferta === true);
 setPrecioOferta(
   producto.precioOferta != null
@@ -262,7 +264,22 @@ setDestacado(producto.destacado === true);
 
     return categoriaFinal;
   }
+function validarStock() {
+  const cantidad = Number(stock);
 
+  if (
+    stock === "" ||
+    !Number.isSafeInteger(cantidad) ||
+    cantidad < 0 ||
+    cantidad > 1000000
+  ) {
+    throw new Error(
+      "El stock debe ser un número entero entre 0 y 1.000.000."
+    );
+  }
+
+  return cantidad;
+}
   async function agregarProducto(e) {
     e.preventDefault();
 
@@ -326,7 +343,7 @@ if (oferta) {
     );
   }
 }
-
+const stockObra = validarStock();
 
   const producto = {
   nombre: nombre.trim(),
@@ -339,6 +356,7 @@ if (oferta) {
   descripcionLarga: descripcionLarga.trim(),
   imagenes: urlsImagenes,
   caracteristicas: caracteristicasObra,
+  stock: stockObra,
 };
 
       setMensaje("Guardando producto...");
@@ -410,7 +428,24 @@ if (oferta) {
       if (!productoOriginal) {
         throw new Error("No se encontró el producto.");
       }
+const stockObra = validarStock();
 
+const reservadoActual = Number(
+  productoOriginal.stockReservado ?? 0
+);
+
+if (
+  !Number.isInteger(reservadoActual) ||
+  reservadoActual < 0
+) {
+  throw new Error("El stock reservado no es válido.");
+}
+
+if (stockObra < reservadoActual) {
+  throw new Error(
+    `No podés establecer un stock inferior a las ${reservadoActual} unidades reservadas.`
+  );
+}
       let urlsImagenes = [...imagenesExistentes];
 
       const archivos = imagenes.filter(Boolean);
@@ -465,6 +500,7 @@ if (oferta) {
   descripcionLarga: descripcionLarga.trim(),
   imagenes: urlsImagenes,
   caracteristicas: caracteristicasObra,
+  stock: stockObra,
 };
 
       setMensaje("Guardando cambios...");
@@ -624,6 +660,65 @@ if (oferta) {
       setCargando(false);
     }
   }
+  async function agregarStock(producto, cantidad) {
+  if (cargando) return;
+
+  const token = sessionStorage.getItem("adminToken");
+
+  if (!token) {
+    setMensaje("No hay sesión de administrador.");
+    return;
+  }
+
+  const unidades = Number(cantidad);
+
+  if (
+    !Number.isSafeInteger(unidades) ||
+    unidades < 1 ||
+    unidades > 1000000
+  ) {
+    setMensaje("La cantidad ingresada no es válida.");
+    return;
+  }
+
+  setCargando(true);
+  setMensaje("Agregando unidades al inventario...");
+
+  try {
+    const respuesta = await fetch(`${API_URL}/api/obras`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        accion: "agregarStock",
+        id: producto.id,
+        cantidad: unidades,
+      }),
+    });
+
+    const data = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(
+        data.mensaje || "No se pudo agregar stock."
+      );
+    }
+
+    await cargarProductos();
+
+    setMensaje(
+      `Se agregaron ${unidades} unidades a ${producto.nombre}.`
+    );
+
+  } catch (error) {
+    console.error("Error agregando stock:", error);
+    setMensaje(error.message);
+  } finally {
+    setCargando(false);
+  }
+}
 async function moverCategoria(cat, direccion) {
   if (cargando) return;
 
@@ -848,6 +943,8 @@ async function moverCategoria(cat, direccion) {
     setNombre={setNombre}
     precio={precio}
     setPrecio={setPrecio}
+    stock={stock}
+setStock={setStock}
     oferta={oferta}
 setOferta={setOferta}
 precioOferta={precioOferta}
@@ -893,6 +990,7 @@ setDestacado={setDestacado}
     onEditar={editarProducto}
     onEliminar={eliminarProducto}
     onCambiarDestacado={cambiarDestacado}
+    onAgregarStock={agregarStock}
   />
 )}
 {/* ADMINISTRAR SECCIONES */}

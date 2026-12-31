@@ -1,6 +1,6 @@
 
 import clientPromise from "./mongodb.js";
-
+import { randomUUID } from "node:crypto";
 import verificarAdmin from "./verificar-admin.js";
 
 // DOMINIOS AUTORIZADOS
@@ -239,6 +239,7 @@ export default async function handler(req, res) {
     const coleccion = db.collection("obras");
     const contadores = db.collection("contadores");
 const configuracion = db.collection("configuracion");
+const reservas = db.collection("reservas");
     // GET: CARGAR OBRAS Y ORDEN DE CATEGORÍAS
 if (req.method === "GET") {
   const obras = await coleccion
