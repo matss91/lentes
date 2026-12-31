@@ -3,6 +3,7 @@ function AdminMenu({
   onAgregarProducto,
   onAbrirProductos,
   onAbrirCategorias,
+  onAbrirStock,
   onCambiarPassword,
   mensaje,
 }) {
@@ -39,6 +40,14 @@ function AdminMenu({
           className="adminMenuBoton"
         >
           Administrar secciones
+        </button>
+
+        <button
+          type="button"
+          onClick={onAbrirStock}
+          className="adminMenuBoton"
+        >
+          Administrar stock
         </button>
 
         <button

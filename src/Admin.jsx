@@ -4,7 +4,7 @@ import AdminMenu from "./components/admin/AdminMenu";
 import ProductoForm from "./components/admin/ProductoForm";
 import ProductosLista from "./components/admin/ProductosLista";
 import CategoriasAdmin from "./components/admin/CategoriasAdmin";
-
+import StockAdmin from "./components/admin/StockAdmin";
 const API_URL = import.meta.env.VITE_API_URL;
 
 function Admin({
@@ -925,6 +925,10 @@ async function moverCategoria(cat, direccion) {
   <AdminMenu
     onAgregarProducto={abrirNuevoProducto}
     onAbrirProductos={abrirProductos}
+    onAbrirStock={() => {
+  setMensaje("");
+  setVista("stock");
+}}
     onAbrirCategorias={() => {
       setMensaje("");
       setVista("categorias");
@@ -994,7 +998,15 @@ setDestacado={setDestacado}
   />
 )}
 {/* ADMINISTRAR SECCIONES */}
-
+{vista === "stock" && (
+  <StockAdmin
+    productos={productos}
+    cargando={cargando}
+    mensaje={mensaje}
+    onVolverAlMenu={volverAlMenu}
+    onAgregarStock={agregarStock}
+  />
+)}
 {vista === "categorias" && (
  <CategoriasAdmin
   categoriasExistentes={categoriasExistentes}

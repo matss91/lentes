@@ -250,3 +250,55 @@
 }
 
 
+
+.stockAdmin {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.stockAdminLista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.stockAdminProducto {
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: white;
+}
+
+.stockAdminProducto h3 {
+  margin-top: 0;
+}
+
+.stockAdminDatos p {
+  margin: 10px 0;
+}
+
+.stockAdminAgregar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  align-items: center;
+}
+
+.stockAdminAgregar input {
+  width: 90px;
+  padding: 10px;
+}
+
+.stockAdminAgregar button {
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .stockAdminLista {
+    grid-template-columns: 1fr;
+  }
+}
