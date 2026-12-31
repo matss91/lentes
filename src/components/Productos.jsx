@@ -44,19 +44,21 @@ const desplazarCarrusel = (ref, direccion) => {
     Number(producto.precioOferta) > 0 &&
     Number(producto.precioOferta) < Number(producto.precio);
 
-  // Productos destacados disponibles
-  const productosDestacados = productos.filter(
-    (producto) =>
-      producto.destacado === true &&
-      producto.estado === "disponible"
-  );
+const productosDestacados = productos.filter(
+  (producto) =>
+    producto.destacado === true &&
+    producto.estado === "disponible" &&
+    Number.isSafeInteger(producto.stockDisponible) &&
+    producto.stockDisponible > 0
+);
 
-  // Productos en oferta disponibles
-  const productosEnOferta = productos.filter(
-    (producto) =>
-      producto.estado === "disponible" &&
-      tieneOferta(producto)
-  );
+const productosEnOferta = productos.filter(
+  (producto) =>
+    producto.estado === "disponible" &&
+    Number.isSafeInteger(producto.stockDisponible) &&
+    producto.stockDisponible > 0 &&
+    tieneOferta(producto)
+);
 // DESPLAZAMIENTO AUTOMÁTICO DESTACADOS
 useEffect(() => {
   if (productosDestacados.length <= 1) return;
@@ -233,7 +235,13 @@ const renderizarCategoria = (grupo) => {
     </p>
   )}
 </div>
-
+<div className="stockProducto">
+  {Number.isSafeInteger(producto.stockDisponible)
+    ? producto.stockDisponible > 0
+      ? `${producto.stockDisponible} disponibles`
+      : "Sin stock"
+    : "Stock no disponible"}
+</div>
 
           <button
             type="button"
