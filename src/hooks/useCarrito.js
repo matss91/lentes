@@ -27,15 +27,39 @@ useEffect(() => {
 }, [carrito]);
 
   // Agregar obra
+
+  // Agregar obra o aumentar cantidad
   function agregarAlCarrito(producto) {
     setCarrito((carritoActual) => {
-      const productoExistente = carritoActual.some(
+      const productoExistente = carritoActual.find(
         (item) => item.id === producto.id
       );
 
-      if (productoExistente) {
-        alert("Esta obra ya está en el carrito.");
+      const cantidadActual = productoExistente
+        ? productoExistente.cantidad
+        : 0;
+
+      const stockDisponible = producto.stockDisponible;
+
+      if (
+        !Number.isSafeInteger(stockDisponible) ||
+        stockDisponible <= 0
+      ) {
+        alert("Esta obra no tiene stock disponible.");
         return carritoActual;
+      }
+
+      if (cantidadActual >= stockDisponible) {
+        alert("No hay más unidades disponibles para agregar.");
+        return carritoActual;
+      }
+
+      if (productoExistente) {
+        return carritoActual.map((item) =>
+          item.id === producto.id
+            ? { ...item, cantidad: item.cantidad + 1 }
+            : item
+        );
       }
 
       return [
@@ -47,6 +71,7 @@ useEffect(() => {
       ];
     });
   }
+
 
   // Quitar una unidad
   function quitarDelCarrito(id) {
