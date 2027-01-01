@@ -116,7 +116,7 @@ app.get("/api/probar-blob", async (req, res) => {
 });
 
 
-// Prueba de funcionamiento del endpoint
+// Prueba de funcionamiento del endpoint//
 app.get("/api/webhook-mercadopago", (req, res) => {
   res.json({
     ok: true,
