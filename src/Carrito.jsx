@@ -11,11 +11,17 @@ function Carrito({
   onPagar,
   onVolver,
 }) {
+  const obtenerPrecioFinal = (producto) => {
+  return producto.oferta === true &&
+    Number(producto.precioOferta) > 0
+    ? Number(producto.precioOferta)
+    : Number(producto.precio);
+};
   const mensaje = `
 Hola! Quisiera realizar un pedido:
 
 ${carrito.map(producto =>
-  `- ${producto.nombre} x${producto.cantidad} — $${producto.precio * producto.cantidad}`
+  `- ${producto.nombre} x${producto.cantidad} — $${obtenerPrecioFinal(producto) * producto.cantidad}`
 ).join("\n")}
 
 Total: $${total}
@@ -63,13 +69,19 @@ className="imagenObraCarrito"
                   <strong> {producto.nombre} </strong>{" "}
                 
                 </div>{" "}
-                <strong>
-                  {" "}
-                  ${" "}
-                  {(producto.precio * producto.cantidad).toLocaleString(
-                    "es-AR",
-                  )}{" "}
-                </strong>{" "}
+               <div className="precioCarrito">
+
+  {producto.oferta === true && (
+    <span className="precioAnteriorCarrito">
+      ${Number(producto.precio).toLocaleString("es-AR")}
+    </span>
+  )}
+
+  <strong className="precioActualCarrito">
+    ${(obtenerPrecioFinal(producto) * producto.cantidad).toLocaleString("es-AR")}
+  </strong>
+
+</div>{" "}
                 <button
                   type="button"
                   className="eliminar"
