@@ -726,6 +726,74 @@ async function agregarStock(producto, cantidad, accion = "agregarStock") {
     setCargando(false);
   }
 }
+
+async function cerrarVentasStock(producto) {
+  if (cargando) return;
+
+  const vendido = Number(producto.stockVendido ?? 0);
+
+  if (!Number.isSafeInteger(vendido) || vendido < 0) {
+    setMensaje("La cantidad de unidades vendidas no es válida.");
+    return;
+  }
+
+  if (vendido === 0) {
+    setMensaje("Este producto no tiene unidades vendidas para cerrar.");
+    return;
+  }
+
+  const confirmar = window.confirm(
+    `¿Querés cerrar las ventas de "${producto.nombre}"?\n\n` +
+    `Se descontarán ${vendido} unidades del stock total ` +
+    `y el contador de unidades vendidas volverá a cero.\n\n` +
+    `Las reservas y el historial de ventas no se modificarán.`
+  );
+
+  if (!confirmar) return;
+
+  const token = sessionStorage.getItem("adminToken");
+
+  if (!token) {
+    setMensaje("No hay sesión de administrador.");
+    return;
+  }
+
+  setCargando(true);
+  setMensaje("Cerrando ventas del producto...");
+
+  try {
+    const respuesta = await fetch(`${API_URL}/api/obras`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        accion: "cerrarStockVendido",
+        id: producto.id,
+      }),
+    });
+
+    const data = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(
+        data.mensaje || "No se pudieron cerrar las ventas."
+      );
+    }
+
+    await cargarProductos();
+
+    setMensaje(
+      `Se cerraron correctamente ${vendido} unidades vendidas de ${producto.nombre}.`
+    );
+  } catch (error) {
+    console.error("Error cerrando ventas:", error);
+    setMensaje(error.message);
+  } finally {
+    setCargando(false);
+  }
+}
 async function moverCategoria(cat, direccion) {
   if (cargando) return;
 
@@ -1017,6 +1085,7 @@ setDestacado={setDestacado}
     onQuitarStock={(producto, cantidad) =>
       agregarStock(producto, cantidad, "quitarStock")
     }
+    onCerrarVentas={cerrarVentasStock}
   />
 )}
 {vista === "categorias" && (

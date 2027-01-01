@@ -607,6 +607,128 @@ if (
 }
 
 
+// POST: CERRAR VENTAS ACUMULADAS DE UNA OBRA
+if (req.body?.accion === "cerrarStockVendido") {
+  const { id } = req.body;
+
+  if (!validarId(id)) {
+    return res.status(400).json({
+      ok: false,
+      mensaje: "El ID de la obra no es válido."
+    });
+  }
+
+  const obraId = Number(id);
+
+  // Actualización atómica: MongoDB verifica los valores
+  // actuales y realiza ambas modificaciones en una operación.
+  const resultado = await coleccion.updateOne(
+    {
+      id: obraId,
+      stock: { $type: "number" },
+      stockReservado: { $type: "number" },
+      stockVendido: { $type: "number" },
+
+      $expr: {
+        $and: [
+          // Stock total válido
+          { $gte: ["$stock", 0] },
+          { $lte: ["$stock", 1000000] },
+          { $eq: ["$stock", { $trunc: "$stock" }] },
+
+          // Stock reservado válido
+          { $gte: ["$stockReservado", 0] },
+          { $lte: ["$stockReservado", 1000000] },
+          {
+            $eq: [
+              "$stockReservado",
+              { $trunc: "$stockReservado" }
+            ]
+          },
+
+          // Debe haber unidades vendidas
+          { $gt: ["$stockVendido", 0] },
+          { $lte: ["$stockVendido", 1000000] },
+          {
+            $eq: [
+              "$stockVendido",
+              { $trunc: "$stockVendido" }
+            ]
+          },
+
+          // Las unidades reservadas y vendidas
+          // no pueden superar el stock total.
+          {
+            $lte: [
+              {
+                $add: [
+                  "$stockReservado",
+                  "$stockVendido"
+                ]
+              },
+              "$stock"
+            ]
+          }
+        ]
+      }
+    },
+    [
+      {
+        $set: {
+          // Descontar del total las unidades vendidas
+          stock: {
+            $subtract: [
+              "$stock",
+              "$stockVendido"
+            ]
+          },
+
+          // Reiniciar únicamente el contador de ventas
+          stockVendido: 0
+        }
+      }
+    ]
+  );
+
+  if (resultado.matchedCount !== 1) {
+    const obra = await coleccion.findOne({
+      id: obraId
+    });
+
+    if (!obra) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: "No se encontró la obra."
+      });
+    }
+
+    return res.status(409).json({
+      ok: false,
+      mensaje:
+        "No se pudieron cerrar las ventas. " +
+        "El stock pudo haber cambiado o los valores actuales no son válidos. " +
+        "Actualizá la pantalla e intentá nuevamente."
+    });
+  }
+
+  const obraActualizada = await coleccion.findOne({
+    id: obraId
+  });
+
+  return res.status(200).json({
+    ok: true,
+    mensaje: "Ventas acumuladas cerradas correctamente.",
+    stock: obraActualizada.stock,
+    stockReservado: obraActualizada.stockReservado,
+    stockVendido: obraActualizada.stockVendido,
+    stockDisponible:
+      obraActualizada.stock -
+      obraActualizada.stockReservado -
+      obraActualizada.stockVendido,
+    producto: obraActualizada
+  });
+}
+
 
 
 

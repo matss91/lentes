@@ -8,6 +8,7 @@ function StockAdmin({
   onVolverAlMenu,
   onAgregarStock,
   onQuitarStock,
+  onCerrarVentas,
 }) {
   const [cantidades, setCantidades] = useState({});
 
@@ -168,7 +169,17 @@ function StockAdmin({
                 </button>
 
               </div>
+<div className="stockAdminCerrarVentas">
 
+  <button
+    type="button"
+    onClick={() => onCerrarVentas(producto)}
+    disabled={cargando || vendido <= 0}
+  >
+    Cerrar ventas acumuladas
+  </button>
+
+</div>
             </div>
           );
         })}
