@@ -22,6 +22,12 @@ function Checkout({
   });
 
   const [enviando, setEnviando] = useState(false);
+  const obtenerPrecioFinal = (producto) => {
+  return producto.oferta === true &&
+    Number(producto.precioOferta) > 0
+    ? Number(producto.precioOferta)
+    : Number(producto.precio);
+};
 
   async function continuarAlPago(e) {
     e.preventDefault();
@@ -39,7 +45,7 @@ function Checkout({
       .map(
         (producto) =>
           `${producto.nombre} × ${producto.cantidad} — $${(
-            producto.precio * producto.cantidad
+            obtenerPrecioFinal(producto) * producto.cantidad
           ).toLocaleString("es-AR")}`
       )
       .join("\n");
@@ -123,9 +129,9 @@ function Checkout({
             </span>
 
             <strong>
-              $
-              {(producto.precio * producto.cantidad).toLocaleString("es-AR")}
-            </strong>
+  $
+  {(obtenerPrecioFinal(producto) * producto.cantidad).toLocaleString("es-AR")}
+</strong>
           </div>
         ))}
 

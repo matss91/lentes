@@ -103,11 +103,19 @@ useEffect(() => {
   );
 
   // Precio total
-  const total = carrito.reduce(
-    (totalCarrito, producto) =>
-      totalCarrito + producto.precio * producto.cantidad,
-    0
-  );
+// Precio total
+const total = carrito.reduce(
+  (totalCarrito, producto) => {
+    const precioFinal =
+      producto.oferta === true &&
+      Number(producto.precioOferta) > 0
+        ? Number(producto.precioOferta)
+        : Number(producto.precio);
+
+    return totalCarrito + precioFinal * producto.cantidad;
+  },
+  0
+);
 
   return {
     carrito,
