@@ -7,6 +7,7 @@ function StockAdmin({
   mensaje,
   onVolverAlMenu,
   onAgregarStock,
+  onQuitarStock,
 }) {
   const [cantidades, setCantidades] = useState({});
 
@@ -17,10 +18,52 @@ function StockAdmin({
     }));
   }
 
+  function validarCantidad(producto) {
+    const valor = cantidades[producto.id] ?? "";
+    const cantidad = Number(valor);
+
+    if (
+      valor === "" ||
+      !Number.isInteger(cantidad) ||
+      cantidad <= 0
+    ) {
+      return null;
+    }
+
+    return cantidad;
+  }
+
   function agregar(producto) {
-    const cantidad = cantidades[producto.id] ?? "";
+    const cantidad = validarCantidad(producto);
+
+    if (cantidad === null) return;
 
     onAgregarStock(producto, cantidad);
+
+    setCantidades((anterior) => ({
+      ...anterior,
+      [producto.id]: "",
+    }));
+  }
+
+  function quitar(producto) {
+    const cantidad = validarCantidad(producto);
+
+    if (cantidad === null) return;
+
+    const reservado = Number(producto.stockReservado ?? 0);
+    const vendido = Number(producto.stockVendido ?? 0);
+    const total = Number(producto.stock ?? 0);
+    const disponible = Number(
+      producto.stockDisponible ??
+      (total - reservado - vendido)
+    );
+
+    if (cantidad > disponible) {
+      return;
+    }
+
+    onQuitarStock(producto, cantidad);
 
     setCantidades((anterior) => ({
       ...anterior,
@@ -51,15 +94,14 @@ function StockAdmin({
 
         {productos.map((producto) => {
           const total = Number(producto.stock ?? 0);
-          const reservado = Number(
-            producto.stockReservado ?? 0
-          );
-        
-const vendido = Number(producto.stockVendido ?? 0);
+          const reservado = Number(producto.stockReservado ?? 0);
+          const vendido = Number(producto.stockVendido ?? 0);
 
-const disponible = Number(
-  producto.stockDisponible ?? (total - reservado - vendido)
-);
+          const disponible = Number(
+            producto.stockDisponible ??
+            (total - reservado - vendido)
+          );
+
           return (
             <div
               className="stockAdminProducto"
@@ -70,28 +112,28 @@ const disponible = Number(
 
               <div className="stockAdminDatos">
 
-  <p>
-    Stock total: <strong>{total}</strong>
-  </p>
+                <p>
+                  Stock total: <strong>{total}</strong>
+                </p>
 
-  <p>
-    Reservado: <strong>{reservado}</strong>
-  </p>
+                <p>
+                  Reservado: <strong>{reservado}</strong>
+                </p>
 
-  <p>
-    Vendido: <strong>{vendido}</strong>
-  </p>
+                <p>
+                  Vendido: <strong>{vendido}</strong>
+                </p>
 
-  <p>
-    Disponible: <strong>{disponible}</strong>
-  </p>
+                <p>
+                  Disponible: <strong>{disponible}</strong>
+                </p>
 
-</div>
+              </div>
 
               <div className="stockAdminAgregar">
 
                 <label>
-                  Agregar unidades:
+                  Cantidad de unidades:
                 </label>
 
                 <input
@@ -115,6 +157,14 @@ const disponible = Number(
                   disabled={cargando}
                 >
                   Agregar stock
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => quitar(producto)}
+                  disabled={cargando || disponible <= 0}
+                >
+                  Quitar stock
                 </button>
 
               </div>

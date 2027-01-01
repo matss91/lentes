@@ -660,7 +660,7 @@ if (stockObra < reservadoActual) {
       setCargando(false);
     }
   }
-  async function agregarStock(producto, cantidad) {
+async function agregarStock(producto, cantidad, accion = "agregarStock") {
   if (cargando) return;
 
   const token = sessionStorage.getItem("adminToken");
@@ -681,8 +681,14 @@ if (stockObra < reservadoActual) {
     return;
   }
 
+  const esAgregar = accion === "agregarStock";
+
   setCargando(true);
-  setMensaje("Agregando unidades al inventario...");
+  setMensaje(
+    esAgregar
+      ? "Agregando unidades al inventario..."
+      : "Quitando unidades del inventario..."
+  );
 
   try {
     const respuesta = await fetch(`${API_URL}/api/obras`, {
@@ -692,7 +698,7 @@ if (stockObra < reservadoActual) {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        accion: "agregarStock",
+        accion,
         id: producto.id,
         cantidad: unidades,
       }),
@@ -702,18 +708,19 @@ if (stockObra < reservadoActual) {
 
     if (!respuesta.ok) {
       throw new Error(
-        data.mensaje || "No se pudo agregar stock."
+        data.mensaje || "No se pudo modificar el stock."
       );
     }
 
     await cargarProductos();
 
     setMensaje(
-      `Se agregaron ${unidades} unidades a ${producto.nombre}.`
+      esAgregar
+        ? `Se agregaron ${unidades} unidades a ${producto.nombre}.`
+        : `Se quitaron ${unidades} unidades de ${producto.nombre}.`
     );
-
   } catch (error) {
-    console.error("Error agregando stock:", error);
+    console.error("Error modificando stock:", error);
     setMensaje(error.message);
   } finally {
     setCargando(false);
@@ -1004,7 +1011,12 @@ setDestacado={setDestacado}
     cargando={cargando}
     mensaje={mensaje}
     onVolverAlMenu={volverAlMenu}
-    onAgregarStock={agregarStock}
+    onAgregarStock={(producto, cantidad) =>
+      agregarStock(producto, cantidad, "agregarStock")
+    }
+    onQuitarStock={(producto, cantidad) =>
+      agregarStock(producto, cantidad, "quitarStock")
+    }
   />
 )}
 {vista === "categorias" && (

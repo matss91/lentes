@@ -462,8 +462,13 @@ if (resultado.matchedCount === 0) {
 
 
 // POST: AGREGAR STOCK A UNA OBRA
-if (req.body?.accion === "agregarStock") {
-  const { id, cantidad } = req.body;
+
+// POST: AGREGAR O QUITAR STOCK A UNA OBRA
+if (
+  req.body?.accion === "agregarStock" ||
+  req.body?.accion === "quitarStock"
+) {
+  const { id, cantidad, accion } = req.body;
 
   if (
     !validarId(id) ||
@@ -478,6 +483,8 @@ if (req.body?.accion === "agregarStock") {
   }
 
   const obraId = Number(id);
+
+  const esAgregar = accion === "agregarStock";
 
   const resultado = await coleccion.updateOne(
     {
@@ -524,24 +531,44 @@ if (req.body?.accion === "agregarStock") {
             ]
           },
 
-          {
-            $lte: [
-              { $add: ["$stock", cantidad] },
-              1000000
-            ]
-          }
+          ...(esAgregar
+            ? [
+                {
+                  $lte: [
+                    { $add: ["$stock", cantidad] },
+                    1000000
+                  ]
+                }
+              ]
+            : [
+                {
+                  $gte: [
+                    {
+                      $subtract: ["$stock", cantidad]
+                    },
+                    {
+                      $add: [
+                        "$stockReservado",
+                        { $ifNull: ["$stockVendido", 0] }
+                      ]
+                    }
+                  ]
+                }
+              ])
         ]
       }
     },
     {
       $inc: {
-        stock: cantidad
+        stock: esAgregar ? cantidad : -cantidad
       }
     }
   );
 
   if (resultado.matchedCount !== 1) {
-    const obra = await coleccion.findOne({ id: obraId });
+    const obra = await coleccion.findOne({
+      id: obraId
+    });
 
     if (!obra) {
       return res.status(404).json({
@@ -552,7 +579,9 @@ if (req.body?.accion === "agregarStock") {
 
     return res.status(409).json({
       ok: false,
-      mensaje: "No se pudo agregar stock. Verificá los valores actuales."
+      mensaje: esAgregar
+        ? "No se pudo agregar stock. Verificá los valores actuales."
+        : "No podés quitar más unidades que las disponibles."
     });
   }
 
@@ -560,19 +589,23 @@ if (req.body?.accion === "agregarStock") {
     id: obraId
   });
 
+  const reservado = obraActualizada.stockReservado;
+  const vendido = obraActualizada.stockVendido ?? 0;
+
   return res.status(200).json({
     ok: true,
-    mensaje: "Stock agregado correctamente.",
+    mensaje: esAgregar
+      ? "Stock agregado correctamente."
+      : "Stock quitado correctamente.",
     stockNuevo: obraActualizada.stock,
-    stockReservado: obraActualizada.stockReservado,
-    stockVendido: obraActualizada.stockVendido ?? 0,
+    stockReservado: reservado,
+    stockVendido: vendido,
     stockDisponible:
-      obraActualizada.stock -
-      obraActualizada.stockReservado -
-      (obraActualizada.stockVendido ?? 0),
+      obraActualizada.stock - reservado - vendido,
     producto: obraActualizada
   });
 }
+
 
 
 
