@@ -4,7 +4,17 @@ import "./detalle.css";
 
 function ProductoDetalle({ producto, onVolver, onAgregar }) {
   const [fotoSeleccionada, setFotoSeleccionada] = useState(0);
-
+  const stockDisponible = Math.max(
+    0,
+    Number(
+      producto.stockDisponible ??
+      (
+        Number(producto.stock ?? 0) -
+        Number(producto.stockReservado ?? 0) -
+        Number(producto.stockVendido ?? 0)
+      )
+    )
+  );
   // =========================================
   // IMÁGENES
   // =========================================
@@ -59,15 +69,16 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
   // =========================================
 
   const agregarProducto = () => {
-    if (
-      producto.estado === "vendido" ||
-      producto.estado === "reservado"
-    ) {
-      return;
-    }
+  if (
+    producto.estado === "vendido" ||
+    producto.estado === "reservado" ||
+    stockDisponible <= 0
+  ) {
+    return;
+  }
 
-    onAgregar(producto);
-  };
+  onAgregar(producto);
+};
 
   // =========================================
   // WHATSAPP
@@ -135,7 +146,32 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
   )}
 
 </div>
+{/* STOCK DISPONIBLE */}
+<div className="detalleStock">
 
+  {producto.estado === "vendido" ? (
+    <span className="stockAgotado">
+      Obra vendida
+    </span>
+  ) : producto.estado === "reservado" ? (
+    <span className="stockReservado">
+      Obra reservada
+    </span>
+  ) : stockDisponible === 0 ? (
+    <span className="stockAgotado">
+      Sin stock disponible
+    </span>
+  ) : stockDisponible <= 2 ? (
+    <span className="stockReservado">
+      Últimas unidades: {stockDisponible}
+    </span>
+  ) : (
+    <span className="stockDisponible">
+      Disponibles: {stockDisponible} unidades
+    </span>
+  )}
+
+</div>
           {/* DESCRIPCIÓN CORTA */}
 
           {producto.descripcion && (
@@ -148,21 +184,23 @@ function ProductoDetalle({ producto, onVolver, onAgregar }) {
 
           <div className="detalleAcciones">
 
-            <button
-              className="botonAgregarCarrito"
-              onClick={agregarProducto}
-              disabled={
-                producto.estado === "vendido" ||
-                producto.estado === "reservado"
-              }
-            >
-              {producto.estado === "vendido"
-                ? "Obra vendida"
-                : producto.estado === "reservado"
-                  ? "Obra reservada"
-                  : "Agregar al carrito"}
-            </button>
-
+           <button
+  className="botonAgregarCarrito"
+  onClick={agregarProducto}
+  disabled={
+    producto.estado === "vendido" ||
+    producto.estado === "reservado" ||
+    stockDisponible <= 0
+  }
+>
+  {producto.estado === "vendido"
+    ? "Obra vendida"
+    : producto.estado === "reservado"
+      ? "Obra reservada"
+      : stockDisponible <= 0
+        ? "Sin stock disponible"
+        : "Agregar al carrito"}
+</button>
             <a
               className="botonWhatsApp"
               href={linkWhatsApp}

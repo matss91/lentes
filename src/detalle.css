@@ -361,3 +361,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* STOCK EN DETALLE */
+
+.detalleStock {
+  margin: 12px 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stockDisponible {
+  color: #27834a;
+}
+
+.stockReservado {
+  color: #b7791f;
+}
+
+.stockAgotado {
+  color: #c0392b;
+}
