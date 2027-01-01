@@ -78,10 +78,15 @@ className="imagenObraCarrito"
   )}
 
   <strong className="precioActualCarrito">
-    ${(obtenerPrecioFinal(producto) * producto.cantidad).toLocaleString("es-AR")}
+    ${obtenerPrecioFinal(producto).toLocaleString("es-AR")}
+    {" "}x {producto.cantidad} unidades
   </strong>
 
-</div>{" "}
+  <span className="subtotalCarrito">
+    Subtotal: ${(obtenerPrecioFinal(producto) * producto.cantidad).toLocaleString("es-AR")}
+  </span>
+
+</div>
                 <button
                   type="button"
                   className="eliminar"
