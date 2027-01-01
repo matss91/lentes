@@ -82,3 +82,34 @@
     font-size: 16px;
   }
 }
+
+.infoObraCarrito {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cantidadCarrito {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.precioCarrito {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.precioAnteriorCarrito {
+  text-decoration: line-through;
+  color: #888;
+  font-size: 14px;
+}
+
+.precioActualCarrito {
+  font-size: 17px;
+  font-weight: bold;
+}
