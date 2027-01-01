@@ -54,8 +54,12 @@ function StockAdmin({
           const reservado = Number(
             producto.stockReservado ?? 0
           );
-          const disponible = total - reservado;
+        
+const vendido = Number(producto.stockVendido ?? 0);
 
+const disponible = Number(
+  producto.stockDisponible ?? (total - reservado - vendido)
+);
           return (
             <div
               className="stockAdminProducto"
@@ -66,19 +70,23 @@ function StockAdmin({
 
               <div className="stockAdminDatos">
 
-                <p>
-                  Stock total: <strong>{total}</strong>
-                </p>
+  <p>
+    Stock total: <strong>{total}</strong>
+  </p>
 
-                <p>
-                  Reservado: <strong>{reservado}</strong>
-                </p>
+  <p>
+    Reservado: <strong>{reservado}</strong>
+  </p>
 
-                <p>
-                  Disponible: <strong>{disponible}</strong>
-                </p>
+  <p>
+    Vendido: <strong>{vendido}</strong>
+  </p>
 
-              </div>
+  <p>
+    Disponible: <strong>{disponible}</strong>
+  </p>
+
+</div>
 
               <div className="stockAdminAgregar">
 
