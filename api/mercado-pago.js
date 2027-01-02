@@ -963,7 +963,7 @@ app.post("/api/crear-preferencia", async (req, res) => {
     const ahora = new Date();
 
     const reservaHasta = new Date(
-      ahora.getTime() + 2 * 60 * 1000
+      ahora.getTime() + 20 * 60 * 1000
     );
 
     let items = [];
