@@ -27,7 +27,7 @@ const dominiosPermitidos = [
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Permitir solicitudes sin Origin (por ejemplo, servidor a servidor)
+      // Permitir solicitudes sin Origin (por ejemplo, servidor a servidor).
       if (!origin) {
         return callback(null, true);
       }
