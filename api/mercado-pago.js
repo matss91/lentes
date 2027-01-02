@@ -238,7 +238,13 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
         mensaje: "El pago no tiene reserva asociada"
       });
     }
-
+console.log("PAGO APROBADO RECIBIDO:", {
+  pagoId: String(pago.id),
+  estado: pago.status,
+  reservaId: pago.external_reference,
+  preferenciaId: pago.preference_id,
+  importe: pago.transaction_amount
+});
     // 9. Conectar MongoDB
     const clientMongo = await clientPromise;
     const db = clientMongo.db();
@@ -255,15 +261,24 @@ app.post("/api/webhook-mercadopago", async (req, res) => {
     // 10. Procesar todo dentro de una transacción
     await session.withTransaction(async () => {
       resultadoFinal = "sin_procesar";
-      const reserva = await reservas.findOne(
-        { reservaId },
-        { session }
-      );
+const reserva = await reservas.findOne(
+  { reservaId },
+  { session }
+);
 
-      if (!reserva) {
-        resultadoFinal = "reserva_inexistente";
-        return;
-      }
+console.log("DATOS DE RESERVA:", {
+  reservaId,
+  existe: !!reserva,
+  estado: reserva?.estado,
+  preferenciaId: reserva?.preferenciaId,
+  reservaHasta: reserva?.reservaHasta,
+  pagoId: reserva?.pagoId
+});
+
+if (!reserva) {
+  resultadoFinal = "reserva_inexistente";
+  return;
+}
 // Verificar que el pago corresponda a la preferencia
 
 // Verificar que el pago corresponda a la preferencia
@@ -752,7 +767,11 @@ for (const item of reserva.items) {
 
       resultadoFinal = "venta_completada";
     });
-
+console.log("RESULTADO FINAL DEL WEBHOOK:", {
+  reservaId,
+  pagoId: String(pago.id),
+  resultadoFinal
+});
     // 17. Responder según el resultado
         if (resultadoFinal === "venta_completada") {
       console.log("Venta confirmada:", reservaId);
@@ -1200,7 +1219,11 @@ if (actualizacion.modifiedCount !== 1) {
     "La reserva venció o dejó de estar pendiente antes de guardar la preferencia"
   );
 }
-
+console.log("PREFERENCIA GUARDADA:", {
+  reservaId,
+  preferenciaId: String(resultado.id),
+  modifiedCount: actualizacion.modifiedCount
+});
    
 
     // 12. Responder al frontend
